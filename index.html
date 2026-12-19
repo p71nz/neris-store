@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نيريس | Neris</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #121722;
+      --card: #171d2b;
+      --border: #273044;
+      --text: #eef2f7;
+      --muted: #9aa7bc;
+      --accent: #c8a96e;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-size: 20px; font-weight: 700; letter-spacing: 1px; color: var(--accent); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button.active, .btn {
+      background: var(--accent);
+      color: #0b0e14;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-ghost { background: transparent; color: var(--muted); }
+    main { max-width: 1140px; margin: 28px auto; padding: 0 20px; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img { width: 100%; height: 220px; object-fit: cover; display: block; background: #0e121b; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .price { color: var(--accent); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      max-width: 660px;
+    }
+    label { display: block; margin-top: 12px; margin-bottom: 6px; font-size: 14px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+    }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .row > div { flex: 1 1 200px; }
+    .status { margin-top: 12px; font-size: 14px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .hidden { display: none; }
+    .drawer {
+      position: fixed;
+      inset-inline-end: 0;
+      top: 0;
+      width: min(390px, 100vw);
+      height: 100vh;
+      background: var(--panel);
+      border-inline-start: 1px solid var(--border);
+      padding: 20px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">NERIS · نيريس</div>
+    <div class="actions">
+      <button id="tabStore" class="active" onclick="switchTab('store')">المتجر</button>
+      <button id="tabAdmin" class="btn-ghost" onclick="switchTab('admin')">لوحة الإدارة</button>
+      <button onclick="toggleCart(true)">السلة (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="storeView">
+      <div class="toolbar">
+        <h2 style="margin:0">المجموعة</h2>
+        <div class="cats" id="categoryButtons"></div>
+      </div>
+      <div id="productsGrid" class="grid"></div>
+    </section>
+
+    <section id="adminView" class="hidden">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <h2 style="margin:0">إضافة منتج جديد</h2>
+          <button id="logoutBtn" class="btn-ghost hidden" onclick="logoutStaff()">تسجيل الخروج</button>
+        </div>
+
+        <div id="authBox">
+          <div class="row">
+            <div>
+              <label>البريد الإلكتروني</label>
+              <input id="email" type="email" placeholder="owner@neris.sa" />
+            </div>
+            <div>
+              <label>كلمة المرور</label>
+              <input id="password" type="password" placeholder="••••••••" />
+            </div>
+          </div>
+          <button class="btn" style="margin-top:16px" onclick="loginStaff()">تسجيل الدخول</button>
+          <div id="authStatus" class="status muted"></div>
+        </div>
+
+        <form id="productForm" class="hidden" onsubmit="handleCreateProduct(event)">
+          <label>اسم المنتج</label>
+          <input id="name" required placeholder="عقد نيريس" />
+
+          <div class="row">
+            <div>
+              <label>السعر (ر.س)</label>
+              <input id="price" type="number" step="0.01" min="0" required placeholder="290" />
+            </div>
+            <div>
+              <label>التصنيف</label>
+              <select id="category">
+                <option value="عقود">عقود</option>
+                <option value="أساور">أساور</option>
+                <option value="خواتم">خواتم</option>
+                <option value="هدايا">هدايا</option>
+              </select>
+            </div>
+          </div>
+
+          <label>وصف مختصر</label>
+          <textarea id="description" rows="2" placeholder="تفاصيل القطعة والخامة"></textarea>
+
+          <label>صور المنتج</label>
+          <input id="images" type="file" accept="image/*" multiple required />
+
+          <button id="submitBtn" class="btn" style="margin-top:16px" type="submit">رفع الصور وحفظ المنتج</button>
+          <div id="formStatus" class="status"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <aside id="cartDrawer" class="drawer hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0">سلة الطلب</h3>
+      <button onclick="toggleCart(false)">إغلاق</button>
+    </div>
+    <div id="cartItems"></div>
+    <div style="border-top:1px solid var(--border);padding-top:12px;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px;">
+        <span>الإجمالي</span>
+        <span id="cartTotal">0.00 ر.س</span>
+      </div>
+      <label>رقم واتساب المتجر (بصيغة دولية بدون +)</label>
+      <input id="whatsappPhone" placeholder="9665XXXXXXXX" />
+      <button class="btn" style="width:100%;margin-top:12px" onclick="checkoutWhatsApp()">إتمام الطلب عبر واتساب</button>
+    </div>
+  </aside>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, doc, getDoc, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ضع إعدادات مشروع Firebase من Console > Project settings
+    const firebaseConfig = {
+      apiKey: "PUT_YOUR_API_KEY",
+      authDomain: "neris-ba7c5.firebaseapp.com",
+      projectId: "neris-ba7c5",
+      appId: "PUT_YOUR_APP_ID"
+    };
+
+    const CLOUD_NAME = "tmt7liiv";
+    const UPLOAD_PRESET = "neris_products_upload";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let allProducts = [];
+    let activeCategory = "الكل";
+    let cart = JSON.parse(localStorage.getItem("neris_cart") || "[]");
+
+    const escapeHtml = (str = "") =>
+      String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    const optimizeUrl = (url = "") =>
+      url.includes("/upload/") ? url.replace("/upload/", "/upload/f_auto,q_auto,w_800/") : url;
+
+    window.switchTab = (tab) => {
+      document.getElementById("storeView").classList.toggle("hidden", tab !== "store");
+      document.getElementById("adminView").classList.toggle("hidden", tab !== "admin");
+      document.getElementById("tabStore").classList.toggle("active", tab === "store");
+      document.getElementById("tabAdmin").classList.toggle("active", tab === "admin");
+      if (tab === "store") loadProducts();
+    };
+
+    window.toggleCart = (open) => {
+      document.getElementById("cartDrawer").classList.toggle("hidden", !open);
+      renderCart();
+    };
+
+    function saveCart() {
+      localStorage.setItem("neris_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    window.addToCart = (id) => {
+      const product = allProducts.find((p) => p.id === id);
+      if (!product) return;
+      const existing = cart.find((item) => item.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: product.id, name: product.name, price: Number(product.price || 0), qty: 1 });
+      saveCart();
+      toggleCart(true);
+    };
+
+    window.changeQty = (id, delta) => {
+      const item = cart.find((i) => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter((i) => i.id !== id);
+      saveCart();
+    };
+
+    function renderCart() {
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      const total = cart.reduce((sum, i) => sum + i.qty * i.price, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = `${total.toFixed(2)} ر.س`;
+
+      const box = document.getElementById("cartItems");
+      if (!cart.length) {
+        box.innerHTML = `<div class="muted">السلة فارغة.</div>`;
+        return;
+      }
+      box.innerHTML = cart.map((i) => `
+        <div class="cart-item">
+          <div>
+            <div><strong>${escapeHtml(i.name)}</strong></div>
+            <div class="muted">${(i.price * i.qty).toFixed(2)} ر.س</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button onclick="changeQty('${i.id}', -1)">-</button>
+            <span>${i.qty}</span>
+            <button onclick="changeQty('${i.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.checkoutWhatsApp = () => {
+      const phone = document.getElementById("whatsappPhone").value.replace(/\D/g, "");
+      if (!phone) return alert("أدخل رقم واتساب المتجر أولاً.");
+      if (!cart.length) return alert("السلة فارغة.");
+      const lines = cart.map((i) => `• ${i.name} × ${i.qty} (${(i.price * i.qty).toFixed(2)} ر.س)`);
+      const total = cart.reduce((sum, i) => sum + i.qty * i.price, 0).toFixed(2);
+      const text = encodeURIComponent(`طلب جديد من نيريس:\n${lines.join("\n")}\nالإجمالي: ${total} ر.س`);
+      window.open(`https://wa.me/${phone}?text=${text}`, "_blank", "noopener");
+    };
+
+    async function uploadProductImages(files) {
+      const endpoint = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
+      const list = Array.from(files || []);
+      if (!list.length) throw new Error("اختر صورة واحدة على الأقل.");
+
+      return Promise.all(list.map(async (file) => {
+        if (!file.type.startsWith("image/")) throw new Error(`الملف ${file.name} ليس صورة.`);
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("upload_preset", UPLOAD_PRESET);
+        fd.append("folder", "neris/products");
+
+        const res = await fetch(endpoint, { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.secure_url) throw new Error(data?.error?.message || "فشل رفع الصورة.");
+        return data.secure_url;
+      }));
+    }
+
+    window.loginStaff = async () => {
+      const status = document.getElementById("authStatus");
+      status.className = "status muted";
+      status.textContent = "جاري التحقق...";
+      try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const empSnap = await getDoc(doc(db, "employees", cred.user.uid));
+        if (!empSnap.exists() || empSnap.data()?.active !== true) {
+          throw new Error("الحساب غير مفعّل في employees.");
+        }
+      } catch (err) {
+        status.className = "status err";
+        status.textContent = err.message || "تعذر تسجيل الدخول.";
+      }
+    };
+
+    window.logoutStaff = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      const authBox = document.getElementById("authBox");
+      const form = document.getElementById("productForm");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const status = document.getElementById("authStatus");
+
+      if (!user) {
+        authBox.classList.remove("hidden");
+        form.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        return;
+      }
+      const empSnap = await getDoc(doc(db, "employees", user.uid));
+      if (empSnap.exists() && empSnap.data()?.active === true) {
+        authBox.classList.add("hidden");
+        form.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+      } else {
+        authBox.classList.remove("hidden");
+        form.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+        status.className = "status err";
+        status.textContent = "هذا الحساب غير مفعّل في employees.";
+      }
+    });
+
+    window.handleCreateProduct = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const status = document.getElementById("formStatus");
+      btn.disabled = true;
+      status.className = "status muted";
+      status.textContent = "جاري رفع الصور إلى Cloudinary...";
+
+      try {
+        const images = await uploadProductImages(document.getElementById("images").files);
+        status.textContent = "جاري حفظ المنتج في Firestore...";
+
+        await addDoc(collection(db, "products"), {
+          name: document.getElementById("name").value.trim(),
+          price: Number(document.getElementById("price").value),
+          category: document.getElementById("category").value,
+          description: document.getElementById("description").value.trim(),
+          images,
+          active: true,
+          createdAt: serverTimestamp()
+        });
+
+        e.target.reset();
+        status.className = "status ok";
+        status.textContent = "تم رفع الصور وحفظ المنتج بنجاح.";
+      } catch (err) {
+        status.className = "status err";
+        status.textContent = err.message || "حدث خطأ أثناء الحفظ.";
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function renderCategories() {
+      const cats = ["الكل", ...new Set(allProducts.map((p) => p.category).filter(Boolean))];
+      document.getElementById("categoryButtons").innerHTML = cats.map((c) => `
+        <button class="${c === activeCategory ? "active" : ""}" onclick="setCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>
+      `).join("");
+    }
+
+    window.setCategory = (cat) => {
+      activeCategory = cat;
+      renderCategories();
+      renderProducts();
+    };
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const list = activeCategory === "الكل"
+        ? allProducts
+        : allProducts.filter((p) => p.category === activeCategory);
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="muted">لا توجد منتجات في هذا القسم حالياً.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((p) => {
+        const img = p.images?.[0] ? optimizeUrl(p.images[0]) : "";
+        return `
+          <article class="card">
+            ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.name)}" loading="lazy" />` : `<div style="height:220px;background:#0e121b"></div>`}
+            <div class="card-body">
+              <div><strong>${escapeHtml(p.name || "منتج")}</strong></div>
+              <div class="muted">${escapeHtml(p.category || "")}</div>
+              ${p.description ? `<div class="muted">${escapeHtml(p.description)}</div>` : ""}
+              <div class="price">${Number(p.price || 0).toFixed(2)} ر.س</div>
+              <button class="btn" style="margin-top:auto" onclick="addToCart('${p.id}')">أضف إلى السلة</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadProducts() {
+      const grid = document.getElementById("productsGrid");
+      grid.innerHTML = `<div class="muted">جاري تحميل المنتجات...</div>`;
+      try {
+        const snap = await getDocs(query(collection(db, "products"), orderBy("createdAt", "desc")));
+        allProducts = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((p) => p.active !== false);
+        renderCategories();
+        renderProducts();
+      } catch {
+        grid.innerHTML = `<div class="muted">أدخل إعدادات Firebase في الملف ثم أعد التحميل.</div>`;
+      }
+    }
+
+    renderCart();
+    loadProducts();
+  </script>
+</body>
+</html>
