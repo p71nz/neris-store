@@ -6,263 +6,272 @@
   <title>Neris OS</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #121722;
-      --card: #171d2b;
-      --border: #273044;
-      --text: #eef2f7;
-      --muted: #9aa7bc;
-      --accent: #c8a96e;
+      --bg: #090c12;
+      --surface: #101520;
+      --elev: #161d2c;
+      --line: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #d4b475;
       --ok: #22c55e;
       --warn: #f59e0b;
       --err: #ef4444;
     }
     body.light {
-      --bg: #f4f5f7;
-      --panel: #ffffff;
-      --card: #f9fafb;
-      --border: #d8dee9;
-      --text: #111827;
-      --muted: #4b5563;
-      --accent: #9a7636;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --elev: #f1f5f9;
+      --line: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --gold: #8e6b2b;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, rgba(212, 180, 117, 0.08), transparent 45%), var(--bg);
       color: var(--text);
     }
-    header {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 20;
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 14px 24px; backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30;
     }
-    .brand { font-weight: 700; font-size: 19px; color: var(--accent); letter-spacing: 0.5px; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    button {
-      background: transparent; color: var(--text); border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px;
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 1px; color: var(--gold); }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); }
+    .wrap { max-width: 1280px; margin: 24px auto; padding: 0 20px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .row > div { flex: 1 1 190px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 18px; margin-bottom: 16px;
     }
-    button.active, .btn { background: var(--accent); color: #0b0e14; border-color: var(--accent); font-weight: 700; }
-    .btn-danger { border-color: #7f1d1d; color: #fca5a5; }
-    main { max-width: 1260px; margin: 22px auto; padding: 0 18px; }
-    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .kpi .val { font-size: 21px; font-weight: 700; color: var(--accent); margin-top: 6px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-    .card img { width: 100%; height: 175px; object-fit: cover; background: var(--bg); }
-    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    label { display: block; margin-top: 10px; margin-bottom: 4px; font-size: 13px; color: var(--muted); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .kpi .v { font-size: 24px; font-weight: 800; color: var(--gold); margin-top: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .item { background: var(--elev); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .item img { width: 100%; height: 170px; object-fit: cover; background: var(--bg); }
+    .item-b { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .avatar { width: 46px; height: 46px; border-radius: 999px; object-fit: cover; border: 1px solid var(--line); background: var(--elev); }
+    label { display: block; margin-top: 10px; margin-bottom: 5px; font-size: 12.5px; color: var(--muted); }
     input, select, textarea {
-      width: 100%; padding: 9px 11px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--bg); color: var(--text); font-family: inherit;
     }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .row > div { flex: 1 1 170px; }
+    button {
+      background: var(--elev); color: var(--text); border: 1px solid var(--line);
+      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px;
+    }
+    button.active, .primary { background: var(--gold); color: #090c12; border-color: var(--gold); font-weight: 700; }
+    .danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px; text-align: start; }
-    th { color: var(--muted); }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: start; vertical-align: middle; }
+    th { color: var(--muted); font-weight: 600; }
     .muted { color: var(--muted); font-size: 13px; }
     .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); }
-    .status { margin-top: 10px; font-size: 13px; }
     .hidden { display: none; }
-    .chat-log { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-    .msg { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); }
-    @media print { header, .no-print { display: none !important; } }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; border: 1px solid var(--line); }
+    .log { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { background: var(--elev); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">NERIS OS</div>
-    <div class="actions no-print">
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span>NERIS OS</div>
+    <div class="row" style="gap:8px;align-items:center;">
       <button onclick="toggleLang()" id="langBtn">EN</button>
       <button onclick="toggleTheme()" id="themeBtn">Light</button>
       <button id="logoutBtn" class="hidden" onclick="logout()">خروج</button>
     </div>
   </header>
 
-  <main>
-    <!-- بوابة الدخول المغلقة -->
-    <section id="gateView" class="panel" style="max-width:460px;margin:40px auto;">
-      <h2 style="margin-top:0">دخول فريق نيريس فقط</h2>
-      <div class="muted">المتجر والبيانات مغلقة للعامة. يتطلب حساباً مفعّلاً في employees.</div>
-      <label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" />
-      <label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" />
-      <button class="btn" style="margin-top:14px;width:100%" onclick="login()">تسجيل الدخول</button>
-      <div id="gateStatus" class="status"></div>
+  <main class="wrap">
+    <!-- دخول بالبريد فقط + نسيت كلمة المرور -->
+    <section id="authGate" class="card" style="max-width:440px;margin:48px auto;">
+      <h2 style="margin:0 0 6px">دخول فريق نيريس</h2>
+      <div class="muted">الدخول عبر البريد الإلكتروني فقط. لا تُعرض كلمات المرور لأي شخص.</div>
+      <label>البريد الإلكتروني</label>
+      <input id="loginEmail" type="email" autocomplete="username" />
+      <label>كلمة المرور</label>
+      <input id="loginPass" type="password" autocomplete="current-password" />
+      <div class="row" style="margin-top:14px;">
+        <button class="primary" onclick="loginEmail()">تسجيل الدخول</button>
+        <button onclick="resetPassword()">نسيت كلمة المرور</button>
+      </div>
+      <div id="authMsg" class="muted" style="margin-top:10px;"></div>
     </section>
 
     <!-- النظام بعد التحقق -->
-    <section id="appView" class="hidden">
-      <div class="panel no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <div class="actions" id="navTabs">
-          <button class="active" data-tab="stock" onclick="switchTab('stock')">المستودع</button>
-          <button data-tab="add" onclick="switchTab('add')">إضافة / تسعير</button>
-          <button data-tab="expenses" onclick="switchTab('expenses')">المصروفات</button>
-          <button data-tab="dispatch" onclick="switchTab('dispatch')">التجهيز</button>
-          <button data-tab="finance" onclick="switchTab('finance')">الربح والخسارة</button>
-          <button data-tab="comms" onclick="switchTab('comms')">المراسلات والمساعد</button>
-          <button data-tab="staff" onclick="switchTab('staff')">الموظفون</button>
-          <button data-tab="trash" onclick="switchTab('trash')">المحذوفات والتدقيق</button>
+    <section id="osApp" class="hidden">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div class="row" style="gap:8px;" id="nav">
+          <button class="active" data-t="overview" onclick="tab('overview')">نظرة عامة</button>
+          <button data-t="stock" onclick="tab('stock')">المستودع</button>
+          <button data-t="expenses" onclick="tab('expenses')">المصروفات</button>
+          <button data-t="dispatch" onclick="tab('dispatch')">التجهيز</button>
+          <button data-t="profile" onclick="tab('profile')">ملفي</button>
+          <button data-t="staff" class="owner-only" onclick="tab('staff')">الموظفون</button>
+          <button data-t="comms" onclick="tab('comms')">المراسلات والمساعد</button>
+          <button data-t="trash" class="owner-only" onclick="tab('trash')">المحذوفات والتدقيق</button>
         </div>
-        <div class="muted" id="whoami"></div>
+        <div class="muted" id="meLabel"></div>
+      </div>
+
+      <!-- نظرة عامة + رسوم بيانية حديثة -->
+      <div id="v-overview">
+        <div class="kpis">
+          <div class="kpi"><div class="muted">الأصناف النشطة</div><div class="v" id="kProd">0</div></div>
+          <div class="kpi"><div class="muted">المصروفات المدفوعة</div><div class="v err" id="kExp">0.00</div></div>
+          <div class="kpi"><div class="muted">قيمة البيع المتوقعة</div><div class="v ok" id="kRetail">0.00</div></div>
+          <div class="kpi"><div class="muted">نواقص المخزون</div><div class="v warn" id="kLow">0</div></div>
+        </div>
+        <div class="row">
+          <div class="card" style="flex:2 1 420px;">
+            <h3 style="margin:0 0 10px">المصروفات مقابل قيمة البيع المتوقعة</h3>
+            <div id="chartCash"></div>
+          </div>
+          <div class="card" style="flex:1 1 300px;">
+            <h3 style="margin:0 0 10px">توزيع الأصناف حسب التصنيف</h3>
+            <div id="chartCats"></div>
+          </div>
+        </div>
       </div>
 
       <!-- المستودع -->
-      <div id="tab-stock">
-        <div class="kpi-grid">
-          <div class="kpi"><div class="muted">الأصناف</div><div class="val" id="kItems">0</div></div>
-          <div class="kpi"><div class="muted">الكميات</div><div class="val" id="kQty">0</div></div>
-          <div class="kpi"><div class="muted">نواقص</div><div class="val warn" id="kLow">0</div></div>
-          <div class="kpi"><div class="muted">المصروفات المسجلة</div><div class="val err" id="kExp">0.00</div></div>
+      <div id="v-stock" class="hidden">
+        <div class="card">
+          <h3 style="margin:0 0 10px">إضافة قطعة للمستودع</h3>
+          <form onsubmit="addProduct(event)">
+            <div class="row">
+              <div><label>الاسم</label><input id="pName" required /></div>
+              <div><label>SKU</label><input id="pSku" /></div>
+              <div><label>التصنيف</label><input id="pCat" value="عقود" required /></div>
+            </div>
+            <div class="row">
+              <div><label>الكمية</label><input id="pQty" type="number" min="0" value="0" required /></div>
+              <div><label>الحد الأدنى</label><input id="pMin" type="number" min="0" value="2" required /></div>
+              <div><label>التكلفة (ر.س)</label><input id="pCost" type="number" step="0.01" min="0" value="0" required /></div>
+              <div><label>سعر البيع (ر.س)</label><input id="pPrice" type="number" step="0.01" min="0" value="0" required /></div>
+            </div>
+            <label>صور القطعة (Cloudinary)</label><input id="pImgs" type="file" accept="image/*" multiple />
+            <button class="primary" style="margin-top:12px" type="submit">حفظ القطعة</button>
+            <div id="pMsg" class="muted" style="margin-top:8px;"></div>
+          </form>
         </div>
-        <div class="panel no-print">
-          <input id="searchStock" placeholder="بحث باسم القطعة أو SKU..." oninput="renderStock()" />
-        </div>
-        <div id="stockGrid" class="grid"></div>
+        <div class="grid" id="stockGrid"></div>
       </div>
 
-      <!-- إضافة وتسعير -->
-      <div id="tab-add" class="hidden panel" style="max-width:780px;">
-        <h2 style="margin-top:0">إضافة قطعة مع تفصيل التكلفة</h2>
-        <form onsubmit="saveProduct(event)">
+      <!-- المصروفات -->
+      <div id="v-expenses" class="hidden">
+        <div class="card">
+          <h3 style="margin:0 0 10px">تسجيل مصروف نقدي (مثال: 10 بكجات بـ 100)</h3>
+          <form onsubmit="addExpense(event)">
+            <div class="row">
+              <div><label>البند</label><input id="eTitle" required /></div>
+              <div><label>الكمية</label><input id="eQty" type="number" min="1" value="10" required /></div>
+              <div><label>المبلغ (ر.س)</label><input id="eAmount" type="number" step="0.01" min="0.01" value="100" required /></div>
+              <div><label>ربط بمنتج</label><select id="eProd"><option value="">بدون ربط</option></select></div>
+            </div>
+            <button class="primary" style="margin-top:12px" type="submit">تسجيل</button>
+            <div id="eMsg" class="muted" style="margin-top:8px;"></div>
+          </form>
+        </div>
+        <div class="card">
+          <table><thead><tr><th>البند</th><th>الكمية</th><th>المبلغ</th><th></th></tr></thead><tbody id="expBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- التجهيز -->
+      <div id="v-dispatch" class="hidden">
+        <div class="card">
+          <h3 style="margin:0 0 10px">إسناد طلب تجهيز لموظف</h3>
           <div class="row">
-            <div><label>الاسم</label><input id="pName" required /></div>
-            <div><label>SKU</label><input id="pSku" /></div>
-            <div><label>التصنيف</label><input id="pCat" value="عقود" required /></div>
+            <div><label>رقم الطلب</label><input id="dRef" placeholder="ORD-101" /></div>
+            <div><label>الموظف</label><input id="dStaff" /></div>
+            <div><label>القطعة</label><select id="dProd"></select></div>
+            <div><label>الكمية</label><input id="dQty" type="number" min="1" value="1" /></div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <button onclick="addDraft()">إضافة للقائمة</button>
+            <button class="primary" onclick="saveDispatch()">حفظ وخصم المخزون</button>
+          </div>
+          <div id="dDraft" class="muted" style="margin-top:8px;"></div>
+          <div id="dMsg" class="muted" style="margin-top:6px;"></div>
+        </div>
+        <div class="card" id="dList"></div>
+      </div>
+
+      <!-- ملف الموظف الشخصي (العمر يُحسب تلقائياً من تاريخ الميلاد) -->
+      <div id="v-profile" class="hidden card" style="max-width:620px;">
+        <h3 style="margin:0 0 10px">ملفي الشخصي (ظاهر للأونر فقط)</h3>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <img id="myAvatarPreview" class="avatar" alt="" />
+          <div class="muted" id="myAgeText">العمر: —</div>
+        </div>
+        <form onsubmit="saveMyProfile(event)">
+          <div class="row">
+            <div><label>الاسم الكامل</label><input id="mName" required /></div>
+            <div><label>رقم الجوال</label><input id="mPhone" type="tel" placeholder="05XXXXXXXX" /></div>
           </div>
           <div class="row">
-            <div><label>الكمية</label><input id="pQty" type="number" min="0" value="0" required /></div>
-            <div><label>الحد الأدنى</label><input id="pMin" type="number" min="0" value="2" required /></div>
+            <div><label>تاريخ الميلاد</label><input id="mDob" type="date" onchange="calcAge()" required /></div>
+            <div><label>صورة شخصية (Cloudinary)</label><input id="mAvatar" type="file" accept="image/*" /></div>
           </div>
-          <div class="row">
-            <div><label>تكلفة القطعة</label><input id="pCost" type="number" step="0.01" min="0" value="0" oninput="calcSuggested()" /></div>
-            <div><label>تكلفة التغليف/العلبة</label><input id="pPack" type="number" step="0.01" min="0" value="0" oninput="calcSuggested()" /></div>
-            <div><label>إضافات</label><input id="pExtra" type="number" step="0.01" min="0" value="0" oninput="calcSuggested()" /></div>
-          </div>
-          <div class="row">
-            <div><label>سعر مقترح (مرجع +35%)</label><input id="pSuggested" type="number" step="0.01" readonly /></div>
-            <div><label>السعر النهائي المعتمد</label><input id="pPrice" type="number" step="0.01" min="0" value="0" required /></div>
-          </div>
-          <label>صور (Cloudinary)</label><input id="pImages" type="file" accept="image/*" multiple />
-          <button class="btn" style="margin-top:14px" type="submit">حفظ القطعة</button>
-          <div id="pStatus" class="status"></div>
+          <button class="primary" style="margin-top:14px" type="submit">حفظ الملف</button>
+          <div id="mMsg" class="muted" style="margin-top:8px;"></div>
         </form>
       </div>
 
-      <!-- المصروفات النقدية (مثل 10 بكجات بـ 100) -->
-      <div id="tab-expenses" class="hidden">
-        <div class="panel" style="max-width:780px;">
-          <h2 style="margin-top:0">تسجيل مصروف / دفع نقدي</h2>
-          <form onsubmit="addExpense(event)">
-            <div class="row">
-              <div><label>البند (مثال: بكجات مخمل)</label><input id="eTitle" required /></div>
-              <div><label>الكمية</label><input id="eQty" type="number" min="1" value="10" required /></div>
-              <div><label>المبلغ المدفوع (ر.س)</label><input id="eAmount" type="number" step="0.01" min="0.01" value="100" required /></div>
-            </div>
-            <div class="row">
-              <div>
-                <label>ربط بمنتج في المستودع (اختياري لزيادة المخزون)</label>
-                <select id="eProduct"><option value="">بدون ربط</option></select>
-              </div>
-              <div><label>ملاحظة</label><input id="eNote" placeholder="دفع من الجيب / تحويل" /></div>
-            </div>
-            <button class="btn" style="margin-top:14px" type="submit">تسجيل المصروف</button>
-            <div id="eStatus" class="status"></div>
-          </form>
+      <!-- إدارة الموظفين للأونر -->
+      <div id="v-staff" class="hidden owner-only">
+        <div class="card">
+          <h3 style="margin:0 0 10px">إضافة / تحديث موظف</h3>
+          <div class="muted">لإنشاء حساب دخول جديد من الموقع بدون تسجيل خروجك، يُستخدم تطبيق Auth ثانوي.</div>
+          <div class="row">
+            <div><label>البريد الإلكتروني</label><input id="sEmail" type="email" /></div>
+            <div><label>كلمة مرور أولية (لن تُحفظ في Firestore)</label><input id="sPass" type="password" /></div>
+            <div><label>الدور</label><select id="sRole"><option value="staff">staff</option><option value="owner">owner</option></select></div>
+          </div>
+          <button class="primary" style="margin-top:12px" onclick="createStaffAccount()">إنشاء حساب وتفعيله</button>
+          <div id="sMsg" class="muted" style="margin-top:8px;"></div>
         </div>
-        <div class="panel">
+        <div class="card">
           <table>
-            <thead><tr><th>البند</th><th>الكمية</th><th>المبلغ</th><th>ملاحظة</th><th>حذف</th></tr></thead>
-            <tbody id="expensesBody"></tbody>
+            <thead><tr><th>الصورة</th><th>الاسم</th><th>الجوال</th><th>العمر</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr></thead>
+            <tbody id="staffBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- التجهيز للموظفين -->
-      <div id="tab-dispatch" class="hidden">
-        <div class="panel no-print">
-          <h2 style="margin-top:0">إسناد قائمة تجهيز لموظف</h2>
-          <div class="row">
-            <div><label>رقم الطلب</label><input id="dRef" placeholder="ORD-01" /></div>
-            <div><label>الموظف</label><input id="dStaff" /></div>
-            <div><label>ملاحظة</label><input id="dNote" /></div>
-          </div>
-          <div class="row" style="align-items:end;margin-top:8px;">
-            <div style="flex:2 1 240px;"><label>القطعة</label><select id="dProd"></select></div>
-            <div style="flex:0 1 120px;"><label>الكمية</label><input id="dQty" type="number" min="1" value="1" /></div>
-            <div><button class="btn" onclick="addDispatchItem()">إضافة</button></div>
-          </div>
-          <table style="margin-top:12px;"><thead><tr><th>القطعة</th><th>الكمية</th><th></th></tr></thead><tbody id="dDraftBody"></tbody></table>
-          <div class="actions" style="margin-top:12px;">
-            <button class="btn" onclick="saveDispatch()">حفظ وخصم من المخزون</button>
-            <button onclick="window.print()">طباعة</button>
-          </div>
-          <div id="dStatus" class="status"></div>
-        </div>
-        <div class="panel" id="dispatchList"></div>
-      </div>
-
-      <!-- الربح والخسارة -->
-      <div id="tab-finance" class="hidden">
-        <div class="kpi-grid">
-          <div class="kpi"><div class="muted">إجمالي المصروفات المدفوعة</div><div class="val err" id="fOutflow">0.00</div></div>
-          <div class="kpi"><div class="muted">تكلفة المخزون الحالي</div><div class="val" id="fStockCost">0.00</div></div>
-          <div class="kpi"><div class="muted">قيمة البيع المتوقعة</div><div class="val ok" id="fRetail">0.00</div></div>
-          <div class="kpi"><div class="muted">صافي تقديري (بيع - مصروفات)</div><div class="val" id="fNet">0.00</div></div>
-        </div>
-        <div class="panel">
-          <h3 style="margin-top:0">رسم بياني: المصروفات المدفوعة مقابل قيمة البيع المتوقعة</h3>
-          <div id="financeChart"></div>
-        </div>
-      </div>
-
-      <!-- المراسلات والمساعد الذكي -->
-      <div id="tab-comms" class="hidden">
+      <!-- المراسلات والمساعد -->
+      <div id="v-comms" class="hidden">
         <div class="row">
-          <div class="panel">
-            <h3 style="margin-top:0">رسائل مرتبطة بالعمليات</h3>
-            <div id="msgLog" class="chat-log"></div>
-            <input id="msgRef" placeholder="رقم طلب أو SKU (اختياري)" />
-            <textarea id="msgText" rows="2" style="margin-top:8px" placeholder="اكتب تعليمات للموظف..."></textarea>
-            <button class="btn" style="margin-top:8px" onclick="sendMsg()">إرسال</button>
+          <div class="card">
+            <h3 style="margin:0 0 10px">رسائل الفريق</h3>
+            <div id="msgLog" class="log"></div>
+            <input id="msgText" placeholder="رسالة مرتبطة بالعمليات..." onkeydown="if(event.key==='Enter')sendMsg()" />
+            <button class="primary" style="margin-top:8px" onclick="sendMsg()">إرسال</button>
           </div>
-          <div class="panel">
-            <h3 style="margin-top:0">مساعد نيريس (من بياناتك فقط)</h3>
-            <div id="aiLog" class="chat-log"></div>
-            <input id="aiInput" placeholder="مثال: كم صرفت؟ وش النواقص؟ كم قطعة؟" onkeydown="if(event.key==='Enter')askAi()" />
-            <button class="btn" style="margin-top:8px" onclick="askAi()">اسأل</button>
+          <div class="card">
+            <h3 style="margin:0 0 10px">مساعد نيريس</h3>
+            <div id="aiLog" class="log"></div>
+            <input id="aiQ" placeholder="اسأل عن المصروفات، النواقص، أو المخزون..." onkeydown="if(event.key==='Enter')askAi()" />
+            <button class="primary" style="margin-top:8px" onclick="askAi()">اسأل</button>
           </div>
         </div>
-      </div>
-
-      <!-- الموظفون -->
-      <div id="tab-staff" class="hidden">
-        <div class="panel">
-          <h3 style="margin-top:0">إدارة الموظفين (owner/admin فقط للكتابة)</h3>
-          <div class="row">
-            <div><label>UID</label><input id="sUid" /></div>
-            <div><label>الاسم</label><input id="sName" /></div>
-            <div><label>الدور</label><select id="sRole"><option value="owner">owner</option><option value="admin">admin</option><option value="staff">staff</option></select></div>
-            <div><label>الحالة</label><select id="sActive"><option value="true">true</option><option value="false">false</option></select></div>
-          </div>
-          <button class="btn" style="margin-top:12px" onclick="saveStaff()">حفظ</button>
-          <div id="sStatus" class="status"></div>
-        </div>
-        <div class="panel"><table><thead><tr><th>UID</th><th>الاسم</th><th>الدور</th><th>الحالة</th></tr></thead><tbody id="staffBody"></tbody></table></div>
       </div>
 
       <!-- المحذوفات والتدقيق -->
-      <div id="tab-trash" class="hidden">
-        <div class="panel">
-          <h3 style="margin-top:0">سلة المحذوفات (30 يوماً)</h3>
-          <table><thead><tr><th>النوع</th><th>الاسم</th><th>حذف بواسطة</th><th>إجراء</th></tr></thead><tbody id="trashBody"></tbody></table>
+      <div id="v-trash" class="hidden owner-only">
+        <div class="card">
+          <h3 style="margin:0 0 10px">سلة المحذوفات (30 يوماً)</h3>
+          <table><thead><tr><th>النوع</th><th>الاسم</th><th>إجراء</th></tr></thead><tbody id="trashBody"></tbody></table>
         </div>
-        <div class="panel">
-          <h3 style="margin-top:0">سجل التدقيق</h3>
+        <div class="card">
+          <h3 style="margin:0 0 10px">سجل التدقيق</h3>
           <table><thead><tr><th>الإجراء</th><th>المرجع</th><th>المستخدم</th></tr></thead><tbody id="auditBody"></tbody></table>
         </div>
       </div>
@@ -270,8 +279,10 @@
   </main>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, createUserWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, increment
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -286,7 +297,6 @@
       appId: "1:852124332521:web:4482f72319eaf6b4855b78",
       measurementId: "G-GN2QGT3ZGT"
     };
-
     const CLOUD_NAME = "tmt7liiv";
     const UPLOAD_PRESET = "neris_products_upload";
 
@@ -294,273 +304,318 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentUser = null, currentEmp = null;
-    let products = [], expenses = [], dispatches = [], messages = [], auditLogs = [], staff = [];
-    let dDraft = [];
+    let me = null, myEmp = null;
+    let products = [], expenses = [], dispatches = [], staff = [], messages = [], audits = [];
+    let draft = [];
 
     const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    const optImg = (u = "") => u.includes("/upload/") ? u.replace("/upload/", "/upload/f_auto,q_auto,w_650/") : u;
+    const optImg = (u = "", w = 600) => u.includes("/upload/") ? u.replace("/upload/", `/upload/f_auto,q_auto,w_${w}/`) : u;
+
+    function computeAge(dobStr) {
+      if (!dobStr) return null;
+      const d = new Date(dobStr + "T00:00:00");
+      if (Number.isNaN(d.getTime())) return null;
+      const now = new Date();
+      let age = now.getFullYear() - d.getFullYear();
+      const m = now.getMonth() - d.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+      return Math.max(0, age);
+    }
+
+    window.calcAge = () => {
+      const age = computeAge(mDob.value);
+      myAgeText.textContent = age === null ? "العمر: —" : `العمر: ${age} سنة`;
+    };
 
     window.toggleTheme = () => {
       document.body.classList.toggle("light");
-      document.getElementById("themeBtn").textContent = document.body.classList.contains("light") ? "Dark" : "Light";
+      themeBtn.textContent = document.body.classList.contains("light") ? "Dark" : "Light";
     };
     window.toggleLang = () => {
-      const isAr = document.documentElement.lang === "ar";
-      document.documentElement.lang = isAr ? "en" : "ar";
-      document.documentElement.dir = isAr ? "ltr" : "rtl";
-      document.getElementById("langBtn").textContent = isAr ? "AR" : "EN";
+      const ar = document.documentElement.lang === "ar";
+      document.documentElement.lang = ar ? "en" : "ar";
+      document.documentElement.dir = ar ? "ltr" : "rtl";
+      langBtn.textContent = ar ? "AR" : "EN";
     };
 
-    window.switchTab = (tab) => {
-      for (const b of document.querySelectorAll("#navTabs button")) b.classList.toggle("active", b.dataset.tab === tab);
-      for (const id of ["stock", "add", "expenses", "dispatch", "finance", "comms", "staff", "trash"]) {
-        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
+    window.tab = (t) => {
+      for (const b of nav.querySelectorAll("button")) b.classList.toggle("active", b.dataset.t === t);
+      for (const id of ["overview", "stock", "expenses", "dispatch", "profile", "staff", "comms", "trash"]) {
+        document.getElementById(`v-${id}`).classList.toggle("hidden", id !== t);
       }
-      if (tab === "finance") renderFinance();
-      if (tab === "comms") renderMsgs();
-      if (tab === "staff") renderStaff();
-      if (tab === "trash") renderTrashAudit();
     };
 
-    window.login = async () => {
-      const st = document.getElementById("gateStatus");
-      st.className = "status muted"; st.textContent = "...";
+    window.loginEmail = async () => {
+      authMsg.className = "muted"; authMsg.textContent = "...";
       try {
-        await signInWithEmailAndPassword(auth, document.getElementById("email").value.trim(), document.getElementById("password").value);
-      } catch (e) { st.className = "status err"; st.textContent = e.message; }
+        await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPass.value);
+      } catch (e) { authMsg.className = "err"; authMsg.textContent = e.message; }
     };
+
+    window.resetPassword = async () => {
+      const em = loginEmail.value.trim();
+      if (!em) { authMsg.className = "err"; authMsg.textContent = "أدخل البريد الإلكتروني أولاً."; return; }
+      try {
+        await sendPasswordResetEmail(auth, em);
+        authMsg.className = "ok"; authMsg.textContent = "تم إرسال رابط إعادة التعيين (تحقق من الوارد والسبام).";
+      } catch (e) { authMsg.className = "err"; authMsg.textContent = e.message; }
+    };
+
     window.logout = () => signOut(auth);
 
     onAuthStateChanged(auth, async (user) => {
-      const gate = document.getElementById("gateView"), appView = document.getElementById("appView"), logoutBtn = document.getElementById("logoutBtn");
       if (!user) {
-        currentUser = null; currentEmp = null;
-        gate.classList.remove("hidden"); appView.classList.add("hidden"); logoutBtn.classList.add("hidden");
+        me = null; myEmp = null;
+        authGate.classList.remove("hidden"); osApp.classList.add("hidden"); logoutBtn.classList.add("hidden");
         return;
       }
-      try {
-        const snap = await getDoc(doc(db, "employees", user.uid));
-        if (!snap.exists() || snap.data()?.active !== true) {
-          await signOut(auth);
-          document.getElementById("gateStatus").className = "status err";
-          document.getElementById("gateStatus").textContent = "الحساب غير مفعّل في employees.";
-          return;
-        }
-        currentUser = user; currentEmp = { uid: user.uid, ...snap.data() };
-        gate.classList.add("hidden"); appView.classList.remove("hidden"); logoutBtn.classList.remove("hidden");
-        document.getElementById("whoami").textContent = `${user.email} (${currentEmp.role})`;
-        await loadAll();
-      } catch (e) {
-        document.getElementById("gateStatus").className = "status err";
-        document.getElementById("gateStatus").textContent = e.message;
+      const snap = await getDoc(doc(db, "employees", user.uid));
+      if (!snap.exists() || snap.data()?.active !== true) {
+        await signOut(auth);
+        authMsg.className = "err"; authMsg.textContent = "الحساب غير مفعّل في employees.";
+        return;
       }
+      me = user; myEmp = { uid: user.uid, ...snap.data() };
+      authGate.classList.add("hidden"); osApp.classList.remove("hidden"); logoutBtn.classList.remove("hidden");
+      const isOwner = ["owner", "admin"].includes(myEmp.role);
+      for (const el of document.querySelectorAll(".owner-only")) el.style.display = isOwner ? "" : "none";
+      meLabel.textContent = `${user.email} · ${myEmp.role}`;
+      mName.value = myEmp.name || "";
+      mPhone.value = myEmp.phone || "";
+      mDob.value = myEmp.dob || "";
+      if (myEmp.avatarUrl) myAvatarPreview.src = optImg(myEmp.avatarUrl, 120);
+      calcAge();
+      await loadAll();
     });
 
-    async function audit(action, ref) {
-      await addDoc(collection(db, "audit_logs"), { action, ref, by: currentUser?.email || "", createdAt: serverTimestamp() });
-    }
-
-    window.calcSuggested = () => {
-      const base = Number(pCost.value || 0) + Number(pPack.value || 0) + Number(pExtra.value || 0);
-      pSuggested.value = (base * 1.35).toFixed(2);
-    };
-
-    async function uploadImgs(files) {
+    async function uploadCloud(files, folder) {
       const list = Array.from(files || []);
       if (!list.length) return [];
-      return Promise.all(list.map(async (file) => {
+      return Promise.all(list.map(async (f) => {
         const fd = new FormData();
-        fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET); fd.append("folder", "neris/products");
+        fd.append("file", f); fd.append("upload_preset", UPLOAD_PRESET); fd.append("folder", folder);
         const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
         const d = await r.json();
-        if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || "Cloudinary error");
+        if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || "Upload failed");
         return d.secure_url;
       }));
     }
 
-    window.saveProduct = async (e) => {
+    async function logAudit(action, ref) {
+      try { await addDoc(collection(db, "audit_logs"), { action, ref, by: me.email, at: serverTimestamp() }); } catch {}
+    }
+
+    window.saveMyProfile = async (e) => {
       e.preventDefault();
-      const st = document.getElementById("pStatus");
+      mMsg.className = "muted"; mMsg.textContent = "جاري الحفظ...";
       try {
-        const images = await uploadImgs(pImages.files);
-        const unitCost = Number(pCost.value || 0) + Number(pPack.value || 0) + Number(pExtra.value || 0);
-        const finalPrice = Number(pPrice.value || 0);
+        const uploaded = await uploadCloud(mAvatar.files, "neris/avatars");
+        const avatarUrl = uploaded[0] || myEmp.avatarUrl || "";
+        const age = computeAge(mDob.value);
+        await setDoc(doc(db, "employees", me.uid), {
+          name: mName.value.trim(), phone: mPhone.value.trim(), dob: mDob.value, age, avatarUrl, email: me.email
+        }, { merge: true });
+        myEmp = { ...myEmp, name: mName.value.trim(), phone: mPhone.value.trim(), dob: mDob.value, age, avatarUrl };
+        if (avatarUrl) myAvatarPreview.src = optImg(avatarUrl, 120);
+        calcAge();
+        mMsg.className = "ok"; mMsg.textContent = "تم حفظ ملفك الشخصي.";
+      } catch (err) { mMsg.className = "err"; mMsg.textContent = err.message; }
+    };
+
+    window.createStaffAccount = async () => {
+      const em = sEmail.value.trim(), pw = sPass.value, role = sRole.value;
+      if (!em || pw.length < 6) { sMsg.className = "err"; sMsg.textContent = "أدخل بريد وكلمة مرور (6+ أحرف)."; return; }
+      const secondaryName = "neris_staff_creator";
+      const prev = getApps().find((a) => a.name === secondaryName);
+      if (prev) await deleteApp(prev);
+      const secApp = initializeApp(firebaseConfig, secondaryName);
+      const secAuth = getAuth(secApp);
+      try {
+        const cred = await createUserWithEmailAndPassword(secAuth, em, pw);
+        await setDoc(doc(db, "employees", cred.user.uid), {
+          email: em, role, active: true, createdAt: serverTimestamp()
+        });
+        await logAudit("create_staff", em);
+        sEmail.value = ""; sPass.value = "";
+        sMsg.className = "ok"; sMsg.textContent = "تم إنشاء الحساب وتفعيله.";
+        await loadAll();
+      } catch (err) { sMsg.className = "err"; sMsg.textContent = err.message; }
+      finally { await signOut(secAuth); await deleteApp(secApp); }
+    };
+
+    window.toggleStaff = async (uid, active) => {
+      await updateDoc(doc(db, "employees", uid), { active });
+      await logAudit(active ? "enable_staff" : "disable_staff", uid);
+      await loadAll();
+    };
+
+    window.expelStaff = async (uid, email) => {
+      await deleteDoc(doc(db, "employees", uid));
+      await logAudit("expel_staff", email || uid);
+      await loadAll();
+    };
+
+    window.addProduct = async (e) => {
+      e.preventDefault();
+      try {
+        const images = await uploadCloud(pImgs.files, "neris/products");
         const ref = await addDoc(collection(db, "products"), {
           name: pName.value.trim(), sku: pSku.value.trim(), category: pCat.value.trim(),
           stockQty: Number(pQty.value || 0), minStock: Number(pMin.value || 0),
-          costBreakdown: { piece: Number(pCost.value || 0), packaging: Number(pPack.value || 0), extra: Number(pExtra.value || 0) },
-          costPrice: unitCost, suggestedPrice: Number(pSuggested.value || 0), price: finalPrice,
-          priceHistory: [{ price: finalPrice, at: new Date().toISOString(), by: currentUser.email }],
+          costPrice: Number(pCost.value || 0), price: Number(pPrice.value || 0),
           images, deleted: false, createdAt: serverTimestamp()
         });
-        await audit("create_product", ref.id);
-        e.target.reset(); st.className = "status ok"; st.textContent = "تم الحفظ.";
-        await loadAll(); switchTab("stock");
-      } catch (err) { st.className = "status err"; st.textContent = err.message; }
-    };
-
-    window.softDelete = async (colName, id, name) => {
-      await updateDoc(doc(db, colName, id), { deleted: true, deletedAt: Date.now(), deletedBy: currentUser.email });
-      await audit("soft_delete", `${colName}:${name || id}`);
-      await loadAll();
-    };
-
-    window.restoreDoc = async (colName, id, name) => {
-      await updateDoc(doc(db, colName, id), { deleted: false, deletedAt: null });
-      await audit("restore", `${colName}:${name || id}`);
-      await loadAll();
-    };
-
-    window.hardDelete = async (colName, id, name) => {
-      await deleteDoc(doc(db, colName, id));
-      await audit("hard_delete", `${colName}:${name || id}`);
-      await loadAll();
+        await logAudit("add_product", ref.id);
+        e.target.reset(); pMsg.className = "ok"; pMsg.textContent = "تم الحفظ.";
+        await loadAll();
+      } catch (err) { pMsg.className = "err"; pMsg.textContent = err.message; }
     };
 
     window.addExpense = async (e) => {
       e.preventDefault();
-      const st = document.getElementById("eStatus");
       try {
-        const qty = Number(eQty.value || 1), amount = Number(eAmount.value || 0), prodId = eProduct.value;
+        const qty = Number(eQty.value || 1), amount = Number(eAmount.value || 0), prodId = eProd.value;
         const ref = await addDoc(collection(db, "expenses"), {
-          title: eTitle.value.trim(), qty, amount, productId: prodId || null,
-          note: eNote.value.trim(), deleted: false, createdAt: serverTimestamp()
+          title: eTitle.value.trim(), qty, amount, productId: prodId || null, deleted: false, createdAt: serverTimestamp()
         });
         if (prodId) await updateDoc(doc(db, "products", prodId), { stockQty: increment(qty) });
-        await audit("add_expense", `${ref.id} (${amount})`);
-        e.target.reset(); st.className = "status ok"; st.textContent = "تم تسجيل المصروف.";
+        await logAudit("add_expense", `${ref.id}:${amount}`);
+        e.target.reset(); eMsg.className = "ok"; eMsg.textContent = "تم تسجيل المصروف.";
         await loadAll();
-      } catch (err) { st.className = "status err"; st.textContent = err.message; }
+      } catch (err) { eMsg.className = "err"; eMsg.textContent = err.message; }
     };
 
-    window.addDispatchItem = () => {
+    window.addDraft = () => {
       const p = products.find((x) => x.id === dProd.value);
       if (!p) return;
       const qty = Math.max(1, Number(dQty.value || 1));
-      const ex = dDraft.find((x) => x.id === p.id);
-      if (ex) ex.qty += qty; else dDraft.push({ id: p.id, name: p.name, qty });
-      dDraftBody.innerHTML = dDraft.map((x, i) => `<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td><button onclick="dDraft.splice(${i},1);this.closest('tr').remove()">x</button></td></tr>`).join("");
+      const ex = draft.find((x) => x.id === p.id);
+      if (ex) ex.qty += qty; else draft.push({ id: p.id, name: p.name, qty });
+      dDraft.textContent = draft.map((x) => `${x.name} × ${x.qty}`).join(" | ");
     };
 
     window.saveDispatch = async () => {
-      const st = document.getElementById("dStatus");
-      if (!dDraft.length) { st.className = "status err"; st.textContent = "أضف قطعة."; return; }
-      try {
-        const ref = await addDoc(collection(db, "dispatch_orders"), {
-          orderRef: dRef.value.trim() || `ORD-${Date.now().toString().slice(-4)}`,
-          staff: dStaff.value.trim(), note: dNote.value.trim(), items: dDraft, status: "pending", createdAt: serverTimestamp()
-        });
-        for (const it of dDraft) await updateDoc(doc(db, "products", it.id), { stockQty: increment(-it.qty) });
-        await audit("dispatch_order", ref.id);
-        dDraft = []; dDraftBody.innerHTML = ""; st.className = "status ok"; st.textContent = "تم الحفظ وخصم المخزون.";
-        await loadAll();
-      } catch (err) { st.className = "status err"; st.textContent = err.message; }
+      if (!draft.length) { dMsg.className = "err"; dMsg.textContent = "أضف قطعة أولاً."; return; }
+      const ref = await addDoc(collection(db, "dispatch_orders"), {
+        orderRef: dRef.value.trim() || `ORD-${Date.now().toString().slice(-4)}`,
+        staff: dStaff.value.trim(), items: draft, status: "pending", createdAt: serverTimestamp()
+      });
+      for (const it of draft) await updateDoc(doc(db, "products", it.id), { stockQty: increment(-it.qty) });
+      await logAudit("dispatch", ref.id);
+      draft = []; dDraft.textContent = ""; dMsg.className = "ok"; dMsg.textContent = "تم الحفظ وخصم المخزون.";
+      await loadAll();
     };
+
+    window.softDel = async (col, id, name) => {
+      await updateDoc(doc(db, col, id), { deleted: true, deletedAt: Date.now() });
+      await logAudit("trash", `${col}:${name || id}`);
+      await loadAll();
+    };
+    window.restoreItem = async (col, id) => { await updateDoc(doc(db, col, id), { deleted: false }); await loadAll(); };
+    window.purgeItem = async (col, id) => { await deleteDoc(doc(db, col, id)); await loadAll(); };
 
     window.sendMsg = async () => {
       if (!msgText.value.trim()) return;
-      await addDoc(collection(db, "messages"), { ref: msgRef.value.trim(), text: msgText.value.trim(), by: currentUser.email, createdAt: serverTimestamp() });
-      msgText.value = ""; await loadAll(); renderMsgs();
+      await addDoc(collection(db, "messages"), { text: msgText.value.trim(), by: me.email, at: serverTimestamp() });
+      msgText.value = ""; await loadAll();
     };
-
-    function renderMsgs() {
-      msgLog.innerHTML = messages.map((m) => `<div class="msg"><strong>${esc(m.by)}</strong> ${m.ref ? `<span class="muted">[${esc(m.ref)}]</span>` : ""}<div>${esc(m.text)}</div></div>`).join("") || `<div class="muted">لا توجد رسائل.</div>`;
-    }
 
     window.askAi = () => {
-      const q = aiInput.value.trim(); if (!q) return;
-      const activeProds = products.filter((p) => !p.deleted);
-      const activeExp = expenses.filter((e) => !e.deleted);
-      const out = activeExp.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const retail = activeProds.reduce((s, p) => s + Number(p.price || 0) * Number(p.stockQty || 0), 0);
-      const low = activeProds.filter((p) => Number(p.stockQty || 0) <= Number(p.minStock || 0)).map((p) => p.name);
-      const reply = `الأصناف: ${activeProds.length} | المصروفات: ${out.toFixed(2)} ر.س | قيمة البيع المتوقعة: ${retail.toFixed(2)} ر.س | النواقص: ${low.length ? low.join("، ") : "لا يوجد"}`;
-      aiLog.innerHTML += `<div class="msg"><strong>أنت:</strong> ${esc(q)}</div><div class="msg"><strong>Neris AI:</strong> ${esc(reply)}</div>`;
-      aiInput.value = "";
+      const q = aiQ.value.trim(); if (!q) return;
+      const ap = products.filter((p) => !p.deleted);
+      const ae = expenses.filter((e) => !e.deleted);
+      const out = ae.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const low = ap.filter((p) => Number(p.stockQty || 0) <= Number(p.minStock || 0)).map((p) => p.name);
+      aiLog.innerHTML += `<div class="msg"><strong>أنت:</strong> ${esc(q)}</div><div class="msg"><strong>Neris AI:</strong> الأصناف ${ap.length} · المصروفات ${out.toFixed(2)} ر.س · النواقص: ${low.join("، ") || "لا يوجد"}</div>`;
+      aiQ.value = "";
     };
 
-    window.saveStaff = async () => {
-      const st = document.getElementById("sStatus");
-      try {
-        await setDoc(doc(db, "employees", sUid.value.trim()), { name: sName.value.trim(), role: sRole.value, active: sActive.value === "true" }, { merge: true });
-        await audit("save_staff", sUid.value.trim());
-        st.className = "status ok"; st.textContent = "تم الحفظ."; await loadAll(); renderStaff();
-      } catch (e) { st.className = "status err"; st.textContent = e.message; }
-    };
-
-    function renderStaff() {
-      staffBody.innerHTML = staff.map((s) => `<tr><td><code>${esc(s.id)}</code></td><td>${esc(s.name || "-")}</td><td>${esc(s.role || "staff")}</td><td>${s.active ? "true" : "false"}</td></tr>`).join("");
-    }
-
-    function renderFinance() {
-      const activeProds = products.filter((p) => !p.deleted);
-      const outflow = expenses.filter((e) => !e.deleted).reduce((s, e) => s + Number(e.amount || 0), 0);
-      const stockCost = activeProds.reduce((s, p) => s + Number(p.costPrice || 0) * Number(p.stockQty || 0), 0);
-      const retail = activeProds.reduce((s, p) => s + Number(p.price || 0) * Number(p.stockQty || 0), 0);
-      const net = retail - outflow;
-      fOutflow.textContent = outflow.toFixed(2); fStockCost.textContent = stockCost.toFixed(2);
-      fRetail.textContent = retail.toFixed(2); fNet.textContent = net.toFixed(2);
-      const max = Math.max(1, outflow, retail);
-      financeChart.innerHTML = `<svg width="100%" height="110" viewBox="0 0 600 110">
-        <text x="590" y="34" fill="#ef4444" font-size="14" text-anchor="end">المصروفات (${outflow.toFixed(0)})</text>
-        <rect x="10" y="18" width="${Math.round((outflow / max) * 420)}" height="24" rx="5" fill="#ef4444" />
-        <text x="590" y="84" fill="#22c55e" font-size="14" text-anchor="end">قيمة البيع (${retail.toFixed(0)})</text>
-        <rect x="10" y="68" width="${Math.round((retail / max) * 420)}" height="24" rx="5" fill="#22c55e" />
+    function renderCharts(ap, ae) {
+      const out = ae.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const retail = ap.reduce((s, p) => s + Number(p.price || 0) * Number(p.stockQty || 0), 0);
+      const max = Math.max(1, out, retail);
+      chartCash.innerHTML = `<svg width="100%" height="140" viewBox="0 0 600 140">
+        <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#fb7185"/></linearGradient>
+        <linearGradient id="g2" x1="0" x2="1"><stop offset="0%" stop-color="#d4b475"/><stop offset="100%" stop-color="#22c55e"/></linearGradient></defs>
+        <text x="590" y="38" fill="#94a3b8" font-size="13" text-anchor="end">المصروفات (${out.toFixed(0)})</text>
+        <rect x="20" y="20" width="${Math.round((out / max) * 400)}" height="26" rx="8" fill="url(#g1)" />
+        <text x="590" y="96" fill="#94a3b8" font-size="13" text-anchor="end">قيمة البيع (${retail.toFixed(0)})</text>
+        <rect x="20" y="78" width="${Math.round((retail / max) * 400)}" height="26" rx="8" fill="url(#g2)" />
       </svg>`;
-    }
 
-    function renderStock() {
-      const q = (searchStock.value || "").trim().toLowerCase();
-      const list = products.filter((p) => !p.deleted && (!q || `${p.name} ${p.sku || ""}`.toLowerCase().includes(q)));
-      stockGrid.innerHTML = list.map((p) => {
-        const img = p.images?.[0] ? optImg(p.images[0]) : "";
-        return `<article class="card">
-          ${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy" />` : `<div style="height:175px"></div>`}
-          <div class="card-body">
-            <strong>${esc(p.name)}</strong>
-            <div class="muted">الكمية: ${p.stockQty || 0} | تكلفة: ${Number(p.costPrice || 0).toFixed(2)} | بيع: ${Number(p.price || 0).toFixed(2)}</div>
-            <button class="btn-danger" style="margin-top:auto" onclick="softDelete('products','${p.id}','${esc(p.name)}')">نقل للمحذوفات</button>
+      const counts = {};
+      for (const p of ap) counts[p.category || "أخرى"] = (counts[p.category || "أخرى"] || 0) + 1;
+      const entries = Object.entries(counts);
+      const cMax = Math.max(1, ...entries.map(([, v]) => v));
+      chartCats.innerHTML = entries.length ? entries.map(([k, v]) => `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;"><span>${esc(k)}</span><span>${v}</span></div>
+          <div style="height:8px;border-radius:999px;background:var(--elev);overflow:hidden;margin-top:4px;">
+            <div style="width:${Math.round((v / cMax) * 100)}%;height:100%;background:var(--gold);"></div>
           </div>
-        </article>`;
-      }).join("") || `<div class="muted">لا توجد أصناف.</div>`;
-    }
-
-    function renderTrashAudit() {
-      const cutoff = Date.now() - 30 * 86400000;
-      const trashed = [
-        ...products.filter((p) => p.deleted && (p.deletedAt || 0) >= cutoff).map((x) => ({ col: "products", ...x })),
-        ...expenses.filter((e) => e.deleted && (e.deletedAt || 0) >= cutoff).map((x) => ({ col: "expenses", ...x })),
-      ];
-      trashBody.innerHTML = trashed.map((x) => `<tr><td>${x.col}</td><td>${esc(x.name || x.title)}</td><td>${esc(x.deletedBy || "")}</td>
-        <td><button onclick="restoreDoc('${x.col}','${x.id}','${esc(x.name || x.title)}')">استرجاع</button>
-        <button class="btn-danger" onclick="hardDelete('${x.col}','${x.id}','${esc(x.name || x.title)}')">حذف نهائي</button></td></tr>`).join("") || `<tr><td colspan="4" class="muted">فارغ.</td></tr>`;
-      auditBody.innerHTML = auditLogs.slice(0, 40).map((a) => `<tr><td>${esc(a.action)}</td><td>${esc(a.ref)}</td><td>${esc(a.by)}</td></tr>`).join("");
+        </div>`).join("") : `<div class="muted">لا توجد بيانات بعد.</div>`;
     }
 
     async function loadAll() {
-      const safeGet = async (colName, ordered = false) => {
+      const safe = async (col, ord = false) => {
         try {
-          const snap = await getDocs(ordered ? query(collection(db, colName), orderBy("createdAt", "desc")) : collection(db, colName));
-          return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const s = await getDocs(ord ? query(collection(db, col), orderBy("createdAt", "desc")) : collection(db, col));
+          return s.docs.map((d) => ({ id: d.id, ...d.data() }));
         } catch { return []; }
       };
-      [products, expenses, dispatches, messages, auditLogs, staff] = await Promise.all([
-        safeGet("products", true), safeGet("expenses", true), safeGet("dispatch_orders", true),
-        safeGet("messages", true), safeGet("audit_logs", true), safeGet("employees", false)
+      const isOwner = ["owner", "admin"].includes(myEmp.role);
+      [products, expenses, dispatches, messages] = await Promise.all([
+        safe("products", true), safe("expenses", true), safe("dispatch_orders", true), safe("messages", false)
       ]);
-      const activeProds = products.filter((p) => !p.deleted);
-      const activeExp = expenses.filter((e) => !e.deleted);
-      kItems.textContent = activeProds.length;
-      kQty.textContent = activeProds.reduce((s, p) => s + Number(p.stockQty || 0), 0);
-      kLow.textContent = activeProds.filter((p) => Number(p.stockQty || 0) <= Number(p.minStock || 0)).length;
-      kExp.textContent = activeExp.reduce((s, e) => s + Number(e.amount || 0), 0).toFixed(2);
-      const opts = `<option value="">بدون ربط</option>` + activeProds.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
-      eProduct.innerHTML = opts;
-      dProd.innerHTML = activeProds.map((p) => `<option value="${p.id}">${esc(p.name)} (${p.stockQty || 0})</option>`).join("");
-      expensesBody.innerHTML = activeExp.map((e) => `<tr><td>${esc(e.title)}</td><td>${e.qty}</td><td>${Number(e.amount).toFixed(2)}</td><td>${esc(e.note || "")}</td><td><button class="btn-danger" onclick="softDelete('expenses','${e.id}','${esc(e.title)}')">حذف</button></td></tr>`).join("");
-      dispatchList.innerHTML = dispatches.map((d) => `<div class="msg"><strong>${esc(d.orderRef)}</strong> — ${esc(d.staff || "")} (${esc(d.status)})<div>${(d.items || []).map((i) => `${esc(i.name)} × ${i.qty}`).join("، ")}</div></div>`).join("") || `<div class="muted">لا توجد طلبات تجهيز.</div>`;
-      renderStock();
+      if (isOwner) [staff, audits] = await Promise.all([safe("employees", false), safe("audit_logs", false)]);
+
+      const ap = products.filter((p) => !p.deleted);
+      const ae = expenses.filter((e) => !e.deleted);
+      kProd.textContent = ap.length;
+      kExp.textContent = ae.reduce((s, e) => s + Number(e.amount || 0), 0).toFixed(2);
+      kRetail.textContent = ap.reduce((s, p) => s + Number(p.price || 0) * Number(p.stockQty || 0), 0).toFixed(2);
+      kLow.textContent = ap.filter((p) => Number(p.stockQty || 0) <= Number(p.minStock || 0)).length;
+      renderCharts(ap, ae);
+
+      stockGrid.innerHTML = ap.map((p) => `
+        <article class="item">
+          ${p.images?.[0] ? `<img src="${esc(optImg(p.images[0]))}" alt="${esc(p.name)}" loading="lazy" />` : `<div style="height:170px"></div>`}
+          <div class="item-b">
+            <strong>${esc(p.name)}</strong>
+            <div class="muted">الكمية: ${p.stockQty || 0} · تكلفة: ${Number(p.costPrice || 0).toFixed(2)} · بيع: ${Number(p.price || 0).toFixed(2)}</div>
+            <button class="danger" style="margin-top:auto" onclick="softDel('products','${p.id}','${esc(p.name)}')">محذوفات</button>
+          </div>
+        </article>`).join("") || `<div class="muted">لا توجد أصناف.</div>`;
+
+      const opts = `<option value="">بدون ربط</option>` + ap.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      eProd.innerHTML = opts;
+      dProd.innerHTML = ap.map((p) => `<option value="${p.id}">${esc(p.name)} (${p.stockQty || 0})</option>`).join("");
+      expBody.innerHTML = ae.map((e) => `<tr><td>${esc(e.title)}</td><td>${e.qty}</td><td>${Number(e.amount).toFixed(2)}</td><td><button class="danger" onclick="softDel('expenses','${e.id}','${esc(e.title)}')">حذف</button></td></tr>`).join("");
+      dList.innerHTML = dispatches.map((d) => `<div class="msg"><strong>${esc(d.orderRef)}</strong> · ${esc(d.staff || "")} · <span class="pill">${esc(d.status)}</span><div>${(d.items || []).map((i) => `${esc(i.name)} × ${i.qty}`).join("، ")}</div></div>`).join("") || `<div class="muted">لا توجد طلبات تجهيز.</div>`;
+      msgLog.innerHTML = messages.map((m) => `<div class="msg"><strong>${esc(m.by)}</strong><div>${esc(m.text)}</div></div>`).join("");
+
+      if (isOwner) {
+        staffBody.innerHTML = staff.map((s) => `
+          <tr>
+            <td>${s.avatarUrl ? `<img class="avatar" src="${esc(optImg(s.avatarUrl, 90))}" alt="" />` : "—"}</td>
+            <td>${esc(s.name || s.email || s.id)}</td>
+            <td>${esc(s.phone || "—")}</td>
+            <td>${s.dob ? `${computeAge(s.dob)} سنة` : "—"}</td>
+            <td><span class="pill">${esc(s.role || "staff")}</span></td>
+            <td>${s.active ? '<span class="ok">مفعّل</span>' : '<span class="err">معطّل</span>'}</td>
+            <td>
+              <button onclick="toggleStaff('${s.id}',${!s.active})">${s.active ? "تعطيل" : "تفعيل"}</button>
+              <button class="danger" onclick="expelStaff('${s.id}','${esc(s.email || "")}')">طرد</button>
+            </td>
+          </tr>`).join("");
+        const cutoff = Date.now() - 30 * 86400000;
+        const trashed = [
+          ...products.filter((p) => p.deleted && (p.deletedAt || 0) >= cutoff).map((x) => ({ col: "products", ...x })),
+          ...expenses.filter((e) => e.deleted && (e.deletedAt || 0) >= cutoff).map((x) => ({ col: "expenses", ...x })),
+        ];
+        trashBody.innerHTML = trashed.map((x) => `<tr><td>${x.col}</td><td>${esc(x.name || x.title)}</td><td><button onclick="restoreItem('${x.col}','${x.id}')">استرجاع</button><button class="danger" onclick="purgeItem('${x.col}','${x.id}')">حذف نهائي</button></td></tr>`).join("") || `<tr><td colspan="3" class="muted">فارغ.</td></tr>`;
+        auditBody.innerHTML = audits.slice(0, 30).map((a) => `<tr><td>${esc(a.action)}</td><td>${esc(a.ref)}</td><td>${esc(a.by)}</td></tr>`).join("");
+      }
     }
   </script>
 </body>
