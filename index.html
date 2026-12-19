@@ -54,7 +54,8 @@
       font-weight: 700;
     }
     .btn-ghost { background: transparent; color: var(--muted); }
-    main { max-width: 1140px; margin: 28px auto; padding: 0 20px; }
+    .btn-danger { border-color: #7f1d1d; color: #fca5a5; }
+    main { max-width: 1180px; margin: 28px auto; padding: 0 20px; }
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -65,6 +66,14 @@
     }
     .cats { display: flex; gap: 8px; flex-wrap: wrap; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi .val { font-size: 24px; font-weight: 700; color: var(--accent); margin-top: 6px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -82,7 +91,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
-      max-width: 660px;
+      margin-bottom: 20px;
     }
     label { display: block; margin-top: 12px; margin-bottom: 6px; font-size: 14px; color: var(--muted); }
     input, select, textarea {
@@ -100,6 +109,9 @@
     .ok { color: var(--ok); }
     .err { color: var(--err); }
     .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px; text-align: right; }
+    th { color: var(--muted); font-weight: 600; }
     .drawer {
       position: fixed;
       inset-inline-end: 0;
@@ -131,72 +143,130 @@
   <header>
     <div class="brand">NERIS · نيريس</div>
     <div class="actions">
-      <button id="tabStore" class="active" onclick="switchTab('store')">المتجر</button>
-      <button id="tabAdmin" class="btn-ghost" onclick="switchTab('admin')">لوحة الإدارة</button>
+      <button id="tab-store" class="active" onclick="switchTab('store')">المتجر</button>
+      <button id="tab-stats" class="btn-ghost" onclick="switchTab('stats')">الإحصائيات</button>
+      <button id="tab-admin" class="btn-ghost" onclick="switchTab('admin')">المنتجات والإدارة</button>
+      <button id="tab-staff" class="btn-ghost" onclick="switchTab('staff')">الموظفون</button>
       <button onclick="toggleCart(true)">السلة (<span id="cartCount">0</span>)</button>
     </div>
   </header>
 
   <main>
-    <section id="storeView">
+    <section id="view-store">
       <div class="toolbar">
         <h2 style="margin:0">المجموعة</h2>
-        <div class="cats" id="categoryButtons"></div>
+        <div class="row" style="margin:0;flex:0 1 320px;">
+          <input id="searchInput" placeholder="ابحث عن قطعة..." oninput="renderProducts()" />
+        </div>
       </div>
+      <div class="cats" id="categoryButtons" style="margin-bottom:18px;"></div>
       <div id="productsGrid" class="grid"></div>
     </section>
 
-    <section id="adminView" class="hidden">
+    <section id="view-stats" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="muted">إجمالي المنتجات</div><div class="val" id="kpiCount">0</div></div>
+        <div class="kpi"><div class="muted">المنتجات النشطة</div><div class="val" id="kpiActive">0</div></div>
+        <div class="kpi"><div class="muted">إجمالي قيمة الكتالوج</div><div class="val" id="kpiValue">0.00 ر.س</div></div>
+        <div class="kpi"><div class="muted">عدد الموظفين المسجلين</div><div class="val" id="kpiStaff">0</div></div>
+      </div>
       <div class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-          <h2 style="margin:0">إضافة منتج جديد</h2>
-          <button id="logoutBtn" class="btn-ghost hidden" onclick="logoutStaff()">تسجيل الخروج</button>
+        <h3 style="margin-top:0">توزيع المنتجات حسب التصنيف</h3>
+        <div id="chartBox"></div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="hidden">
+      <div class="panel" id="loginCard">
+        <h2 style="margin-top:0">تسجيل دخول الفريق</h2>
+        <div class="row">
+          <div><label>البريد الإلكتروني</label><input id="email" type="email" /></div>
+          <div><label>كلمة المرور</label><input id="password" type="password" /></div>
         </div>
+        <button class="btn" style="margin-top:14px" onclick="loginStaff()">دخول</button>
+        <div id="authStatus" class="status muted"></div>
+      </div>
 
-        <div id="authBox">
-          <div class="row">
+      <div id="adminPanel" class="hidden">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
             <div>
-              <label>البريد الإلكتروني</label>
-              <input id="email" type="email" placeholder="owner@neris.sa" />
+              <h2 style="margin:0">إضافة منتج جديد</h2>
+              <div class="muted" id="sessionInfo"></div>
             </div>
-            <div>
-              <label>كلمة المرور</label>
-              <input id="password" type="password" placeholder="••••••••" />
-            </div>
-          </div>
-          <button class="btn" style="margin-top:16px" onclick="loginStaff()">تسجيل الدخول</button>
-          <div id="authStatus" class="status muted"></div>
-        </div>
-
-        <form id="productForm" class="hidden" onsubmit="handleCreateProduct(event)">
-          <label>اسم المنتج</label>
-          <input id="name" required placeholder="عقد نيريس" />
-
-          <div class="row">
-            <div>
-              <label>السعر (ر.س)</label>
-              <input id="price" type="number" step="0.01" min="0" required placeholder="290" />
-            </div>
-            <div>
-              <label>التصنيف</label>
-              <select id="category">
-                <option value="عقود">عقود</option>
-                <option value="أساور">أساور</option>
-                <option value="خواتم">خواتم</option>
-                <option value="هدايا">هدايا</option>
-              </select>
-            </div>
+            <button class="btn-ghost" onclick="logoutStaff()">تسجيل الخروج</button>
           </div>
 
-          <label>وصف مختصر</label>
-          <textarea id="description" rows="2" placeholder="تفاصيل القطعة والخامة"></textarea>
+          <form id="productForm" onsubmit="handleCreateProduct(event)">
+            <label>اسم المنتج</label>
+            <input id="name" required />
+            <div class="row">
+              <div><label>السعر (ر.س)</label><input id="price" type="number" step="0.01" min="0" required /></div>
+              <div>
+                <label>التصنيف</label>
+                <select id="category">
+                  <option value="عقود">عقود</option>
+                  <option value="أساور">أساور</option>
+                  <option value="خواتم">خواتم</option>
+                  <option value="هدايا">هدايا</option>
+                </select>
+              </div>
+            </div>
+            <label>وصف مختصر</label>
+            <textarea id="description" rows="2"></textarea>
+            <label>صور المنتج</label>
+            <input id="images" type="file" accept="image/*" multiple required />
+            <button id="submitBtn" class="btn" style="margin-top:14px" type="submit">رفع الصور وحفظ المنتج</button>
+            <div id="formStatus" class="status"></div>
+          </form>
+        </div>
 
-          <label>صور المنتج</label>
-          <input id="images" type="file" accept="image/*" multiple required />
+        <div class="panel">
+          <h3 style="margin-top:0">إدارة المنتجات</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>الحالة</th><th>إجراء</th></tr></thead>
+              <tbody id="adminProductsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
 
-          <button id="submitBtn" class="btn" style="margin-top:16px" type="submit">رفع الصور وحفظ المنتج</button>
-          <div id="formStatus" class="status"></div>
-        </form>
+    <section id="view-staff" class="hidden">
+      <div class="panel">
+        <h2 style="margin-top:0">إدارة الموظفين والحسابات (employees)</h2>
+        <div class="muted">يتطلب صلاحية owner في Firestore للكتابة والتعديل.</div>
+        <div class="row">
+          <div><label>معرّف المستخدم (UID)</label><input id="empUid" placeholder="UID من Firebase Auth" /></div>
+          <div><label>الاسم</label><input id="empName" /></div>
+          <div>
+            <label>الدور (role)</label>
+            <select id="empRole">
+              <option value="owner">owner</option>
+              <option value="staff">staff</option>
+            </select>
+          </div>
+          <div>
+            <label>الحالة</label>
+            <select id="empActive">
+              <option value="true">مفعّل (true)</option>
+              <option value="false">معطّل (false)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" style="margin-top:14px" onclick="saveEmployee()">حفظ / تحديث الموظف</button>
+        <div id="staffStatus" class="status"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0">قائمة الموظفين</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>UID</th><th>الاسم</th><th>الدور</th><th>الحالة</th><th>تبديل</th></tr></thead>
+            <tbody id="staffBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
@@ -224,7 +294,7 @@
       getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, addDoc, getDocs, doc, getDoc, query, orderBy, serverTimestamp
+      getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -246,21 +316,21 @@
     const db = getFirestore(app);
 
     let allProducts = [];
+    let allStaff = [];
+    let currentEmployee = null;
     let activeCategory = "الكل";
     let cart = JSON.parse(localStorage.getItem("neris_cart") || "[]");
 
-    const escapeHtml = (str = "") =>
-      String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-
-    const optimizeUrl = (url = "") =>
-      url.includes("/upload/") ? url.replace("/upload/", "/upload/f_auto,q_auto,w_800/") : url;
+    const esc = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const optImg = (u = "") => u.includes("/upload/") ? u.replace("/upload/", "/upload/f_auto,q_auto,w_800/") : u;
 
     window.switchTab = (tab) => {
-      document.getElementById("storeView").classList.toggle("hidden", tab !== "store");
-      document.getElementById("adminView").classList.toggle("hidden", tab !== "admin");
-      document.getElementById("tabStore").classList.toggle("active", tab === "store");
-      document.getElementById("tabAdmin").classList.toggle("active", tab === "admin");
-      if (tab === "store") loadProducts();
+      for (const id of ["store", "stats", "admin", "staff"]) {
+        document.getElementById(`view-${id}`).classList.toggle("hidden", id !== tab);
+        document.getElementById(`tab-${id}`).classList.toggle("active", id === tab);
+      }
+      if (tab === "stats") renderStats();
+      if (tab === "staff") loadStaff();
     };
 
     window.toggleCart = (open) => {
@@ -274,44 +344,35 @@
     }
 
     window.addToCart = (id) => {
-      const product = allProducts.find((p) => p.id === id);
-      if (!product) return;
-      const existing = cart.find((item) => item.id === id);
-      if (existing) existing.qty += 1;
-      else cart.push({ id: product.id, name: product.name, price: Number(product.price || 0), qty: 1 });
+      const p = allProducts.find((x) => x.id === id);
+      if (!p) return;
+      const item = cart.find((x) => x.id === id);
+      if (item) item.qty += 1;
+      else cart.push({ id: p.id, name: p.name, price: Number(p.price || 0), qty: 1 });
       saveCart();
       toggleCart(true);
     };
 
     window.changeQty = (id, delta) => {
-      const item = cart.find((i) => i.id === id);
+      const item = cart.find((x) => x.id === id);
       if (!item) return;
       item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter((i) => i.id !== id);
+      if (item.qty <= 0) cart = cart.filter((x) => x.id !== id);
       saveCart();
     };
 
     function renderCart() {
-      const count = cart.reduce((sum, i) => sum + i.qty, 0);
-      const total = cart.reduce((sum, i) => sum + i.qty * i.price, 0);
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.qty * i.price, 0);
       document.getElementById("cartCount").textContent = count;
       document.getElementById("cartTotal").textContent = `${total.toFixed(2)} ر.س`;
-
       const box = document.getElementById("cartItems");
-      if (!cart.length) {
-        box.innerHTML = `<div class="muted">السلة فارغة.</div>`;
-        return;
-      }
+      if (!cart.length) { box.innerHTML = `<div class="muted">السلة فارغة.</div>`; return; }
       box.innerHTML = cart.map((i) => `
         <div class="cart-item">
-          <div>
-            <div><strong>${escapeHtml(i.name)}</strong></div>
-            <div class="muted">${(i.price * i.qty).toFixed(2)} ر.س</div>
-          </div>
+          <div><div><strong>${esc(i.name)}</strong></div><div class="muted">${(i.price * i.qty).toFixed(2)} ر.س</div></div>
           <div style="display:flex;gap:6px;align-items:center;">
-            <button onclick="changeQty('${i.id}', -1)">-</button>
-            <span>${i.qty}</span>
-            <button onclick="changeQty('${i.id}', 1)">+</button>
+            <button onclick="changeQty('${i.id}',-1)">-</button><span>${i.qty}</span><button onclick="changeQty('${i.id}',1)">+</button>
           </div>
         </div>
       `).join("");
@@ -319,27 +380,21 @@
 
     window.checkoutWhatsApp = () => {
       const phone = document.getElementById("whatsappPhone").value.replace(/\D/g, "");
-      if (!phone) return alert("أدخل رقم واتساب المتجر أولاً.");
-      if (!cart.length) return alert("السلة فارغة.");
+      if (!phone || !cart.length) return alert("أدخل رقم واتساب وتأكد من وجود منتجات في السلة.");
       const lines = cart.map((i) => `• ${i.name} × ${i.qty} (${(i.price * i.qty).toFixed(2)} ر.س)`);
-      const total = cart.reduce((sum, i) => sum + i.qty * i.price, 0).toFixed(2);
-      const text = encodeURIComponent(`طلب جديد من نيريس:\n${lines.join("\n")}\nالإجمالي: ${total} ر.س`);
-      window.open(`https://wa.me/${phone}?text=${text}`, "_blank", "noopener");
+      const total = cart.reduce((s, i) => s + i.qty * i.price, 0).toFixed(2);
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`طلب جديد من نيريس:\n${lines.join("\n")}\nالإجمالي: ${total} ر.س`)}`, "_blank", "noopener");
     };
 
     async function uploadProductImages(files) {
-      const endpoint = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
       const list = Array.from(files || []);
       if (!list.length) throw new Error("اختر صورة واحدة على الأقل.");
-
       return Promise.all(list.map(async (file) => {
-        if (!file.type.startsWith("image/")) throw new Error(`الملف ${file.name} ليس صورة.`);
         const fd = new FormData();
         fd.append("file", file);
         fd.append("upload_preset", UPLOAD_PRESET);
         fd.append("folder", "neris/products");
-
-        const res = await fetch(endpoint, { method: "POST", body: fd });
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
         const data = await res.json();
         if (!res.ok || !data.secure_url) throw new Error(data?.error?.message || "فشل رفع الصورة.");
         return data.secure_url;
@@ -347,138 +402,214 @@
     }
 
     window.loginStaff = async () => {
-      const status = document.getElementById("authStatus");
-      status.className = "status muted";
-      status.textContent = "جاري التحقق...";
+      const st = document.getElementById("authStatus");
+      st.className = "status muted"; st.textContent = "جاري التحقق...";
       try {
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        const empSnap = await getDoc(doc(db, "employees", cred.user.uid));
-        if (!empSnap.exists() || empSnap.data()?.active !== true) {
-          throw new Error("الحساب غير مفعّل في employees.");
-        }
-      } catch (err) {
-        status.className = "status err";
-        status.textContent = err.message || "تعذر تسجيل الدخول.";
+        const cred = await signInWithEmailAndPassword(auth, document.getElementById("email").value.trim(), document.getElementById("password").value);
+        const snap = await getDoc(doc(db, "employees", cred.user.uid));
+        if (!snap.exists() || snap.data()?.active !== true) throw new Error("الحساب غير مفعّل في employees.");
+      } catch (e) {
+        st.className = "status err"; st.textContent = e.message || "تعذر الدخول.";
       }
     };
 
     window.logoutStaff = () => signOut(auth);
 
     onAuthStateChanged(auth, async (user) => {
-      const authBox = document.getElementById("authBox");
-      const form = document.getElementById("productForm");
-      const logoutBtn = document.getElementById("logoutBtn");
-      const status = document.getElementById("authStatus");
-
+      const loginCard = document.getElementById("loginCard");
+      const adminPanel = document.getElementById("adminPanel");
       if (!user) {
-        authBox.classList.remove("hidden");
-        form.classList.add("hidden");
-        logoutBtn.classList.add("hidden");
+        currentEmployee = null;
+        loginCard.classList.remove("hidden");
+        adminPanel.classList.add("hidden");
         return;
       }
-      const empSnap = await getDoc(doc(db, "employees", user.uid));
-      if (empSnap.exists() && empSnap.data()?.active === true) {
-        authBox.classList.add("hidden");
-        form.classList.remove("hidden");
-        logoutBtn.classList.remove("hidden");
+      const snap = await getDoc(doc(db, "employees", user.uid));
+      if (snap.exists() && snap.data()?.active === true) {
+        currentEmployee = { uid: user.uid, ...snap.data() };
+        loginCard.classList.add("hidden");
+        adminPanel.classList.remove("hidden");
+        document.getElementById("sessionInfo").textContent = `الحساب: ${user.email} | الدور: ${currentEmployee.role || "staff"}`;
+        renderAdminProducts();
       } else {
-        authBox.classList.remove("hidden");
-        form.classList.add("hidden");
-        logoutBtn.classList.remove("hidden");
-        status.className = "status err";
-        status.textContent = "هذا الحساب غير مفعّل في employees.";
+        currentEmployee = null;
+        loginCard.classList.remove("hidden");
+        adminPanel.classList.add("hidden");
+        document.getElementById("authStatus").className = "status err";
+        document.getElementById("authStatus").textContent = "هذا الحساب غير مفعّل في employees.";
       }
     });
 
     window.handleCreateProduct = async (e) => {
       e.preventDefault();
       const btn = document.getElementById("submitBtn");
-      const status = document.getElementById("formStatus");
-      btn.disabled = true;
-      status.className = "status muted";
-      status.textContent = "جاري رفع الصور إلى Cloudinary...";
-
+      const st = document.getElementById("formStatus");
+      btn.disabled = true; st.className = "status muted"; st.textContent = "جاري رفع الصور...";
       try {
         const images = await uploadProductImages(document.getElementById("images").files);
-        status.textContent = "جاري حفظ المنتج في Firestore...";
-
         await addDoc(collection(db, "products"), {
           name: document.getElementById("name").value.trim(),
           price: Number(document.getElementById("price").value),
           category: document.getElementById("category").value,
           description: document.getElementById("description").value.trim(),
-          images,
-          active: true,
-          createdAt: serverTimestamp()
+          images, active: true, createdAt: serverTimestamp()
         });
-
         e.target.reset();
-        status.className = "status ok";
-        status.textContent = "تم رفع الصور وحفظ المنتج بنجاح.";
+        st.className = "status ok"; st.textContent = "تم حفظ المنتج.";
+        await loadProducts();
       } catch (err) {
-        status.className = "status err";
-        status.textContent = err.message || "حدث خطأ أثناء الحفظ.";
-      } finally {
-        btn.disabled = false;
+        st.className = "status err"; st.textContent = err.message;
+      } finally { btn.disabled = false; }
+    };
+
+    window.toggleProductActive = async (id, nextState) => {
+      await updateDoc(doc(db, "products", id), { active: nextState });
+      await loadProducts();
+    };
+
+    window.removeProduct = async (id) => {
+      await deleteDoc(doc(db, "products", id));
+      await loadProducts();
+    };
+
+    function renderAdminProducts() {
+      const body = document.getElementById("adminProductsBody");
+      body.innerHTML = allProducts.map((p) => `
+        <tr>
+          <td>${esc(p.name)}</td>
+          <td>${esc(p.category)}</td>
+          <td>${Number(p.price || 0).toFixed(2)} ر.س</td>
+          <td>${p.active !== false ? "نشط" : "مخفي"}</td>
+          <td style="display:flex;gap:6px;">
+            <button onclick="toggleProductActive('${p.id}', ${p.active === false})">${p.active === false ? "تفعيل" : "إخفاء"}</button>
+            <button class="btn-danger" onclick="removeProduct('${p.id}')">حذف</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="muted">لا توجد منتجات.</td></tr>`;
+    }
+
+    async function loadStaff() {
+      const body = document.getElementById("staffBody");
+      try {
+        const snap = await getDocs(collection(db, "employees"));
+        allStaff = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+        body.innerHTML = allStaff.map((s) => `
+          <tr>
+            <td><code>${esc(s.uid)}</code></td>
+            <td>${esc(s.name || "-")}</td>
+            <td>${esc(s.role || "staff")}</td>
+            <td>${s.active === true ? "مفعّل" : "معطّل"}</td>
+            <td><button onclick="toggleEmployee('${s.uid}', ${s.active !== true})">${s.active === true ? "تعطيل" : "تفعيل"}</button></td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" class="muted">لا توجد سجلات أو الصلاحيات مقيدة.</td></tr>`;
+      } catch {
+        body.innerHTML = `<tr><td colspan="5" class="muted">تعذر قراءة employees (تحقق من قواعد Firestore).</td></tr>`;
+      }
+      renderStats();
+    }
+
+    window.saveEmployee = async () => {
+      const st = document.getElementById("staffStatus");
+      const uid = document.getElementById("empUid").value.trim();
+      if (!uid) { st.className = "status err"; st.textContent = "أدخل UID."; return; }
+      try {
+        await setDoc(doc(db, "employees", uid), {
+          name: document.getElementById("empName").value.trim(),
+          role: document.getElementById("empRole").value,
+          active: document.getElementById("empActive").value === "true"
+        }, { merge: true });
+        st.className = "status ok"; st.textContent = "تم حفظ الموظف.";
+        await loadStaff();
+      } catch (e) {
+        st.className = "status err"; st.textContent = e.message;
       }
     };
+
+    window.toggleEmployee = async (uid, nextActive) => {
+      await setDoc(doc(db, "employees", uid), { active: nextActive }, { merge: true });
+      await loadStaff();
+    };
+
+    function renderStats() {
+      const activeList = allProducts.filter((p) => p.active !== false);
+      const totalVal = activeList.reduce((s, p) => s + Number(p.price || 0), 0);
+      document.getElementById("kpiCount").textContent = allProducts.length;
+      document.getElementById("kpiActive").textContent = activeList.length;
+      document.getElementById("kpiValue").textContent = `${totalVal.toFixed(2)} ر.س`;
+      document.getElementById("kpiStaff").textContent = allStaff.length;
+
+      const counts = {};
+      for (const p of allProducts) {
+        const k = p.category || "أخرى";
+        counts[k] = (counts[k] || 0) + 1;
+      }
+      const entries = Object.entries(counts);
+      const max = Math.max(1, ...entries.map(([, v]) => v));
+      document.getElementById("chartBox").innerHTML = entries.length
+        ? `<svg width="100%" height="${entries.length * 44}" viewBox="0 0 600 ${entries.length * 44}">
+            ${entries.map(([k, v], i) => {
+              const w = Math.round((v / max) * 380);
+              const y = i * 44 + 10;
+              return `<text x="590" y="${y + 18}" fill="#eef2f7" font-size="14" text-anchor="end">${esc(k)} (${v})</text>
+                      <rect x="${470 - w}" y="${y}" width="${w}" height="24" rx="6" fill="#c8a96e" />`;
+            }).join("")}
+          </svg>`
+        : `<div class="muted">لا توجد بيانات كافية للرسم البياني بعد.</div>`;
+    }
 
     function renderCategories() {
       const cats = ["الكل", ...new Set(allProducts.map((p) => p.category).filter(Boolean))];
       document.getElementById("categoryButtons").innerHTML = cats.map((c) => `
-        <button class="${c === activeCategory ? "active" : ""}" onclick="setCategory('${escapeHtml(c)}')">${escapeHtml(c)}</button>
+        <button class="${c === activeCategory ? "active" : ""}" onclick="setCategory('${esc(c)}')">${esc(c)}</button>
       `).join("");
     }
 
-    window.setCategory = (cat) => {
-      activeCategory = cat;
-      renderCategories();
-      renderProducts();
-    };
+    window.setCategory = (cat) => { activeCategory = cat; renderCategories(); renderProducts(); };
 
-    function renderProducts() {
+    window.renderProducts = () => {
+      const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const list = allProducts.filter((p) => {
+        if (p.active === false) return false;
+        if (activeCategory !== "الكل" && p.category !== activeCategory) return false;
+        if (q && !String(p.name || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
       const grid = document.getElementById("productsGrid");
-      const list = activeCategory === "الكل"
-        ? allProducts
-        : allProducts.filter((p) => p.category === activeCategory);
-
       if (!list.length) {
-        grid.innerHTML = `<div class="muted">لا توجد منتجات في هذا القسم حالياً.</div>`;
+        grid.innerHTML = `<div class="muted">لا توجد منتجات معروضة حالياً. أضف منتجاً من «المنتجات والإدارة».</div>`;
         return;
       }
-
       grid.innerHTML = list.map((p) => {
-        const img = p.images?.[0] ? optimizeUrl(p.images[0]) : "";
+        const img = p.images?.[0] ? optImg(p.images[0]) : "";
         return `
           <article class="card">
-            ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.name)}" loading="lazy" />` : `<div style="height:220px;background:#0e121b"></div>`}
+            ${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy" />` : `<div style="height:220px;background:#0e121b"></div>`}
             <div class="card-body">
-              <div><strong>${escapeHtml(p.name || "منتج")}</strong></div>
-              <div class="muted">${escapeHtml(p.category || "")}</div>
-              ${p.description ? `<div class="muted">${escapeHtml(p.description)}</div>` : ""}
+              <div><strong>${esc(p.name || "منتج")}</strong></div>
+              <div class="muted">${esc(p.category || "")}</div>
+              ${p.description ? `<div class="muted">${esc(p.description)}</div>` : ""}
               <div class="price">${Number(p.price || 0).toFixed(2)} ر.س</div>
               <button class="btn" style="margin-top:auto" onclick="addToCart('${p.id}')">أضف إلى السلة</button>
             </div>
           </article>
         `;
       }).join("");
-    }
+    };
 
     async function loadProducts() {
       const grid = document.getElementById("productsGrid");
       grid.innerHTML = `<div class="muted">جاري تحميل المنتجات...</div>`;
       try {
         const snap = await getDocs(query(collection(db, "products"), orderBy("createdAt", "desc")));
-        allProducts = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .filter((p) => p.active !== false);
-        renderCategories();
-        renderProducts();
+        allProducts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       } catch {
-        grid.innerHTML = `<div class="muted">تعذر تحميل المنتجات؛ راجع قواعد القراءة في Firestore.</div>`;
+        const snap = await getDocs(collection(db, "products"));
+        allProducts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       }
+      renderCategories();
+      renderProducts();
+      renderAdminProducts();
+      renderStats();
     }
 
     renderCart();
