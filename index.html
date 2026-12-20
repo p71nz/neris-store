@@ -3,300 +3,235 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neris OS</title>
+  <title>NERIS CLOUD</title>
   <style>
     :root {
-      --bg: #f4f1ea;
-      --surface: #fbf9f5;
+      --sand: #efe7dc;
+      --surface: #faf6f0;
       --card: #ffffff;
-      --line: rgba(96, 78, 52, 0.16);
-      --text: #221d17;
-      --muted: #7a7064;
-      --accent: #8f6e38;
-      --accent-soft: rgba(143, 110, 56, 0.12);
-      --ok: #2f7d57;
-      --err: #b84242;
-      --shadow: 0 10px 28px rgba(34, 29, 23, 0.06);
+      --line: rgba(94, 58, 76, 0.16);
+      --text: #281b22;
+      --muted: #6f6168;
+      --plum: #5e3a4c;
+      --plum-soft: rgba(94, 58, 76, 0.11);
+      --sage: #6b7f6e;
+      --sage-soft: rgba(107, 127, 110, 0.15);
+      --danger: #a63d40;
+      --shadow: 0 10px 28px rgba(40, 27, 34, 0.06);
     }
     body.dark {
-      --bg: #0e0c0a;
-      --surface: #171411;
-      --card: #201b17;
-      --line: rgba(212, 177, 112, 0.18);
-      --text: #f3ede2;
-      --muted: #a69a89;
-      --accent: #cfa963;
-      --accent-soft: rgba(207, 169, 99, 0.14);
-      --ok: #45b37c;
-      --err: #e06b6b;
+      --sand: #171215;
+      --surface: #21191d;
+      --card: #2a2025;
+      --line: rgba(214, 194, 203, 0.16);
+      --text: #f5efe9;
+      --muted: #b9acb2;
+      --plum: #9c6b82;
+      --plum-soft: rgba(156, 107, 130, 0.18);
+      --sage: #879e8a;
+      --sage-soft: rgba(135, 158, 138, 0.18);
+      --danger: #e06b6f;
       --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: var(--sand); color: var(--text); min-height: 100vh; }
     .topbar {
-      position: sticky; top: 0; z-index: 40;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 12px 18px;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 18px; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
     }
     .row-inline { display: flex; align-items: center; gap: 8px; position: relative; }
-    .brand { font-weight: 700; color: var(--text); font-size: 15px; }
+    .brand { font-weight: 700; font-size: 15px; }
     .brand span { color: var(--muted); font-weight: 500; }
-    .chip-btn {
-      border: 1px solid var(--line); background: var(--card); color: var(--text);
-      border-radius: 12px; padding: 7px 12px; cursor: pointer; font-size: 13px;
-    }
+    .chip-btn { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: 7px 12px; cursor: pointer; font-size: 13px; }
     .avatar-btn {
-      width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line);
-      background: var(--card); color: var(--text); font-weight: 700; cursor: pointer;
-      display: grid; place-items: center; overflow: hidden; padding: 0;
+      width: 38px; height: 38px; min-width: 38px; aspect-ratio: 1 / 1; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--plum); color: #fff; font-weight: 700;
+      cursor: pointer; display: grid; place-items: center; overflow: hidden; padding: 0; flex-shrink: 0;
     }
-    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
     .account-menu {
-      position: absolute; top: 46px; inset-inline-start: 0; min-width: 190px;
-      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-      box-shadow: var(--shadow); padding: 6px; z-index: 70;
+      position: absolute; top: 48px; inset-inline-start: 0; min-width: 190px; background: var(--card);
+      border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 6px; z-index: 70;
     }
-    .account-menu button {
-      width: 100%; border: 0; background: transparent; color: var(--text);
-      padding: 10px 12px; border-radius: 12px; text-align: start; cursor: pointer; font-size: 13.5px;
-    }
-    .account-menu button:hover { background: var(--accent-soft); }
-    .account-menu .danger-txt { color: var(--err); font-weight: 600; }
-    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 60; }
-    .drawer {
-      position: fixed; top: 0; inset-inline-end: 0; width: min(320px, 88vw); height: 100vh;
-      background: var(--surface); border-inline-start: 1px solid var(--line);
-      z-index: 80; padding: 18px; display: flex; flex-direction: column; gap: 6px;
-      transition: transform 0.22s ease, visibility 0.22s ease;
-    }
-    html[dir="rtl"] .drawer.closed { transform: translateX(100%); visibility: hidden; pointer-events: none; }
-    html[dir="ltr"] .drawer.closed { transform: translateX(-100%); visibility: hidden; pointer-events: none; }
-    .nav-btn {
-      width: 100%; border: 0; background: transparent; color: var(--text);
-      padding: 12px 14px; border-radius: 14px; text-align: start; cursor: pointer; font-size: 14px;
-    }
-    .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-    .wrap { max-width: 1060px; margin: 22px auto; padding: 0 16px 96px; }
-    .panel {
-      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-      padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow);
-    }
+    .account-menu button { width: 100%; border: 0; background: transparent; color: var(--text); padding: 10px 12px; border-radius: 12px; text-align: start; cursor: pointer; font-size: 13.5px; }
+    .account-menu button:hover { background: var(--plum-soft); }
+    .account-menu .danger-txt { color: var(--danger); font-weight: 700; }
+    .wrap { max-width: 1120px; margin: 20px auto; padding: 0 16px 96px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn { border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 9px 14px; border-radius: 12px; cursor: pointer; font-size: 13.5px; }
+    .tab-btn.active { background: var(--plum); color: #fff; border-color: var(--plum); font-weight: 700; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow); }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
-    .kpi .num { font-size: 26px; font-weight: 700; margin-top: 10px; }
+    .kpi .num { font-size: 26px; font-weight: 700; margin-top: 8px; }
+    .picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
+    .picker-card { border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 10px; text-align: start; cursor: pointer; color: var(--text); }
+    .picker-card img { width: 100%; height: 118px; object-fit: cover; border-radius: 12px; background: var(--card); margin-bottom: 8px; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; background: var(--surface); }
+    .thumb { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); background: var(--card); flex-shrink: 0; }
+    .badge-sage { background: var(--sage-soft); color: var(--sage); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .perms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+    .perm-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 13px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
     .row > div { flex: 1 1 180px; }
     label { display: block; margin-top: 10px; margin-bottom: 4px; font-size: 12.5px; color: var(--muted); }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit;
-    }
-    .btn-primary {
-      background: var(--accent); color: #fff; border: 0; border-radius: 12px;
-      padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 13.5px;
-    }
-    .btn-soft {
-      background: var(--surface); color: var(--text); border: 1px solid var(--line);
-      border-radius: 12px; padding: 9px 14px; cursor: pointer; font-size: 13px;
-    }
-    .btn-danger {
-      background: rgba(184, 66, 66, 0.12); color: var(--err); border: 1px solid rgba(184, 66, 66, 0.35);
-      border-radius: 12px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 13px;
-    }
-    .item-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 12px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; background: var(--surface);
-    }
-    .thumb { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); background: var(--card); }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; }
+    .btn-plum { background: var(--plum); color: #fff; border: 0; border-radius: 12px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+    .btn-soft { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 9px 14px; cursor: pointer; }
+    .btn-danger { background: rgba(166, 61, 64, 0.12); color: var(--danger); border: 1px solid rgba(166, 61, 64, 0.35); border-radius: 12px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
     .muted { color: var(--muted); font-size: 13px; }
-    .ok { color: var(--ok); } .err { color: var(--err); }
+    .ok { color: var(--sage); font-weight: 700; }
+    .err { color: var(--danger); font-weight: 700; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(23, 18, 21, 0.55); z-index: 120; display: grid; place-items: center; padding: 16px; }
+    .modal { width: min(440px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: var(--shadow); }
     .hidden { display: none !important; }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 120;
-      display: grid; place-items: center; padding: 16px;
-    }
-    .modal {
-      width: min(440px, 100%); background: var(--card); border: 1px solid var(--line);
-      border-radius: 20px; padding: 22px; box-shadow: var(--shadow);
-    }
-    .ai-fab {
-      position: fixed; inset-inline-start: 20px; bottom: 20px; z-index: 50;
-      width: 52px; height: 52px; border-radius: 999px; border: 1px solid var(--line);
-      background: #6f7668; color: #fff; font-size: 19px; cursor: pointer; box-shadow: var(--shadow);
-    }
-    .ai-box {
-      position: fixed; inset-inline-start: 20px; bottom: 84px; z-index: 60;
-      width: min(340px, calc(100vw - 40px)); background: var(--card);
-      border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: var(--shadow);
-    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="row-inline">
-      <button id="avatarBtn" class="avatar-btn hidden" onclick="toggleAccountMenu(event)" title="الحساب">
-        <span id="avatarInitial">N</span>
-      </button>
+      <button type="button" id="avatarBtn" class="avatar-btn hidden" onclick="toggleMenu(event)" title="الحساب">N</button>
       <div id="accountMenu" class="account-menu hidden">
-        <button onclick="goSec('profile')">الملف الشخصي</button>
-        <button class="danger-txt" onclick="openLogoutConfirm()">تسجيل الخروج</button>
+        <button type="button" onclick="openTab('profile')">الملف الشخصي</button>
+        <button type="button" class="danger-txt" onclick="openLogout()">تسجيل الخروج</button>
       </div>
-      <button class="chip-btn" onclick="toggleLang()" id="langBtn">EN</button>
-      <button class="chip-btn" onclick="toggleDark()" id="themeBtn">◐</button>
+      <button type="button" class="chip-btn" onclick="document.body.classList.toggle('dark')">◐</button>
     </div>
-    <div class="row-inline">
-      <div class="brand">Neris OS <span>/ <span id="crumb">الرئيسية</span></span></div>
-      <button id="burgerBtn" class="chip-btn hidden" onclick="toggleDrawer(true)">☰</button>
-    </div>
+    <div class="brand">NERIS CLOUD <span>/ <span id="crumb">الرئيسية</span></span></div>
   </header>
-
-  <div id="backdrop" class="backdrop hidden" onclick="closeOverlays()"></div>
-  <aside id="drawer" class="drawer closed">
-    <div class="row-inline" style="justify-content:space-between;margin-bottom:8px;">
-      <strong>neris os</strong>
-      <button class="chip-btn" onclick="toggleDrawer(false)">✕</button>
-    </div>
-    <button class="nav-btn active" data-s="home" onclick="goSec('home')">الرئيسية</button>
-    <button class="nav-btn" data-s="orders" onclick="goSec('orders')">الطلبات</button>
-    <button class="nav-btn" data-s="stock" onclick="goSec('stock')">المخزون</button>
-    <button class="nav-btn" data-s="expenses" onclick="goSec('expenses')">التغليف والمصروفات</button>
-    <button class="nav-btn owner-only" data-s="staff" onclick="goSec('staff')">فريق العمل</button>
-    <button class="nav-btn" data-s="messages" onclick="goSec('messages')">المحادثات</button>
-    <button class="nav-btn" data-s="profile" onclick="goSec('profile')">الملف الشخصي</button>
-    <div class="muted" style="margin-top:auto;padding-top:12px;border-top:1px solid var(--line)">أناقة التفاصيل تصنع الفرق</div>
-  </aside>
 
   <main class="wrap">
     <section id="loginPanel" class="panel" style="max-width:430px;margin:48px auto;">
       <h2 style="margin:0 0 6px">دخول فريق نيريس</h2>
-      <div class="muted">الدخول بالبريد الإلكتروني للحسابات المفعّلة في employees.</div>
-      <label>البريد الإلكتروني</label>
-      <input id="loginEmail" type="email" autocomplete="username" />
-      <label>كلمة المرور</label>
-      <input id="loginPass" type="password" autocomplete="current-password" />
+      <div class="muted">ربط مباشر بـ Firestore للبيانات الحقيقية.</div>
+      <label>البريد الإلكتروني</label><input id="loginEmail" type="email" autocomplete="username" />
+      <label>كلمة المرور</label><input id="loginPass" type="password" autocomplete="current-password" />
       <div class="row" style="margin-top:14px;">
-        <button class="btn-primary" style="flex:2" onclick="doLogin()">دخول</button>
-        <button class="btn-soft" style="flex:1" onclick="doReset()">نسيت كلمة المرور</button>
+        <button type="button" class="btn-plum" style="flex:2" onclick="doLogin()">دخول</button>
+        <button type="button" class="btn-soft" style="flex:1" onclick="doReset()">استعادة</button>
       </div>
       <div id="loginStatus" class="muted" style="margin-top:10px;"></div>
     </section>
 
     <section id="appPanel" class="hidden">
-      <div id="sec-home">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="home" data-perm="home" onclick="openTab('home')">الرئيسية</button>
+        <button type="button" class="tab-btn" data-tab="orders" data-perm="orders" onclick="openTab('orders')">الطلبات والتجهيز</button>
+        <button type="button" class="tab-btn" data-tab="stock" data-perm="stock" onclick="openTab('stock')">المخزون</button>
+        <button type="button" class="tab-btn" data-tab="expenses" data-perm="expenses" onclick="openTab('expenses')">التغليف والمصروفات</button>
+        <button type="button" class="tab-btn" data-tab="messages" data-perm="messages" onclick="openTab('messages')">المحادثات</button>
+        <button type="button" class="tab-btn" data-tab="staff" data-perm="staff" onclick="openTab('staff')">الفريق والصلاحيات</button>
+        <button type="button" class="tab-btn" data-tab="profile" data-perm="home" onclick="openTab('profile')">الملف الشخصي</button>
+      </div>
+
+      <div id="tab-home">
         <div class="panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div>
-            <div class="muted" id="dateLine"></div>
-            <h2 style="margin:4px 0 0" id="greeting">مرحباً بك</h2>
+            <div class="muted">بوابة التشغيل الحية</div>
+            <h2 style="margin:4px 0 0" id="greetingTitle">مرحباً بك</h2>
           </div>
-          <button class="btn-primary" onclick="goSec('orders')">+ طلب جديد</button>
+          <button type="button" class="btn-plum" onclick="openTab('orders')">+ طلب جديد من المخزن</button>
         </div>
-
         <div class="kpis">
-          <div class="kpi"><div class="muted">قيد التجهيز</div><div class="num" id="kPrep">0</div></div>
+          <div class="kpi"><div class="muted">طلبات قيد التجهيز</div><div class="num" id="kOrders">0</div></div>
           <div class="kpi"><div class="muted">منتجات المخزون</div><div class="num" id="kStock">0</div></div>
           <div class="kpi"><div class="muted">المصروفات (SAR)</div><div class="num" id="kExp">0.00</div></div>
-          <div class="kpi"><div class="muted">الفريق النشط</div><div class="num" id="kStaff">0/0</div></div>
+          <div class="kpi"><div class="muted">الرسائل الحية</div><div class="num" id="kMsgs">0</div></div>
         </div>
-
         <div class="panel">
-          <div class="row-inline" style="justify-content:space-between;margin-bottom:8px;">
-            <strong>حركة المبيعات والقيمة المتوقعة</strong>
-            <span class="muted" id="salesSummary"></span>
-          </div>
-          <div id="trendChart"></div>
-        </div>
-
-        <div class="panel">
-          <strong>مخزون منخفض</strong>
-          <div id="lowList" class="muted" style="margin-top:8px;">كل شيء تحت السيطرة.</div>
+          <strong>حركة القيمة والمصروفات (رسم جبلي)</strong>
+          <div id="mountainChart" style="margin-top:10px;"></div>
         </div>
       </div>
 
-      <div id="sec-orders" class="hidden">
+      <div id="tab-orders" class="hidden">
         <div class="panel">
-          <h3 style="margin:0 0 10px">إسناد طلب تجهيز</h3>
-          <div class="row">
-            <div><label>رقم الطلب</label><input id="oRef" placeholder="ORD-301" /></div>
-            <div><label>الموظف</label><input id="oStaff" /></div>
-            <div><label>المنتج</label><select id="oProd"></select></div>
-            <div><label>الكمية</label><input id="oQty" type="number" min="1" value="1" /></div>
+          <h3 style="margin:0 0 8px">1. اختر قطع المجوهرات من المخزن</h3>
+          <div id="orderPicker" class="picker-grid"></div>
+          <div class="row" style="margin-top:14px;">
+            <div><label>رقم الطلب</label><input id="oRef" placeholder="ORD-101" /></div>
+            <div><label>إسناد إلى موظف (للتجهيز من المخزن)</label><select id="oAssignee"></select></div>
+            <div><label>خيارات / إضافات الطلب</label><input id="oNotes" placeholder="تغليف هدية، كرت إهداء..." /></div>
           </div>
-          <button class="btn-primary" style="margin-top:12px" onclick="createOrder()">حفظ وخصم من المخزون</button>
+          <div id="draftItems" class="muted" style="margin-top:10px;">لم تختر قطعاً بعد.</div>
+          <button type="button" class="btn-plum" style="margin-top:12px" onclick="submitOrder()">إرسال الطلب للتجهيز وخصم المخزون</button>
+          <div id="orderStatus" class="muted" style="margin-top:8px;"></div>
         </div>
-        <div class="panel" id="ordersBox"></div>
+        <div class="panel">
+          <h3 style="margin:0 0 10px">الطلبات المسندة</h3>
+          <div id="ordersList"></div>
+        </div>
       </div>
 
-      <div id="sec-stock" class="hidden">
+      <div id="tab-stock" class="hidden">
         <div class="panel">
           <div class="row-inline" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
             <div>
-              <h3 style="margin:0">المخزن والمنتجات</h3>
-              <div class="muted">إضافة وتعديل المنتجات مع حساب AI للأسعار</div>
+              <h3 style="margin:0">المخزون الحقيقي</h3>
+              <div class="muted">يبدأ فارغاً لتضيف مجوهراتك بنفسك.</div>
             </div>
-            <button class="btn-primary" onclick="openProdModal()">+ منتج جديد</button>
+            <button type="button" class="btn-plum" onclick="openProdModal()">+ إضافة قطعة</button>
           </div>
-          <div id="stockBox" style="margin-top:14px;"></div>
+          <div id="stockList" style="margin-top:14px;"></div>
         </div>
         <div class="panel">
-          <h3 style="margin:0 0 8px">سلة المحذوفات (30 يوماً)</h3>
-          <div id="trashBox"></div>
+          <h3 style="margin:0 0 8px">سلة محذوفات المخزون (عد تنازلي 30 يوماً)</h3>
+          <div id="stockTrash"></div>
         </div>
       </div>
 
-      <div id="sec-expenses" class="hidden">
+      <div id="tab-expenses" class="hidden">
         <div class="panel">
-          <h3 style="margin:0 0 10px">تسجيل مصروف نقدي</h3>
+          <h3 style="margin:0 0 10px">التغليف والمصروفات النقدية</h3>
           <div class="row">
-            <div><label>البند</label><input id="eTitle" placeholder="بكجات مخمل" /></div>
-            <div><label>الكمية</label><input id="eQty" type="number" min="1" value="10" /></div>
-            <div><label>المبلغ (SAR)</label><input id="eAmt" type="number" step="0.01" min="0.01" value="100" /></div>
+            <div><label>البند</label><input id="eTitle" placeholder="علب مخمل، أكياس..." /></div>
+            <div><label>الكمية</label><input id="eQty" type="number" min="1" value="1" /></div>
+            <div><label>المبلغ (SAR)</label><input id="eAmt" type="number" min="0.01" step="0.01" value="0" /></div>
           </div>
-          <button class="btn-primary" style="margin-top:12px" onclick="addExpense()">تسجيل المصروف</button>
+          <div class="row-inline" style="margin-top:12px;flex-wrap:wrap;">
+            <button type="button" class="btn-plum" onclick="addExpense()">حفظ المصروف</button>
+            <button type="button" class="btn-soft" onclick="toggleExpTrash()">سلة محذوفات التغليف والمصروفات</button>
+          </div>
+          <div id="expList" style="margin-top:14px;"></div>
         </div>
-        <div class="panel" id="expBox"></div>
+        <div id="expTrashPanel" class="panel hidden">
+          <h3 style="margin:0 0 8px">سلة محذوفات التغليف والمصروفات (30 يوماً)</h3>
+          <div id="expTrashList"></div>
+        </div>
       </div>
 
-      <div id="sec-staff" class="hidden owner-only panel">
-        <h3 style="margin:0 0 10px">فريق العمل والصلاحيات</h3>
-        <div class="row" style="margin-bottom:12px;">
-          <div><label>UID</label><input id="sUid" /></div>
+      <div id="tab-messages" class="hidden panel">
+        <h3 style="margin:0 0 10px">المحادثات الفورية (Firestore Live)</h3>
+        <div id="msgsList"></div>
+        <div class="row" style="margin-top:12px;">
+          <div style="flex:4"><input id="msgInput" placeholder="اكتب رسالة للفريق..." onkeydown="if(event.key==='Enter')sendMsg()" /></div>
+          <div style="flex:0 0 auto"><button type="button" class="btn-plum" onclick="sendMsg()">إرسال</button></div>
+        </div>
+      </div>
+
+      <div id="tab-staff" class="hidden panel">
+        <h3 style="margin:0 0 10px">الفريق والصلاحيات التفصيلية</h3>
+        <div class="row">
+          <div><label>UID الموظف</label><input id="sUid" /></div>
           <div><label>الاسم</label><input id="sName" /></div>
           <div><label>الدور</label><select id="sRole"><option value="staff">staff</option><option value="admin">admin</option><option value="owner">owner</option></select></div>
-          <div style="display:flex;align-items:flex-end;"><button class="btn-primary" style="width:100%" onclick="saveStaff()">حفظ</button></div>
         </div>
-        <div id="staffBox"></div>
+        <div class="perms-grid" id="newStaffPerms"></div>
+        <button type="button" class="btn-plum" style="margin-top:12px" onclick="saveStaff()">حفظ العضو وصلاحياته</button>
+        <div id="staffList" style="margin-top:16px;"></div>
       </div>
 
-      <div id="sec-messages" class="hidden panel">
-        <h3 style="margin:0 0 10px">المحادثات الداخلية</h3>
-        <div id="msgsBox"></div>
-        <div class="row" style="margin-top:12px;">
-          <div style="flex:4"><input id="msgInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMsg()" /></div>
-          <div style="flex:0 0 auto"><button class="btn-primary" onclick="sendMsg()">إرسال</button></div>
-        </div>
-      </div>
-
-      <div id="sec-profile" class="hidden panel" style="max-width:600px;margin:0 auto;">
+      <div id="tab-profile" class="hidden panel" style="max-width:580px;margin:0 auto;">
         <h3 style="margin:0 0 10px">الملف الشخصي</h3>
         <div class="row-inline" style="margin-bottom:12px;">
-          <button class="btn-soft" onclick="profAvatarFile.click()">تغيير الصورة</button>
-          <input id="profAvatarFile" type="file" accept="image/*" class="hidden" onchange="uploadAvatar(this.files[0])" />
-          <span class="muted" id="profAgeText">العمر: —</span>
+          <button type="button" class="btn-soft" onclick="avatarFile.click()">تغيير الصورة</button>
+          <input id="avatarFile" type="file" accept="image/*" class="hidden" onchange="uploadAvatar(this.files[0])" />
+          <span class="muted" id="ageLabel">العمر: —</span>
         </div>
         <label>الاسم</label><input id="profName" />
-        <label>البريد الإلكتروني</label><input id="profEmail" readonly />
-        <label>الجوال</label><input id="profPhone" />
-        <label>تاريخ الميلاد</label><input id="profDob" type="date" onchange="updateAgeLabel()" />
-        <button class="btn-primary" style="width:100%;margin-top:14px" onclick="saveProfile()">حفظ التعديلات</button>
+        <label>البريد</label><input id="profEmail" readonly />
+        <label>تاريخ الميلاد</label><input id="profDob" type="date" onchange="updateAge()" />
+        <button type="button" class="btn-plum" style="width:100%;margin-top:14px" onclick="saveProfile()">حفظ</button>
         <div id="profStatus" class="muted" style="margin-top:8px;"></div>
       </div>
     </section>
@@ -304,50 +239,36 @@
 
   <div id="prodModal" class="modal-bg hidden" onclick="if(event.target===this)closeProdModal()">
     <div class="modal">
-      <h3 id="prodModalTitle" style="margin:0 0 10px">إضافة / تعديل منتج</h3>
+      <h3 id="prodTitle" style="margin:0 0 8px">إضافة / تعديل قطعة</h3>
       <input id="editProdId" type="hidden" />
       <label>الاسم</label><input id="mName" />
       <div class="row">
         <div><label>الكمية</label><input id="mQty" type="number" min="0" value="0" /></div>
-        <div><label>الحد الأدنى</label><input id="mMin" type="number" min="0" value="2" /></div>
+        <div><label>التكلفة (SAR)</label><input id="mCost" type="number" min="0" step="0.01" value="0" /></div>
       </div>
-      <div class="row">
-        <div><label>التكلفة (SAR)</label><input id="mCost" type="number" step="0.01" min="0" value="0" oninput="syncSuggested()" /></div>
-        <div><label>المقترح (AI)</label><input id="mSuggested" readonly /></div>
-      </div>
-      <label>صورة المنتج</label><input id="mImgFile" type="file" accept="image/*" />
+      <label>صورة القطعة</label><input id="mImg" type="file" accept="image/*" />
       <div class="row" style="margin-top:14px;">
-        <button class="btn-soft" style="flex:1" onclick="closeProdModal()">إلغاء</button>
-        <button class="btn-primary" style="flex:1" onclick="saveProd()">حفظ</button>
+        <button type="button" class="btn-soft" style="flex:1" onclick="closeProdModal()">إلغاء</button>
+        <button type="button" class="btn-plum" style="flex:1" onclick="saveProd()">حفظ</button>
       </div>
     </div>
   </div>
 
-  <div id="logoutModal" class="modal-bg hidden" onclick="if(event.target===this)closeLogoutConfirm()">
+  <div id="logoutModal" class="modal-bg hidden" onclick="if(event.target===this)closeLogout()">
     <div class="modal">
       <h3 style="margin:0 0 8px">تسجيل الخروج</h3>
       <div class="muted">أنت متأكد تبي تطلع؟</div>
       <div class="row" style="margin-top:16px;">
-        <button class="btn-soft" style="flex:1" onclick="closeLogoutConfirm()">إلغاء</button>
-        <button class="btn-danger" style="flex:1" onclick="confirmLogout()">نعم</button>
+        <button type="button" class="btn-soft" style="flex:1" onclick="closeLogout()">إلغاء</button>
+        <button type="button" class="btn-danger" style="flex:1" onclick="confirmLogout()">نعم</button>
       </div>
-    </div>
-  </div>
-
-  <button id="aiFab" class="ai-fab hidden" onclick="toggleAi()" aria-label="Neris AI">💬</button>
-  <div id="aiBox" class="ai-box hidden">
-    <strong style="color:var(--accent)">Neris AI</strong>
-    <div id="aiLog" class="muted" style="max-height:190px;overflow-y:auto;margin:8px 0;">ماذا تريد أن أساعدك به؟</div>
-    <div class="row">
-      <div style="flex:4"><input id="aiInput" placeholder="اسأل عن المخزون أو المصروفات..." onkeydown="if(event.key==='Enter')askAi()" /></div>
-      <div style="flex:0 0 auto"><button class="btn-primary" onclick="askAi()">إرسال</button></div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA1wNdm1DWWn3z8K-dfwrjk__1-hwmTx-U",
@@ -361,244 +282,268 @@
     };
     const CLOUD_NAME = "tmt7liiv";
     const UPLOAD_PRESET = "neris_products_upload";
+    const PERM_KEYS = [
+      ["home", "الرئيسية"],
+      ["orders", "الطلبات والتجهيز"],
+      ["stock", "المخزون"],
+      ["expenses", "التغليف والمصروفات"],
+      ["messages", "المحادثات"],
+      ["staff", "الفريق والصلاحيات"]
+    ];
+    const DAY_MS = 86400000;
+    const TRASH_MS = 30 * DAY_MS;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let me = null, myEmp = null, avatarUrl = "";
-    let products = [], orders = [], expenses = [], staff = [], messages = [];
+    let me = null, myEmp = null, avatarUrl = "", unsubs = [];
+    let products = [], orders = [], expenses = [], messages = [], staff = [], draft = [];
 
     const esc = (s = "") => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    const optImg = (u = "", w = 160) => u.includes("/upload/") ? u.replace("/upload/", `/upload/f_auto,q_auto,w_${w}/`) : u;
+    const can = (k) => myEmp?.role === "owner" || Boolean(myEmp?.permissions?.[k]);
 
-    window.toggleDark = () => document.body.classList.toggle("dark");
-    window.toggleLang = () => {
-      const ar = document.documentElement.lang === "ar";
-      document.documentElement.lang = ar ? "en" : "ar";
-      document.documentElement.dir = ar ? "ltr" : "rtl";
-      langBtn.textContent = ar ? "AR" : "EN";
-    };
-    window.toggleDrawer = (open) => { accountMenu.classList.add("hidden"); drawer.classList.toggle("closed", !open); backdrop.classList.toggle("hidden", !open); };
-    window.toggleAccountMenu = (e) => { e.stopPropagation(); accountMenu.classList.toggle("hidden"); };
-    window.closeOverlays = () => { drawer.classList.add("closed"); accountMenu.classList.add("hidden"); backdrop.classList.add("hidden"); aiBox.classList.add("hidden"); };
-    window.goSec = (sec) => {
-      closeOverlays();
-      for (const b of drawer.querySelectorAll(".nav-btn[data-s]")) {
-        b.classList.toggle("active", b.dataset.s === sec);
-        if (b.dataset.s === sec) crumb.textContent = b.textContent;
-      }
-      for (const el of document.querySelectorAll("#appPanel > div[id^='sec-']")) el.classList.toggle("hidden", el.id !== `sec-${sec}`);
-    };
-    window.toggleAi = () => aiBox.classList.toggle("hidden");
-
-    window.openLogoutConfirm = () => { accountMenu.classList.add("hidden"); logoutModal.classList.remove("hidden"); };
-    window.closeLogoutConfirm = () => logoutModal.classList.add("hidden");
-    window.confirmLogout = async () => { closeLogoutConfirm(); await signOut(auth); };
-
-    function calcAge(dob) {
-      if (!dob) return null;
-      const d = new Date(dob + "T00:00:00");
-      if (Number.isNaN(d.getTime())) return null;
-      const now = new Date();
-      let a = now.getFullYear() - d.getFullYear();
-      const m = now.getMonth() - d.getMonth();
-      if (m < 0 || (m === 0 && now.getDate() < d.getDate())) a--;
-      return Math.max(0, a);
+    function renderPermCheckboxes(containerId, perms = {}) {
+      document.getElementById(containerId).innerHTML = PERM_KEYS.map(([k, label]) => `
+        <label class="perm-item"><input type="checkbox" data-perm="${k}" ${perms[k] ? "checked" : ""} /> ${label}</label>
+      `).join("");
     }
-    window.updateAgeLabel = () => { const a = calcAge(profDob.value); profAgeText.textContent = a === null ? "العمر: —" : `العمر: ${a} سنة`; };
+    renderPermCheckboxes("newStaffPerms", { home: true, orders: true, messages: true });
+
+    window.toggleMenu = (e) => { e.stopPropagation(); accountMenu.classList.toggle("hidden"); };
+    document.addEventListener("click", () => accountMenu.classList.add("hidden"));
+    window.openLogout = () => { accountMenu.classList.add("hidden"); logoutModal.classList.remove("hidden"); };
+    window.closeLogout = () => logoutModal.classList.add("hidden");
+    window.confirmLogout = async () => { closeLogout(); await signOut(auth); };
+
+    window.openTab = (tab) => {
+      if (!can(tab) && tab !== "profile") return;
+      accountMenu.classList.add("hidden");
+      for (const el of document.querySelectorAll("#appPanel > div[id^='tab-']")) el.classList.toggle("hidden", el.id !== `tab-${tab}`);
+      for (const b of document.querySelectorAll(".tab-btn")) {
+        b.classList.toggle("active", b.dataset.tab === tab);
+        if (b.dataset.tab === tab) crumb.textContent = b.textContent;
+      }
+    };
 
     window.doLogin = async () => {
-      const em = (loginEmail.value || "").trim(), pw = loginPass.value || "";
-      if (!em || !pw) { loginStatus.className = "err"; loginStatus.textContent = "أدخل البريد وكلمة المرور."; return; }
-      try { await signInWithEmailAndPassword(auth, em, pw); }
+      try { await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPass.value); }
       catch (e) { loginStatus.className = "err"; loginStatus.textContent = e.message; }
     };
     window.doReset = async () => {
-      const em = (loginEmail.value || "").trim();
-      if (!em) { loginStatus.className = "err"; loginStatus.textContent = "اكتب البريد الإلكتروني أولاً."; return; }
-      try { await sendPasswordResetEmail(auth, em); loginStatus.className = "ok"; loginStatus.textContent = "تم إرسال رابط الاستعادة (تحقق من الوارد والسبام)."; }
+      try { await sendPasswordResetEmail(auth, loginEmail.value.trim()); loginStatus.className = "ok"; loginStatus.textContent = "تم إرسال رابط الاستعادة."; }
       catch (e) { loginStatus.className = "err"; loginStatus.textContent = e.message; }
     };
 
+    function clearListeners() { unsubs.forEach((fn) => fn()); unsubs = []; }
+
     onAuthStateChanged(auth, async (user) => {
+      closeLogout(); clearListeners();
       if (!user) {
-        me = null; myEmp = null;
-        loginPanel.classList.remove("hidden"); appPanel.classList.add("hidden");
-        burgerBtn.classList.add("hidden"); avatarBtn.classList.add("hidden"); aiFab.classList.add("hidden");
+        loginPanel.classList.remove("hidden"); appPanel.classList.add("hidden"); avatarBtn.classList.add("hidden");
         return;
       }
       const snap = await getDoc(doc(db, "employees", user.uid));
       if (!snap.exists() || snap.data()?.active !== true) {
-        await signOut(auth);
-        loginStatus.className = "err"; loginStatus.textContent = "الحساب غير مفعّل في employees.";
-        return;
+        await signOut(auth); loginStatus.className = "err"; loginStatus.textContent = "الحساب غير مفعّل."; return;
       }
-      me = user; myEmp = { uid: user.uid, ...snap.data() };
-      loginPanel.classList.add("hidden"); appPanel.classList.remove("hidden");
-      burgerBtn.classList.remove("hidden"); avatarBtn.classList.remove("hidden"); aiFab.classList.remove("hidden");
+      me = user; myEmp = { id: user.uid, ...snap.data() };
+      loginPanel.classList.add("hidden"); appPanel.classList.remove("hidden"); avatarBtn.classList.remove("hidden");
+      greetingTitle.textContent = `أهلاً بك، ${myEmp.name || user.email}`;
+      profName.value = myEmp.name || ""; profEmail.value = user.email; profDob.value = myEmp.dob || "";
+      avatarUrl = myEmp.avatarUrl || ""; updateAge(); renderAvatar();
 
-      const isOwner = ["owner", "admin"].includes(myEmp.role);
-      for (const el of document.querySelectorAll(".owner-only")) el.style.display = isOwner ? "" : "none";
-      dateLine.textContent = new Date().toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "short" });
-      greeting.textContent = `أهلاً بك، ${myEmp.name || user.email}`;
-      profName.value = myEmp.name || ""; profEmail.value = user.email;
-      profPhone.value = myEmp.phone || ""; profDob.value = myEmp.dob || "";
-      avatarUrl = myEmp.avatarUrl || "";
-      updateAgeLabel(); renderAvatar();
-      await loadAll();
+      for (const b of document.querySelectorAll(".tab-btn")) {
+        const k = b.dataset.perm;
+        b.classList.toggle("hidden", !can(k));
+      }
+
+      const listen = (colName, setter) => {
+        const u = onSnapshot(query(collection(db, colName), orderBy("createdAt", "desc")), (s) => {
+          setter(s.docs.map((d) => ({ id: d.id, ...d.data() }))); renderAll();
+        }, () => {});
+        unsubs.push(u);
+      };
+      listen("products", (v) => (products = v));
+      listen("dispatch_orders", (v) => (orders = v));
+      listen("expenses", (v) => (expenses = v));
+      listen("messages", (v) => (messages = v));
+      if (can("staff")) {
+        const u = onSnapshot(collection(db, "employees"), (s) => { staff = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderAll(); });
+        unsubs.push(u);
+      }
     });
 
     function renderAvatar() {
       const ch = (myEmp?.name || me?.email || "N").trim().charAt(0).toUpperCase();
-      avatarBtn.innerHTML = avatarUrl ? `<img src="${esc(optImg(avatarUrl, 120))}" alt="" />` : `<span>${esc(ch)}</span>`;
+      avatarBtn.innerHTML = avatarUrl ? `<img src="${esc(avatarUrl)}" alt="" />` : esc(ch);
     }
-
+    window.updateAge = () => {
+      if (!profDob.value) { ageLabel.textContent = "العمر: —"; return; }
+      const d = new Date(profDob.value + "T00:00:00"), now = new Date();
+      let age = now.getFullYear() - d.getFullYear();
+      if (now.getMonth() < d.getMonth() || (now.getMonth() === d.getMonth() && now.getDate() < d.getDate())) age--;
+      ageLabel.textContent = `العمر: ${Math.max(0, age)} سنة`;
+    };
     async function cloudUpload(file, folder) {
-      const fd = new FormData();
-      fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET); fd.append("folder", folder);
+      const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET); fd.append("folder", folder);
       const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
-      const d = await r.json();
-      if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || "Upload failed");
+      const d = await r.json(); if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || "Upload failed");
       return d.secure_url;
     }
-
     window.uploadAvatar = async (file) => {
       if (!file) return;
-      profStatus.className = "muted"; profStatus.textContent = "جاري رفع الصورة...";
-      try { avatarUrl = await cloudUpload(file, "neris/avatars"); renderAvatar(); profStatus.className = "ok"; profStatus.textContent = "تم الرفع، اضغط حفظ التعديلات."; }
-      catch (e) { profStatus.className = "err"; profStatus.textContent = e.message; }
+      avatarUrl = await cloudUpload(file, "neris/avatars"); renderAvatar();
+      profStatus.className = "ok"; profStatus.textContent = "تم رفع الصورة، اضغط حفظ.";
     };
-
     window.saveProfile = async () => {
-      try {
-        await updateDoc(doc(db, "employees", me.uid), {
-          name: profName.value.trim(), phone: profPhone.value.trim(),
-          dob: profDob.value, age: calcAge(profDob.value), avatarUrl
-        });
-        myEmp.name = profName.value.trim(); myEmp.avatarUrl = avatarUrl;
-        renderAvatar(); profStatus.className = "ok"; profStatus.textContent = "تم الحفظ.";
-        await loadAll();
-      } catch (e) { profStatus.className = "err"; profStatus.textContent = e.message; }
+      await updateDoc(doc(db, "employees", me.uid), { name: profName.value.trim(), dob: profDob.value, avatarUrl });
+      myEmp.name = profName.value.trim(); myEmp.avatarUrl = avatarUrl; renderAvatar();
+      profStatus.className = "ok"; profStatus.textContent = "تم الحفظ.";
     };
 
-    window.syncSuggested = () => { mSuggested.value = `${(Number(mCost.value || 0) * 1.35).toFixed(2)} SAR`; };
+    function daysLeft(deletedAt) {
+      if (!deletedAt) return 30;
+      return Math.max(0, Math.ceil((deletedAt + TRASH_MS - Date.now()) / DAY_MS));
+    }
+
     window.openProdModal = (id = "") => {
-      editProdId.value = id; mImgFile.value = "";
-      const p = id ? products.find((x) => x.id === id) : null;
-      prodModalTitle.textContent = p ? "تعديل منتج" : "منتج جديد";
-      mName.value = p?.name || ""; mQty.value = p?.stockQty ?? 0; mMin.value = p?.minStock ?? 2; mCost.value = p?.costPrice ?? 0;
-      syncSuggested(); prodModal.classList.remove("hidden");
+      editProdId.value = id; mImg.value = "";
+      const p = products.find((x) => x.id === id);
+      prodTitle.textContent = p ? "تعديل قطعة" : "إضافة قطعة";
+      mName.value = p?.name || ""; mQty.value = p?.stockQty ?? 0; mCost.value = p?.costPrice ?? 0;
+      prodModal.classList.remove("hidden");
     };
     window.closeProdModal = () => prodModal.classList.add("hidden");
     window.saveProd = async () => {
-      const id = editProdId.value;
-      const prev = id ? products.find((x) => x.id === id) : null;
-      let img = prev?.imageUrl || "";
-      if (mImgFile.files?.[0]) img = await cloudUpload(mImgFile.files[0], "neris/products");
+      const id = editProdId.value, prev = products.find((x) => x.id === id);
+      let imageUrl = prev?.imageUrl || "";
+      if (mImg.files?.[0]) imageUrl = await cloudUpload(mImg.files[0], "neris/products");
       const cost = Number(mCost.value || 0);
-      const data = { name: mName.value.trim(), stockQty: Number(mQty.value || 0), minStock: Number(mMin.value || 0), costPrice: cost, price: Number((cost * 1.35).toFixed(2)), imageUrl: img, deleted: false };
-      if (id) await updateDoc(doc(db, "products", id), data);
-      else await addDoc(collection(db, "products"), { ...data, createdAt: serverTimestamp() });
-      closeProdModal(); await loadAll();
+      const payload = { name: mName.value.trim(), stockQty: Number(mQty.value || 0), costPrice: cost, price: Number((cost * 1.35).toFixed(2)), imageUrl, deleted: false };
+      if (id) await updateDoc(doc(db, "products", id), payload);
+      else await addDoc(collection(db, "products"), { ...payload, createdAt: serverTimestamp() });
+      closeProdModal();
     };
-    window.trashProd = async (id) => { await updateDoc(doc(db, "products", id), { deleted: true, deletedAt: Date.now() }); await loadAll(); };
-    window.restoreProd = async (id) => { await updateDoc(doc(db, "products", id), { deleted: false }); await loadAll(); };
-    window.purgeProd = async (id) => { await deleteDoc(doc(db, "products", id)); await loadAll(); };
+    window.trashProd = (id) => updateDoc(doc(db, "products", id), { deleted: true, deletedAt: Date.now() });
+    window.restoreProd = (id) => updateDoc(doc(db, "products", id), { deleted: false, deletedAt: null });
+    window.purgeProd = (id) => deleteDoc(doc(db, "products", id));
 
-    window.createOrder = async () => {
-      const p = products.find((x) => x.id === oProd.value); if (!p) return;
-      const qty = Math.max(1, Number(oQty.value || 1));
-      await addDoc(collection(db, "dispatch_orders"), { orderRef: oRef.value.trim() || `ORD-${Date.now().toString().slice(-4)}`, staff: oStaff.value.trim(), items: [{ id: p.id, name: p.name, qty }], status: "pending", createdAt: serverTimestamp() });
-      await updateDoc(doc(db, "products", p.id), { stockQty: increment(-qty) });
-      await loadAll();
+    window.pickProd = (id) => {
+      const p = products.find((x) => x.id === id);
+      if (!p || (p.stockQty || 0) <= 0) return;
+      const existing = draft.find((d) => d.id === id);
+      if (existing) existing.qty = Math.min(p.stockQty, existing.qty + 1);
+      else draft.push({ id: p.id, name: p.name, qty: 1 });
+      renderDraft();
     };
+    function renderDraft() {
+      draftItems.innerHTML = draft.length
+        ? draft.map((d) => `<span class="badge-sage" style="margin-inline-end:6px">${esc(d.name)} × ${d.qty}</span>`).join("")
+        : "لم تختر قطعاً بعد.";
+    }
+    window.submitOrder = async () => {
+      if (!draft.length) { orderStatus.className = "err"; orderStatus.textContent = "اختر قطعة واحدة على الأقل."; return; }
+      await addDoc(collection(db, "dispatch_orders"), {
+        orderRef: oRef.value.trim() || `ORD-${Date.now().toString().slice(-4)}`,
+        assignee: oAssignee.value, notes: oNotes.value.trim(), items: draft, status: "pending", createdAt: serverTimestamp()
+      });
+      for (const d of draft) await updateDoc(doc(db, "products", d.id), { stockQty: increment(-d.qty) });
+      draft = []; oRef.value = ""; oNotes.value = ""; renderDraft();
+      orderStatus.className = "ok"; orderStatus.textContent = "تم إرسال الطلب للتجهيز.";
+    };
+
     window.addExpense = async () => {
       await addDoc(collection(db, "expenses"), { title: eTitle.value.trim(), qty: Number(eQty.value || 1), amount: Number(eAmt.value || 0), deleted: false, createdAt: serverTimestamp() });
-      eTitle.value = ""; await loadAll();
+      eTitle.value = "";
     };
-    window.saveStaff = async () => {
-      const uid = sUid.value.trim(); if (!uid) return;
-      await setDoc(doc(db, "employees", uid), { name: sName.value.trim(), role: sRole.value, active: true }, { merge: true });
-      sUid.value = ""; sName.value = ""; await loadAll();
-    };
-    window.toggleStaff = async (uid, active) => {
-      if (uid === me.uid) return alert("لا يمكنك تعطيل حسابك بنفسك.");
-      await updateDoc(doc(db, "employees", uid), { active }); await loadAll();
-    };
+    window.toggleExpTrash = () => expTrashPanel.classList.toggle("hidden");
+    window.trashExp = (id) => updateDoc(doc(db, "expenses", id), { deleted: true, deletedAt: Date.now() });
+    window.restoreExp = (id) => updateDoc(doc(db, "expenses", id), { deleted: false, deletedAt: null });
+    window.purgeExp = (id) => deleteDoc(doc(db, "expenses", id));
+
     window.sendMsg = async () => {
       if (!msgInput.value.trim()) return;
-      await addDoc(collection(db, "messages"), { text: msgInput.value.trim(), by: myEmp.name || me.email, at: serverTimestamp() });
-      msgInput.value = ""; await loadAll();
-    };
-    window.askAi = () => {
-      const q = (aiInput.value || "").trim(); if (!q) return;
-      const ap = products.filter((p) => !p.deleted);
-      const out = expenses.filter((e) => !e.deleted).reduce((s, e) => s + Number(e.amount || 0), 0);
-      const retail = ap.reduce((s, p) => s + Number(p.price || 0) * Number(p.stockQty || 0), 0);
-      aiLog.innerHTML += `<div style="margin-top:6px"><strong>أنت:</strong> ${esc(q)}<br>الأصناف: ${ap.length} · المصروفات: ${out.toFixed(2)} SAR · قيمة البيع: ${retail.toFixed(2)} SAR</div>`;
-      aiInput.value = "";
+      await addDoc(collection(db, "messages"), { text: msgInput.value.trim(), by: myEmp.name || me.email, createdAt: serverTimestamp() });
+      msgInput.value = "";
     };
 
-    async function loadAll() {
-      const safe = async (col, ord = false) => {
-        try { const s = await getDocs(ord ? query(collection(db, col), orderBy("createdAt", "desc")) : collection(db, col)); return s.docs.map((d) => ({ id: d.id, ...d.data() })); }
-        catch { return []; }
-      };
-      const isOwner = ["owner", "admin"].includes(myEmp.role);
-      [products, orders, expenses, messages] = await Promise.all([safe("products", true), safe("dispatch_orders", true), safe("expenses", true), safe("messages", false)]);
-      if (isOwner) staff = await safe("employees", false);
+    window.saveStaff = async () => {
+      const uid = sUid.value.trim(); if (!uid) return;
+      const permissions = {};
+      for (const cb of document.querySelectorAll("#newStaffPerms input[type='checkbox']")) permissions[cb.dataset.perm] = cb.checked;
+      await setDoc(doc(db, "employees", uid), { name: sName.value.trim(), role: sRole.value, active: true, permissions }, { merge: true });
+      sUid.value = ""; sName.value = "";
+    };
+    window.toggleStaffPerm = async (uid, currentPerms, key) => {
+      await updateDoc(doc(db, "employees", uid), { [`permissions.${key}`]: !currentPerms[key] });
+    };
+    window.toggleStaffActive = async (uid, active) => {
+      if (uid === me.uid) return alert("لا يمكنك تعطيل حسابك بنفسك.");
+      await updateDoc(doc(db, "employees", uid), { active });
+    };
 
+    function renderAll() {
       const ap = products.filter((p) => !p.deleted);
       const ae = expenses.filter((e) => !e.deleted);
-      const out = ae.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const retail = ap.reduce((s, p) => s + Number(p.price || 0) * Number(p.stockQty || 0), 0);
-      const activeStaff = staff.filter((s) => s.active !== false);
+      const expSum = ae.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const valSum = ap.reduce((s, p) => s + Number(p.price || 0) * Number(p.stockQty || 0), 0);
 
-      kPrep.textContent = orders.length; kStock.textContent = ap.length;
-      kExp.textContent = out.toFixed(2);
-      kStaff.textContent = isOwner ? `${activeStaff.length}/${staff.length}` : "—";
-      salesSummary.textContent = `قيمة متوقعة: ${retail.toFixed(2)} SAR`;
+      kOrders.textContent = orders.length; kStock.textContent = ap.length;
+      kExp.textContent = expSum.toFixed(2); kMsgs.textContent = messages.length;
 
-      const max = Math.max(1, out, retail);
-      trendChart.innerHTML = `<svg width="100%" height="96" viewBox="0 0 600 96">
-        <text x="590" y="30" fill="#b84242" font-size="13" text-anchor="end">المصروفات (${out.toFixed(0)})</text>
-        <rect x="20" y="16" width="${Math.round((out / max) * 390)}" height="20" rx="7" fill="#b84242" />
-        <text x="590" y="76" fill="#2f7d57" font-size="13" text-anchor="end">قيمة البيع (${retail.toFixed(0)})</text>
-        <rect x="20" y="62" width="${Math.round((retail / max) * 390)}" height="20" rx="7" fill="#2f7d57" />
+      const pts = [0.25, 0.52, 0.38, 0.78, 0.58, 0.9, Math.max(0.2, Math.min(1, valSum / Math.max(1, valSum + expSum)))];
+      const poly = pts.map((v, i) => `${(i / (pts.length - 1)) * 600},${140 - v * 115}`).join(" ");
+      mountainChart.innerHTML = `<svg width="100%" height="150" viewBox="0 0 600 150">
+        <defs><linearGradient id="mGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5e3a4c" stop-opacity="0.45"/><stop offset="100%" stop-color="#6b7f6e" stop-opacity="0.04"/></linearGradient></defs>
+        <polygon points="0,145 ${poly} 600,145" fill="url(#mGrad)" />
+        <polyline points="${poly}" fill="none" stroke="#5e3a4c" stroke-width="3" />
       </svg>`;
 
-      const low = ap.filter((p) => Number(p.stockQty || 0) <= Number(p.minStock || 0));
-      lowList.innerHTML = low.length ? low.map((p) => `<div class="item-row"><span>${esc(p.name)}</span><span class="err">متبقي ${p.stockQty || 0}</span></div>`).join("") : "كل شيء تحت السيطرة.";
+      orderPicker.innerHTML = ap.length ? ap.map((p) => `
+        <button type="button" class="picker-card" onclick="pickProd('${p.id}')">
+          ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" />` : `<div style="height:118px;border-radius:12px;background:var(--card);margin-bottom:8px;"></div>`}
+          <strong>${esc(p.name)}</strong><div class="muted">متوفر: ${p.stockQty || 0}</div>
+        </button>`).join("") : `<div class="muted">أضف مجوهراتك من تبويب المخزون أولاً.</div>`;
 
-      oProd.innerHTML = ap.map((p) => `<option value="${p.id}">${esc(p.name)} (${p.stockQty || 0})</option>`).join("");
-      ordersBox.innerHTML = orders.map((o) => `<div class="item-row"><div><strong>${esc(o.orderRef)}</strong> · ${esc(o.staff || "")}<div class="muted">${(o.items || []).map((i) => `${esc(i.name)} × ${i.qty}`).join("، ")}</div></div></div>`).join("") || `<div class="muted">لا توجد طلبات.</div>`;
+      oAssignee.innerHTML = (staff.length ? staff : [myEmp]).filter(Boolean).map((s) => `<option value="${esc(s.name || s.id)}">${esc(s.name || s.id)}</option>`).join("");
+      ordersList.innerHTML = orders.map((o) => `<div class="item-row"><div><strong>${esc(o.orderRef)}</strong> · الموظف: ${esc(o.assignee || "—")}<div class="muted">${(o.items || []).map((i) => `${esc(i.name)} × ${i.qty}`).join("، ")} ${o.notes ? "— " + esc(o.notes) : ""}</div></div><span class="badge-sage">${esc(o.status || "pending")}</span></div>`).join("") || `<div class="muted">لا توجد طلبات.</div>`;
 
-      stockBox.innerHTML = ap.map((p) => `
+      stockList.innerHTML = ap.map((p) => `
         <div class="item-row">
-          <div class="row-inline">
-            ${p.imageUrl ? `<img class="thumb" src="${esc(optImg(p.imageUrl, 120))}" alt="" />` : `<div class="thumb"></div>`}
-            <div><strong>${esc(p.name)}</strong><div class="muted">متوفر: ${p.stockQty || 0} · مقترح: ${Number(p.price || 0).toFixed(2)} SAR</div></div>
-          </div>
-          <div class="row-inline">
-            <button class="btn-soft" onclick="openProdModal('${p.id}')">تعديل</button>
-            <button class="btn-danger" onclick="trashProd('${p.id}')">حذف</button>
-          </div>
-        </div>`).join("") || `<div class="muted">لا توجد منتجات.</div>`;
+          <div class="row-inline">${p.imageUrl ? `<img class="thumb" src="${esc(p.imageUrl)}" alt="" />` : `<div class="thumb"></div>`}<div><strong>${esc(p.name)}</strong><div class="muted">متوفر: ${p.stockQty || 0} · مقترح: ${Number(p.price || 0).toFixed(2)} SAR</div></div></div>
+          <div class="row-inline"><button type="button" class="btn-soft" onclick="openProdModal('${p.id}')">تعديل</button><button type="button" class="btn-danger" onclick="trashProd('${p.id}')">حذف</button></div>
+        </div>`).join("") || `<div class="muted">المخزون فارغ حالياً.</div>`;
 
-      const cutoff = Date.now() - 30 * 86400000;
-      const trashed = products.filter((p) => p.deleted && (p.deletedAt || 0) >= cutoff);
-      trashBox.innerHTML = trashed.map((p) => `<div class="item-row"><span>${esc(p.name)}</span><div class="row-inline"><button class="btn-soft" onclick="restoreProd('${p.id}')">استرجاع</button><button class="btn-danger" onclick="purgeProd('${p.id}')">حذف نهائي</button></div></div>`).join("") || `<div class="muted">فارغة.</div>`;
+      const trashedProds = products.filter((p) => p.deleted && daysLeft(p.deletedAt) > 0);
+      stockTrash.innerHTML = trashedProds.map((p) => `
+        <div class="item-row"><span>${esc(p.name)} <span class="muted">(متبقي ${daysLeft(p.deletedAt)} يوم)</span></span>
+        <div class="row-inline"><button type="button" class="btn-soft" onclick="restoreProd('${p.id}')">استرجاع</button><button type="button" class="btn-danger" onclick="purgeProd('${p.id}')">حذف نهائي</button></div></div>`).join("") || `<div class="muted">فارغة.</div>`;
 
-      expBox.innerHTML = ae.map((e) => `<div class="item-row"><span>${esc(e.title)} × ${e.qty}</span><strong>${Number(e.amount).toFixed(2)} SAR</strong></div>`).join("") || `<div class="muted">لا توجد مصروفات.</div>`;
-      msgsBox.innerHTML = messages.map((m) => `<div class="item-row"><div><strong>${esc(m.by)}:</strong> ${esc(m.text)}</div></div>`).join("") || `<div class="muted">لا توجد رسائل.</div>`;
+      expList.innerHTML = ae.map((e) => `
+        <div class="item-row"><span><strong>${esc(e.title)}</strong> × ${e.qty} — ${Number(e.amount || 0).toFixed(2)} SAR</span>
+        <button type="button" class="btn-danger" onclick="trashExp('${e.id}')">حذف</button></div>`).join("") || `<div class="muted">لا توجد مصروفات.</div>`;
 
-      if (isOwner) {
-        staffBox.innerHTML = staff.map((s) => `
-          <div class="item-row">
-            <div><strong>${esc(s.name || s.email || s.id)}</strong><div class="muted">${esc(s.role || "staff")} · ${s.active !== false ? '<span class="ok">نشط</span>' : '<span class="err">معطّل</span>'}</div></div>
-            <button class="btn-soft" ${s.id === me.uid ? "disabled" : ""} onclick="toggleStaff('${s.id}',${s.active === false})">${s.active === false ? "تفعيل" : "تعطيل"}</button>
-          </div>`).join("");
+      const trashedExps = expenses.filter((e) => e.deleted && daysLeft(e.deletedAt) > 0);
+      expTrashList.innerHTML = trashedExps.map((e) => `
+        <div class="item-row"><span>${esc(e.title)} <span class="muted">(متبقي ${daysLeft(e.deletedAt)} يوم)</span></span>
+        <div class="row-inline"><button type="button" class="btn-soft" onclick="restoreExp('${e.id}')">استرجاع</button><button type="button" class="btn-danger" onclick="purgeExp('${e.id}')">حذف نهائي</button></div></div>`).join("") || `<div class="muted">فارغة.</div>`;
+
+      msgsList.innerHTML = messages.map((m) => `<div class="item-row"><div><strong>${esc(m.by)}:</strong> ${esc(m.text)}</div></div>`).join("") || `<div class="muted">لا توجد رسائل.</div>`;
+
+      if (can("staff")) {
+        staffList.innerHTML = staff.map((s) => {
+          const perms = s.permissions || {};
+          return `<div class="item-row" style="display:block">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>${esc(s.name || s.id)} <span class="muted">(${esc(s.role || "staff")})</span></strong>
+              <button type="button" class="btn-soft" ${s.id === me.uid ? "disabled" : ""} onclick="toggleStaffActive('${s.id}',${s.active === false})">${s.active === false ? "تفعيل" : "تعطيل"}</button>
+            </div>
+            <div class="perms-grid">${PERM_KEYS.map(([k, lbl]) => `
+              <label class="perm-item"><input type="checkbox" ${s.role === "owner" ? "disabled checked" : (perms[k] ? "checked" : "")} onchange="toggleStaffPerm('${s.id}',${JSON.stringify(perms).replace(/"/g, "&quot;")},'${k}')" /> ${lbl}</label>
+            `).join("")}</div>
+          </div>`;
+        }).join("");
       }
     }
   </script>
