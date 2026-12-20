@@ -93,7 +93,7 @@
     .ai-fab { position: fixed; inset-inline-start: 20px; bottom: 20px; z-index: 70; width: 58px; height: 58px; border-radius: 999px; background: var(--sage); color: #FFFFFF; border: 2px solid var(--sand-card); box-shadow: 0 14px 30px rgba(37, 25, 32, 0.28); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s ease; }
     .ai-fab:hover { transform: scale(1.06); }
 
-    .ai-drawer { position: fixed; inset-inline-start: 20px; bottom: 90px; z-index: 75; width: min(370px, calc(100vw - 40px)); max-height: 70vh; display: flex; flex-direction: column; overflow: hidden; }
+    .ai-drawer { position: fixed; inset-inline-start: 20px; bottom: 90px; z-index: 75; width: min(380px, calc(100vw - 40px)); max-height: 74vh; display: flex; flex-direction: column; overflow: hidden; }
 
     .toast { position: fixed; top: 76px; inset-inline-start: 50%; transform: translateX(-50%); z-index: 140; background: var(--plum); color: #FFFFFF; padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25); max-width: calc(100vw - 32px); text-align: center; }
 
@@ -185,22 +185,39 @@
     </div>
   </aside>
 
-  <section id="loginGate" class="max-w-md mx-auto px-4 py-16">
+  <!-- Welcome Gate (Shown FIRST before login) -->
+  <section id="welcomeGate" class="max-w-md mx-auto px-4 py-16">
+    <div class="card-box p-8 text-center space-y-5">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl mx-auto font-extrabold text-2xl" style="background: var(--plum-soft); color: var(--plum);">✦</div>
+      <div class="space-y-2">
+        <span id="welcomeBadge" class="badge-sage">NERIS CLOUD · نظام الموظفين</span>
+        <h1 id="welcomeTitle" class="text-2xl sm:text-3xl font-extrabold">أهلاً بك يا موظف نيريس</h1>
+        <p id="welcomeSubtitle" class="text-sm" style="color: var(--muted);">لحماية البيانات، يرجى تسجيل الدخول يدوياً في كل جلسة عمل جديدة</p>
+      </div>
+      <button type="button" id="welcomeGoLoginBtn" onclick="showLoginForm()" class="btn-plum w-full py-3.5 text-sm">
+        تسجيل الدخول إلى النظام
+      </button>
+    </div>
+  </section>
+
+  <!-- Login Form Gate -->
+  <section id="loginGate" class="hidden max-w-md mx-auto px-4 py-16">
     <div class="card-box p-7 text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 font-extrabold text-xl" style="background: var(--plum-soft); color: var(--plum);">✦</div>
       <h1 id="loginTitle" class="text-2xl font-extrabold mb-1">مرحباً بك في NERIS CLOUD</h1>
       <p id="loginSubtitle" class="text-sm mb-6" style="color: var(--muted);">سجّل الدخول لمتابعة المخزون، التجهيز، والمصروفات</p>
-      <form onsubmit="handleLogin(event)" class="space-y-4 text-start">
+      <form onsubmit="handleLogin(event)" autocomplete="off" class="space-y-4 text-start">
         <div>
           <label id="loginEmailLabel" class="block text-xs font-bold mb-1.5" style="color: var(--muted);">البريد الإلكتروني</label>
-          <input id="loginEmail" type="email" required autocomplete="username" placeholder="name@example.com" class="input-field" />
+          <input id="loginEmail" type="email" required autocomplete="off" placeholder="name@example.com" class="input-field" />
         </div>
         <div>
           <label id="loginPassLabel" class="block text-xs font-bold mb-1.5" style="color: var(--muted);">كلمة المرور</label>
-          <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••" class="input-field" />
+          <input id="loginPass" type="password" required autocomplete="new-password" placeholder="••••••••" class="input-field" />
         </div>
         <button type="submit" id="loginBtn" class="btn-plum w-full py-3 text-sm">دخول إلى النظام</button>
         <button type="button" id="loginResetBtn" onclick="handleLoginReset()" class="btn-soft w-full py-2.5 text-xs">إرسال رابط إعادة كلمة المرور</button>
+        <button type="button" id="loginBackWelcomeBtn" onclick="showWelcomeScreen()" class="w-full py-2 text-xs font-semibold" style="color: var(--muted);">← العودة لشاشة الترحيب</button>
       </form>
     </div>
   </section>
@@ -332,16 +349,19 @@
           <h2 id="staffTitle" class="text-xl font-extrabold">فريق العمل والصلاحيات</h2>
           <p id="staffSubtitle" class="text-xs" style="color: var(--muted);">الاسم مستقل عن الحساب · تعديل الاسم/الجوال/العمر/المسمى · الصلاحيات داخل نافذة</p>
         </div>
-        <form onsubmit="addStaffMember(event)" class="flex flex-wrap gap-2 w-full sm:w-auto">
-          <input id="newStaffName" type="text" required placeholder="اسم الموظف في النظام" class="input-field sm:w-44" />
-          <input id="newStaffEmail" type="email" placeholder="بريد الموظف (لإعادة التعيين)" class="input-field sm:w-52" />
-          <select id="newStaffRole" class="input-field sm:w-32">
-            <option value="Staff">Staff</option>
-            <option value="Admin">Admin</option>
-            <option value="Owner">Owner</option>
-          </select>
-          <button type="submit" id="addStaffBtn" class="btn-sage px-4 py-2.5 text-sm">+ إضافة</button>
-        </form>
+        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+          <form onsubmit="addStaffMember(event)" class="flex flex-wrap gap-2 w-full sm:w-auto">
+            <input id="newStaffName" type="text" required placeholder="اسم الموظف في النظام" class="input-field sm:w-44" />
+            <input id="newStaffEmail" type="email" placeholder="بريد الموظف (لإعادة التعيين)" class="input-field sm:w-52" />
+            <select id="newStaffRole" class="input-field sm:w-32">
+              <option value="Staff">Staff</option>
+              <option value="Admin">Admin</option>
+              <option value="Owner">Owner</option>
+            </select>
+            <button type="submit" id="addStaffBtn" class="btn-sage px-4 py-2.5 text-sm">+ إضافة</button>
+          </form>
+          <button type="button" id="refreshStaffBtn" onclick="refreshStaffFromCloud()" class="btn-soft px-3.5 py-2.5 text-xs">تحديث القائمة</button>
+        </div>
       </div>
       <div id="staffList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
@@ -517,27 +537,29 @@
 
   <div id="aiDrawer" class="ai-drawer card-box hidden">
     <div class="px-4 py-3 border-b flex items-center justify-between" style="border-color: var(--border); background: var(--sand-surface);">
-      <div class="flex items-center gap-2"><span class="badge-sage">Neris AI</span><span id="aiHeaderLabel" class="text-xs font-bold">مساعد العمليات</span></div>
+      <div class="flex items-center gap-2"><span class="badge-sage">Neris AI</span><span id="aiHeaderLabel" class="text-xs font-bold">مساعد العمليات الذكي</span></div>
       <button type="button" onclick="toggleAiDrawer()" class="btn-soft px-2.5 py-1 text-xs">✕</button>
     </div>
     <div class="px-3 pt-2.5 flex gap-1.5 flex-wrap">
-      <button type="button" onclick="runAiCommand('summary')" class="btn-soft px-2.5 py-1 text-xs" id="aiCmdSummary">ملخص</button>
-      <button type="button" onclick="runAiCommand('low')" class="btn-soft px-2.5 py-1 text-xs" id="aiCmdLow">نواقص</button>
-      <button type="button" onclick="runAiCommand('expenses')" class="btn-soft px-2.5 py-1 text-xs" id="aiCmdExp">مصروفات</button>
+      <button type="button" onclick="runAiCommand('أنا مين؟')" class="btn-soft px-2.5 py-1 text-xs" id="aiCmdMe">أنا مين؟</button>
+      <button type="button" onclick="runAiCommand('ملخص')" class="btn-soft px-2.5 py-1 text-xs" id="aiCmdSummary">ملخص</button>
+      <button type="button" onclick="runAiCommand('فريق العمل')" class="btn-soft px-2.5 py-1 text-xs" id="aiCmdStaff">الموظفين</button>
+      <button type="button" onclick="runAiCommand('نواقص')" class="btn-soft px-2.5 py-1 text-xs" id="aiCmdLow">نواقص</button>
+      <button type="button" onclick="runAiCommand('مصروفات')" class="btn-soft px-2.5 py-1 text-xs" id="aiCmdExp">مصروفات</button>
     </div>
     <div id="aiMessages" class="p-3 space-y-2.5 overflow-y-auto flex-1 text-sm"></div>
     <form onsubmit="submitAiForm(event)" class="p-3 border-t flex gap-2" style="border-color: var(--border);">
-      <input id="aiInput" type="text" placeholder="Ask about stock or expenses..." class="input-field flex-1 text-sm" />
+      <input id="aiInput" type="text" placeholder="اسألني: أنا مين؟ كم موظف متصل؟..." class="input-field flex-1 text-sm" />
       <button type="submit" id="aiSendBtn" class="btn-sage px-4 text-xs">إرسال</button>
     </form>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "neris_cloud_os_v4";
+    const STORAGE_KEY = "neris_cloud_os_v5";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const ONLINE_WINDOW_MS = 2 * 60 * 1000;
     const CLOUD_NAME = "tmt7liiv";
@@ -558,6 +580,11 @@
         cloud_off: "غير متصل",
         cloud_live: "Firebase Live",
         cloud_local: "محلي",
+        welcome_badge: "NERIS CLOUD · بوابة الموظفين",
+        welcome_title: "أهلاً بك يا موظف نيريس",
+        welcome_sub: "لحماية البيانات، لا يتم تسجيل الدخول التلقائي. اضغط بالأسفل للدخول بحسابك.",
+        welcome_btn: "تسجيل الدخول إلى النظام",
+        login_back: "← العودة لشاشة الترحيب",
         login_title: "مرحباً بك في NERIS CLOUD",
         login_sub: "سجّل الدخول لمتابعة المخزون، التجهيز، والمصروفات",
         email: "البريد الإلكتروني",
@@ -597,6 +624,7 @@
         staff_title: "فريق العمل والصلاحيات",
         staff_sub: "الاسم مستقل عن الحساب · تعديل الاسم/الجوال/العمر/المسمى · الصلاحيات داخل نافذة",
         add_staff: "+ إضافة",
+        refresh_staff: "تحديث القائمة",
         messages_title: "المحادثات الداخلية",
         messages_sub: "تنسيق فوري بين فريق التجهيز والمخزون",
         msg_placeholder: "اكتب رسالة للفريق...",
@@ -615,11 +643,13 @@
         logout_title: "تسجيل الخروج",
         logout_msg: "هل أنت متأكد من تسجيل الخروج؟",
         yes: "نعم",
-        ai_header: "مساعد العمليات",
+        ai_header: "مساعد العمليات الذكي",
+        ai_me: "أنا مين؟",
         ai_summary: "ملخص",
+        ai_staff: "الموظفين",
         ai_low: "نواقص",
         ai_exp: "مصروفات",
-        ai_placeholder: "اسأل عن المخزون أو المصروفات...",
+        ai_placeholder: "اسألني: أنا مين؟ كم موظف متصل؟...",
         active: "نشط",
         disabled: "معطّل",
         enable: "تفعيل",
@@ -656,6 +686,11 @@
         cloud_off: "Offline",
         cloud_live: "Firebase Live",
         cloud_local: "Local",
+        welcome_badge: "NERIS CLOUD · Staff Portal",
+        welcome_title: "Welcome, Neris Team Member",
+        welcome_sub: "For security, auto sign-in is disabled. Click below to sign in manually.",
+        welcome_btn: "Sign In to System",
+        login_back: "← Back to Welcome Screen",
         login_title: "Welcome to NERIS CLOUD",
         login_sub: "Sign in to manage inventory, dispatch, and expenses",
         email: "Email",
@@ -695,6 +730,7 @@
         staff_title: "Team & Permissions",
         staff_sub: "System name is separate from account · Edit info & permissions in modals",
         add_staff: "+ Add",
+        refresh_staff: "Refresh List",
         messages_title: "Team Messages",
         messages_sub: "Instant coordination between dispatch and inventory",
         msg_placeholder: "Write a message to the team...",
@@ -713,11 +749,13 @@
         logout_title: "Sign Out",
         logout_msg: "Are you sure you want to sign out?",
         yes: "Yes",
-        ai_header: "Operations Assistant",
+        ai_header: "Smart Operations AI",
+        ai_me: "Who am I?",
         ai_summary: "Summary",
+        ai_staff: "Team",
         ai_low: "Low Stock",
         ai_exp: "Expenses",
-        ai_placeholder: "Ask about stock or expenses...",
+        ai_placeholder: "Ask me: Who am I? Who is online?...",
         active: "Active",
         disabled: "Disabled",
         enable: "Enable",
@@ -777,14 +815,14 @@
       lang: "ar",
       dark: false,
       activeView: "home",
-      profile: { name: "", email: "", phone: "", dob: "", avatar: "" },
+      profile: { name: "", email: "", phone: "", dob: "", avatar: "", jobTitle: "" },
       products: [],
       cart: [],
       orders: [],
       expenses: [],
       staff: [],
       messages: [],
-      aiHistory: [{ sender: "ai", text: "NERIS AI ready." }]
+      aiHistory: [{ sender: "ai", text: "أهلاً بك! أنا مساعد نيريس الذكي. اسألني أي شيء: (أنا مين؟، مين متصل؟، ملخص اليوم، نواقص، مصروفات، أرباح، طلبات)." }]
     };
 
     let state = structuredClone(DEFAULT_STATE);
@@ -796,6 +834,7 @@
     let cloudConnected = false;
     let unsubs = [];
     let presenceTimer = null;
+    let showLoginCard = false;
 
     function t(key) {
       return I18N[state.lang]?.[key] ?? I18N.ar[key] ?? key;
@@ -890,6 +929,12 @@
       }
 
       document.getElementById("drawerSubtitle").textContent = t("drawer_sub");
+      document.getElementById("welcomeBadge").textContent = t("welcome_badge");
+      document.getElementById("welcomeTitle").textContent = t("welcome_title");
+      document.getElementById("welcomeSubtitle").textContent = t("welcome_sub");
+      document.getElementById("welcomeGoLoginBtn").textContent = t("welcome_btn");
+      document.getElementById("loginBackWelcomeBtn").textContent = t("login_back");
+
       document.getElementById("loginTitle").textContent = t("login_title");
       document.getElementById("loginSubtitle").textContent = t("login_sub");
       document.getElementById("loginEmailLabel").textContent = t("email");
@@ -931,6 +976,7 @@
       document.getElementById("staffTitle").textContent = t("staff_title");
       document.getElementById("staffSubtitle").textContent = t("staff_sub");
       document.getElementById("addStaffBtn").textContent = t("add_staff");
+      document.getElementById("refreshStaffBtn").textContent = t("refresh_staff");
 
       document.getElementById("messagesTitle").textContent = t("messages_title");
       document.getElementById("messagesSubtitle").textContent = t("messages_sub");
@@ -954,7 +1000,9 @@
       document.getElementById("logoutConfirmBtn").textContent = t("yes");
 
       document.getElementById("aiHeaderLabel").textContent = t("ai_header");
+      document.getElementById("aiCmdMe").textContent = t("ai_me");
       document.getElementById("aiCmdSummary").textContent = t("ai_summary");
+      document.getElementById("aiCmdStaff").textContent = t("ai_staff");
       document.getElementById("aiCmdLow").textContent = t("ai_low");
       document.getElementById("aiCmdExp").textContent = t("ai_exp");
       document.getElementById("aiInput").placeholder = t("ai_placeholder");
@@ -963,6 +1011,17 @@
       const viewKeyMap = { home: "nav_home", store: "nav_store", stock: "nav_stock", expenses: "nav_expenses", staff: "nav_staff", messages: "nav_messages", profile: "nav_profile" };
       document.getElementById("breadcrumbLabel").textContent = t(viewKeyMap[state.activeView] || "nav_home");
     }
+
+    window.showLoginForm = () => {
+      showLoginCard = true;
+      document.getElementById("loginEmail").value = "";
+      document.getElementById("loginPass").value = "";
+      syncAuthGate();
+    };
+    window.showWelcomeScreen = () => {
+      showLoginCard = false;
+      syncAuthGate();
+    };
 
     window.toggleTheme = () => { state.dark = !state.dark; saveState(); applyTranslations(); };
     window.toggleLang = () => { state.lang = state.lang === "ar" ? "en" : "ar"; saveState(); applyTranslations(); renderAll(); };
@@ -998,6 +1057,7 @@
     window.confirmLogout = async () => {
       closeLogoutModal();
       await setPresence(false);
+      showLoginCard = false;
       try { await signOut(auth); } catch {}
     };
 
@@ -1006,6 +1066,7 @@
       const email = document.getElementById("loginEmail").value.trim();
       const pass = document.getElementById("loginPass").value;
       try {
+        await setPersistence(auth, browserSessionPersistence);
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
         showToast(err.message || "Sign in failed");
@@ -1044,7 +1105,8 @@
 
     function syncAuthGate() {
       const authed = Boolean(currentAuthUser);
-      document.getElementById("loginGate").classList.toggle("hidden", authed);
+      document.getElementById("welcomeGate").classList.toggle("hidden", authed || showLoginCard);
+      document.getElementById("loginGate").classList.toggle("hidden", authed || !showLoginCard);
       document.getElementById("mainApp").classList.toggle("hidden", !authed);
       if (!authed) {
         closeAllOverlays();
@@ -1059,6 +1121,18 @@
         btn.classList.toggle("hidden", perm !== "home" && !hasPerm(perm));
       }
     }
+
+    window.refreshStaffFromCloud = async () => {
+      if (!currentAuthUser) return;
+      try {
+        const snap = await getDocs(collection(db, "employees"));
+        state.staff = snap.docs.map((d) => ({ id: d.id, uid: d.data()?.uid || d.id, ...d.data() }));
+        saveState(); renderStaff(); renderStore(); renderHome();
+        showToast(state.lang === "en" ? `Loaded ${state.staff.length} staff` : `تم تحديث القائمة (${state.staff.length} موظف)`);
+      } catch (err) {
+        showToast(err.message || "Error loading staff");
+      }
+    };
 
     function bindFirestoreListeners() {
       clearFirestoreListeners();
@@ -1084,14 +1158,26 @@
         const u = onSnapshot(collection(db, "employees"), (snap) => {
           state.staff = snap.docs.map((d) => ({ id: d.id, uid: d.data()?.uid || d.id, ...d.data() }));
           saveState(); renderStaff(); renderStore(); renderHome();
-        }, () => {});
+        }, () => {
+          refreshStaffFromCloud();
+        });
         unsubs.push(u);
-      } catch {}
+      } catch {
+        refreshStaffFromCloud();
+      }
 
       setPresence(true);
       presenceTimer = setInterval(() => setPresence(true), 45000);
       window.addEventListener("beforeunload", () => { setPresence(false); });
     }
+
+    // Force manual sign-in on every page load for security
+    (async () => {
+      try {
+        await setPersistence(auth, browserSessionPersistence);
+        await signOut(auth);
+      } catch {}
+    })();
 
     onAuthStateChanged(auth, async (user) => {
       const seq = ++authSeq;
@@ -1136,9 +1222,10 @@
         email: user.email || "",
         phone: empData?.phone || "",
         dob: empData?.dob || "",
-        avatar: empData?.avatar || ""
+        avatar: empData?.avatar || "",
+        jobTitle: empData?.jobTitle || currentRole
       };
-      document.getElementById("menuUserRole").textContent = empData?.jobTitle || currentRole;
+      document.getElementById("menuUserRole").textContent = state.profile.jobTitle || currentRole;
 
       syncAuthGate();
       applyNavPermissions();
@@ -1443,20 +1530,60 @@
       saveState(); renderAll(); showToast(t("save"));
     };
 
-    /* AI */
+    /* SMART AI ENGINE */
     window.toggleAiDrawer = () => { if (!currentAuthUser) return; document.getElementById("aiDrawer").classList.toggle("hidden"); renderAiHistory(); };
-    function buildAiAnswer(cmd) {
+    function buildAiAnswer(rawCmd) {
+      const cmd = String(rawCmd || "").trim().toLowerCase();
       const active = state.products.filter((p) => !p.deleted);
-      const low = active.filter((p) => p.qty <= p.minStock);
+      const low = active.filter((p) => Number(p.qty || 0) <= Number(p.minStock || 0));
       const exp = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const costTotal = active.reduce((s, p) => s + Number(p.costPrice || 0) * Number(p.qty || 0), 0);
       const ret = active.reduce((s, p) => s + Number(p.price || 0) * Number(p.qty || 0), 0);
+      const estProfit = ret - costTotal;
       const pending = state.orders.filter((o) => o.status !== "completed" && o.status !== "مكتمل").length;
-      if (cmd === "low") return low.length ? low.map((p) => `${p.name} (${formatNum(p.qty)})`).join(", ") : "0";
-      if (cmd === "expenses") return `${formatNum(exp, 2)} SAR`;
-      return `${formatNum(active.length)} items · ${formatNum(pending)} pending · ${formatNum(exp, 2)} SAR exp · ${formatNum(ret, 2)} SAR retail`;
+      const completed = state.orders.length - pending;
+      const onlineMembers = state.staff.filter((s) => isStaffOnline(s));
+      const activeStaff = state.staff.filter((s) => s.active !== false);
+
+      // 1. Who am I?
+      if (cmd.includes("مين") || cmd.includes("من انا") || cmd.includes("من أنا") || cmd.includes("اسمي") || cmd.includes("رتبتي") || cmd.includes("صلاحيات") || cmd.includes("who am i") || cmd.includes("my role") || cmd.includes("my name")) {
+        const permNames = PERM_LIST.filter(([k]) => hasPerm(k)).map(([, lbl]) => lbl.split("/")[0].trim()).join("، ");
+        return `أنت: ${state.profile.name || currentAuthUser?.email || "موظف"}\nالبريد: ${state.profile.email || "—"}\nالرتبة: ${currentRole} (${state.profile.jobTitle || currentRole})\nالصلاحيات المفعلة لك: ${permNames || "الأساسية فقط"}.`;
+      }
+
+      // 2. Online / Team / Staff
+      if (cmd.includes("موظف") || cmd.includes("فريق") || cmd.includes("متصل") || cmd.includes("اونلاين") || cmd.includes("staff") || cmd.includes("team") || cmd.includes("online")) {
+        const names = state.staff.map((s) => `• ${s.systemName || s.email || s.id} (${s.role || "Staff"}) ${isStaffOnline(s) ? "🟢 متصل" : "⚪ غير متصل"}`).join("\n");
+        return `إجمالي الفريق: ${formatNum(state.staff.length)} (نشط: ${formatNum(activeStaff.length)} | متصل الآن: ${formatNum(onlineMembers.length)})\n${names || "لا توجد بيانات موظفين محملة بعد."}`;
+      }
+
+      // 3. Low Stock / Alerts
+      if (cmd.includes("نواقص") || cmd.includes("ناقص") || cmd.includes("منخفض") || cmd.includes("خلص") || cmd.includes("low")) {
+        if (!low.length) return "ممتاز! لا توجد أي نواقص في المخزون حالياً.";
+        return `لديك ${formatNum(low.length)} أصناف منخفضة:\n${low.map((p) => `• ${p.name}: متبقي ${formatNum(p.qty)} (الحد الأدنى ${formatNum(p.minStock)})`).join("\n")}`;
+      }
+
+      // 4. Expenses
+      if (cmd.includes("مصروف") || cmd.includes("تكلف") || cmd.includes("expense") || cmd.includes("cost")) {
+        const topExp = [...state.expenses].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0];
+        return `إجمالي المصروفات: ${formatNum(exp, 2)} SAR (${formatNum(state.expenses.length)} عملية).${topExp ? `\nأعلى مصروف: ${topExp.title} بمبلغ ${formatNum(topExp.amount, 2)} SAR.` : ""}`;
+      }
+
+      // 5. Profit / Retail / Sales
+      if (cmd.includes("ربح") || cmd.includes("مبيع") || cmd.includes("قيمة") || cmd.includes("profit") || cmd.includes("retail") || cmd.includes("price")) {
+        return `قيمة البيع المتوقعة: ${formatNum(ret, 2)} SAR\nإجمالي تكلفة البضاعة: ${formatNum(costTotal, 2)} SAR\nالربح التقديري (قبل المصروفات): ${formatNum(estProfit, 2)} SAR\nصافي بعد المصروفات المسجلة: ${formatNum(estProfit - exp, 2)} SAR.`;
+      }
+
+      // 6. Orders
+      if (cmd.includes("طلب") || cmd.includes("تجهيز") || cmd.includes("order")) {
+        return `إجمالي الطلبات: ${formatNum(state.orders.length)}\n• قيد التجهيز: ${formatNum(pending)}\n• مكتملة: ${formatNum(completed)}`;
+      }
+
+      // 7. Full Smart Summary
+      return `ملخص نيريس المباشر:\n• حسابك: ${state.profile.name || "—"} (${currentRole})\n• المخزون: ${formatNum(active.length)} منتج (نواقص: ${formatNum(low.length)})\n• الطلبات: ${formatNum(pending)} قيد التجهيز / ${formatNum(completed)} مكتمل\n• المصروفات: ${formatNum(exp, 2)} SAR\n• قيمة البيع المتوقعة: ${formatNum(ret, 2)} SAR\n• الفريق: ${formatNum(onlineMembers.length)} متصل من أصل ${formatNum(state.staff.length)}`;
     }
     window.runAiCommand = (cmd) => { state.aiHistory.push({ sender: "user", text: cmd }, { sender: "ai", text: buildAiAnswer(cmd) }); saveState(); renderAiHistory(); };
-    window.submitAiForm = (e) => { e.preventDefault(); const i = document.getElementById("aiInput"); if (!i.value.trim()) return; const t = i.value.trim(); i.value = ""; runAiCommand(t); };
+    window.submitAiForm = (e) => { e.preventDefault(); const i = document.getElementById("aiInput"); if (!i.value.trim()) return; const txt = i.value.trim(); i.value = ""; runAiCommand(txt); };
     window.resetDemoData = () => { if (!currentAuthUser) return; state = { ...structuredClone(DEFAULT_STATE), isLoggedIn: true, lang: state.lang, dark: state.dark, profile: { ...state.profile } }; saveState(); navigateTo("home"); };
 
     /* Renderers */
@@ -1565,7 +1692,7 @@
         systemName: state.profile.name || currentAuthUser.email || currentAuthUser.uid,
         email: currentAuthUser.email || "",
         role: currentRole,
-        jobTitle: currentRole,
+        jobTitle: state.profile.jobTitle || currentRole,
         active: true,
         isOnline: true
       }] : []);
@@ -1604,7 +1731,9 @@
       document.getElementById("messagesList").innerHTML = state.messages.map((m) => `<div class="sub-box p-3.5"><div class="flex justify-between text-xs mb-1"><span class="font-extrabold" style="color: var(--plum);">${escapeHtml(m.sender)}</span><span style="color: var(--muted);">${escapeHtml(toEnDigits(m.time))}</span></div><div class="text-sm">${escapeHtml(toEnDigits(m.text))}</div></div>`).join("") || `<div class="text-sm" style="color: var(--muted);">—</div>`;
     }
     function renderAiHistory() {
-      document.getElementById("aiMessages").innerHTML = state.aiHistory.map((m) => `<div class="p-3 rounded-2xl text-xs ${m.sender === "user" ? "ms-6 font-semibold" : "me-6"}" style="background: ${m.sender === "user" ? "var(--plum-soft)" : "var(--sage-soft)"};">${escapeHtml(toEnDigits(m.text))}</div>`).join("");
+      document.getElementById("aiMessages").innerHTML = state.aiHistory.map((m) => `<div class="p-3 rounded-2xl text-xs whitespace-pre-line leading-relaxed ${m.sender === "user" ? "ms-6 font-semibold" : "me-6"}" style="background: ${m.sender === "user" ? "var(--plum-soft)" : "var(--sage-soft)"};">${escapeHtml(toEnDigits(m.text))}</div>`).join("");
+      const box = document.getElementById("aiMessages");
+      if (box) box.scrollTop = box.scrollHeight;
     }
 
     applyTranslations();
