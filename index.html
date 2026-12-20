@@ -2,7 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#5E3A4C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>NERIS CLOUD | نيريس</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,15 +48,18 @@
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
       font-family: "Tajawal", "Inter", system-ui, sans-serif;
       background: var(--sand-bg);
       color: var(--text);
       min-height: 100vh;
       transition: background-color 0.25s ease, color 0.25s ease;
-      overflow-x: hidden;
+      overflow-x: clip;
+      max-width: 100%;
     }
+
+    #mainApp, section, .card-box, .sub-box { min-width: 0; max-width: 100%; }
 
     .surface { background: var(--sand-surface); border-color: var(--border); }
     .card-box { background: var(--sand-card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); }
@@ -75,7 +81,7 @@
     .badge-sage { background: var(--sage-soft); color: var(--sage); border: 1px solid rgba(107, 127, 110, 0.3); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 3px 10px; display: inline-flex; align-items: center; gap: 4px; }
     .badge-plum { background: var(--plum-soft); color: var(--plum); border: 1px solid var(--border); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 3px 10px; display: inline-flex; align-items: center; gap: 4px; }
 
-    .input-field { width: 100%; background: var(--sand-surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 13px; font-size: 14px; outline: none; transition: border-color 0.15s ease; }
+    .input-field { width: 100%; min-width: 0; background: var(--sand-surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 13px; font-size: 14px; outline: none; transition: border-color 0.15s ease; }
     .input-field:focus { border-color: var(--plum); }
 
     .drawer { position: fixed; top: 0; inset-inline-end: 0; width: min(320px, 88vw); height: 100vh; z-index: 80; transition: transform 0.24s ease, visibility 0.24s ease; }
@@ -89,7 +95,7 @@
 
     .ai-drawer { position: fixed; inset-inline-start: 20px; bottom: 90px; z-index: 75; width: min(370px, calc(100vw - 40px)); max-height: 70vh; display: flex; flex-direction: column; overflow: hidden; }
 
-    .toast { position: fixed; top: 76px; inset-inline-start: 50%; transform: translateX(-50%); z-index: 140; background: var(--plum); color: #FFFFFF; padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25); }
+    .toast { position: fixed; top: 76px; inset-inline-start: 50%; transform: translateX(-50%); z-index: 140; background: var(--plum); color: #FFFFFF; padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25); max-width: calc(100vw - 32px); text-align: center; }
 
     .hidden { display: none !important; }
   </style>
@@ -98,13 +104,13 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <header class="sticky top-0 z-40 border-b surface backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 relative">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2 min-w-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 relative shrink-0">
         <button
           id="avatarBtn"
           type="button"
           onclick="toggleAccountMenu(event)"
-          class="w-10 h-10 rounded-full font-extrabold text-sm flex items-center justify-center overflow-hidden border-2 transition"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full font-extrabold text-sm flex items-center justify-center overflow-hidden border-2 transition shrink-0"
           style="background: var(--plum); color: #fff; border-color: var(--sage);"
           aria-label="Account menu"
         >
@@ -116,11 +122,12 @@
             <div id="menuUserName" class="text-sm font-bold truncate">حساب نيريس</div>
             <div id="menuUserRole" class="text-xs" style="color: var(--muted);">—</div>
           </div>
-          <button type="button" onclick="navigateTo('profile')" class="w-full text-start px-3 py-2.5 rounded-xl text-sm font-semibold hover:opacity-85 transition mt-1">
+          <button type="button" data-i18n="nav_profile" onclick="navigateTo('profile')" class="w-full text-start px-3 py-2.5 rounded-xl text-sm font-semibold hover:opacity-85 transition mt-1">
             الملف الشخصي
           </button>
           <button
             type="button"
+            data-i18n="logout"
             onclick="openLogoutModal()"
             class="w-full text-start px-3 py-2.5 rounded-xl text-sm font-bold transition"
             style="color: var(--danger); background: var(--danger-soft);"
@@ -129,18 +136,18 @@
           </button>
         </div>
 
-        <button type="button" onclick="toggleLang()" id="langBtn" class="btn-soft px-3 py-2 text-xs font-bold">EN</button>
-        <button type="button" onclick="toggleTheme()" id="themeBtn" class="btn-soft px-3 py-2 text-xs font-bold" title="تبديل المظهر">☾</button>
+        <button type="button" onclick="toggleLang()" id="langBtn" class="btn-soft px-2.5 sm:px-3 py-2 text-xs font-bold">EN</button>
+        <button type="button" onclick="toggleTheme()" id="themeBtn" class="btn-soft px-2.5 sm:px-3 py-2 text-xs font-bold" title="Theme">☾</button>
       </div>
 
-      <div class="flex items-center gap-3">
-        <div class="text-sm sm:text-base font-extrabold tracking-wide flex items-center gap-1.5">
-          <span style="color: var(--plum);">NERIS CLOUD</span>
-          <span style="color: var(--muted);">/</span>
-          <span id="breadcrumbLabel">الرئيسية</span>
-          <span id="cloudStatusBadge" class="badge-sage ms-1">غير متصل</span>
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div class="text-xs sm:text-base font-extrabold tracking-wide flex items-center gap-1.5 min-w-0 truncate">
+          <span style="color: var(--plum);" class="shrink-0">NERIS CLOUD</span>
+          <span style="color: var(--muted);" class="shrink-0">/</span>
+          <span id="breadcrumbLabel" class="truncate">الرئيسية</span>
+          <span id="cloudStatusBadge" class="badge-sage ms-1 shrink-0 hidden sm:inline-flex">غير متصل</span>
         </div>
-        <button type="button" onclick="toggleDrawer(true)" class="btn-soft p-2.5" aria-label="القائمة">
+        <button type="button" onclick="toggleDrawer(true)" class="btn-soft p-2.5 shrink-0" aria-label="Menu">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="3" y1="6" x2="21" y2="6" />
             <line x1="3" y1="12" x2="21" y2="12" />
@@ -157,84 +164,88 @@
     <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border);">
       <div>
         <div class="font-extrabold text-base" style="color: var(--plum);">NERIS CLOUD</div>
-        <div class="text-xs" style="color: var(--muted);">نظام إدارة المجوهرات</div>
+        <div id="drawerSubtitle" class="text-xs" style="color: var(--muted);">نظام إدارة المجوهرات</div>
       </div>
       <button type="button" onclick="toggleDrawer(false)" class="btn-soft px-3 py-1.5 text-sm">✕</button>
     </div>
 
     <nav class="flex flex-col gap-1.5 mt-2 flex-1 overflow-y-auto">
-      <button type="button" data-nav="home" data-perm="home" onclick="navigateTo('home')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">الرئيسية</button>
-      <button type="button" data-nav="store" data-perm="store" onclick="navigateTo('store')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">المتجر والطلبات</button>
-      <button type="button" data-nav="stock" data-perm="stock" onclick="navigateTo('stock')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">المخزون</button>
-      <button type="button" data-nav="expenses" data-perm="expenses" onclick="navigateTo('expenses')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">التغليف والمصروفات</button>
-      <button type="button" data-nav="staff" data-perm="staff" onclick="navigateTo('staff')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">فريق العمل</button>
-      <button type="button" data-nav="messages" data-perm="messages" onclick="navigateTo('messages')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">المحادثات</button>
-      <button type="button" data-nav="profile" data-perm="home" onclick="navigateTo('profile')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">الملف الشخصي</button>
+      <button type="button" data-nav="home" data-perm="home" data-i18n="nav_home" onclick="navigateTo('home')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">الرئيسية</button>
+      <button type="button" data-nav="store" data-perm="store" data-i18n="nav_store" onclick="navigateTo('store')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">المتجر والطلبات</button>
+      <button type="button" data-nav="stock" data-perm="stock" data-i18n="nav_stock" onclick="navigateTo('stock')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">المخزون</button>
+      <button type="button" data-nav="expenses" data-perm="expenses" data-i18n="nav_expenses" onclick="navigateTo('expenses')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">التغليف والمصروفات</button>
+      <button type="button" data-nav="staff" data-perm="staff" data-i18n="nav_staff" onclick="navigateTo('staff')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">فريق العمل</button>
+      <button type="button" data-nav="messages" data-perm="messages" data-i18n="nav_messages" onclick="navigateTo('messages')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">المحادثات</button>
+      <button type="button" data-nav="profile" data-perm="home" data-i18n="nav_profile" onclick="navigateTo('profile')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">الملف الشخصي</button>
     </nav>
 
     <div class="pt-3 border-t flex flex-col gap-2" style="border-color: var(--border);">
-      <button type="button" onclick="resetDemoData()" class="btn-soft w-full py-2.5 text-xs">إعادة ضبط العرض المحلي</button>
-      <button type="button" onclick="openLogoutModal()" class="btn-danger w-full py-2.5 text-xs">تسجيل الخروج</button>
+      <button type="button" data-i18n="reset_demo" onclick="resetDemoData()" class="btn-soft w-full py-2.5 text-xs">إعادة ضبط العرض المحلي</button>
+      <button type="button" data-i18n="logout" onclick="openLogoutModal()" class="btn-danger w-full py-2.5 text-xs">تسجيل الخروج</button>
     </div>
   </aside>
 
   <section id="loginGate" class="max-w-md mx-auto px-4 py-16">
     <div class="card-box p-7 text-center">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 font-extrabold text-xl" style="background: var(--plum-soft); color: var(--plum);">✦</div>
-      <h1 class="text-2xl font-extrabold mb-1">مرحباً بك في NERIS CLOUD</h1>
-      <p class="text-sm mb-6" style="color: var(--muted);">سجّل الدخول لمتابعة المخزون، التجهيز، والمصروفات</p>
+      <h1 id="loginTitle" class="text-2xl font-extrabold mb-1">مرحباً بك في NERIS CLOUD</h1>
+      <p id="loginSubtitle" class="text-sm mb-6" style="color: var(--muted);">سجّل الدخول لمتابعة المخزون، التجهيز، والمصروفات</p>
       <form onsubmit="handleLogin(event)" class="space-y-4 text-start">
         <div>
-          <label class="block text-xs font-bold mb-1.5" style="color: var(--muted);">البريد الإلكتروني</label>
+          <label id="loginEmailLabel" class="block text-xs font-bold mb-1.5" style="color: var(--muted);">البريد الإلكتروني</label>
           <input id="loginEmail" type="email" required autocomplete="username" placeholder="name@example.com" class="input-field" />
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1.5" style="color: var(--muted);">كلمة المرور</label>
+          <label id="loginPassLabel" class="block text-xs font-bold mb-1.5" style="color: var(--muted);">كلمة المرور</label>
           <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••" class="input-field" />
         </div>
-        <button type="submit" class="btn-plum w-full py-3 text-sm">دخول إلى النظام</button>
-        <button type="button" onclick="handleLoginReset()" class="btn-soft w-full py-2.5 text-xs">إرسال رابط إعادة كلمة المرور</button>
+        <button type="submit" id="loginBtn" class="btn-plum w-full py-3 text-sm">دخول إلى النظام</button>
+        <button type="button" id="loginResetBtn" onclick="handleLoginReset()" class="btn-soft w-full py-2.5 text-xs">إرسال رابط إعادة كلمة المرور</button>
       </form>
     </div>
   </section>
 
-  <main id="mainApp" class="hidden max-w-7xl mx-auto px-4 py-6 pb-28 space-y-6">
+  <main id="mainApp" class="hidden max-w-7xl mx-auto px-3 sm:px-4 py-5 pb-28 space-y-6">
     <section id="view-home" class="space-y-6">
-      <div class="card-box p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <span class="badge-sage mb-2">تشغيل مباشر · نيريس</span>
+      <div class="card-box p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="min-w-0">
+          <span id="homeBadge" class="badge-sage mb-2">تشغيل مباشر · نيريس</span>
           <h1 id="homeGreeting" class="text-2xl sm:text-3xl font-extrabold">أهلاً بك</h1>
-          <p class="text-sm mt-1" style="color: var(--muted);">ملخص العمليات اليومية للمجوهرات، التجهيز، والتكاليف</p>
+          <p id="homeSubtitle" class="text-sm mt-1" style="color: var(--muted);">ملخص العمليات اليومية للمجوهرات، التجهيز، والتكاليف</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="navigateTo('store')" class="btn-plum px-5 py-3 text-sm">+ طلب جديد</button>
-          <button type="button" onclick="openProductModal()" class="btn-soft px-4 py-3 text-sm">+ قطعة للمخزون</button>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button type="button" id="homeNewOrderBtn" onclick="navigateTo('store')" class="btn-plum px-5 py-3 text-sm">+ طلب جديد</button>
+          <button type="button" id="homeAddStockBtn" onclick="openProductModal()" class="btn-soft px-4 py-3 text-sm">+ قطعة للمخزون</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="card-box p-4"><div class="text-xs font-bold" style="color: var(--muted);">قيد التجهيز</div><div id="kpiPending" class="text-2xl font-extrabold mt-2" style="color: var(--plum);">0</div></div>
-        <div class="card-box p-4"><div class="text-xs font-bold" style="color: var(--muted);">منتجات المخزون</div><div id="kpiStock" class="text-2xl font-extrabold mt-2">0</div></div>
-        <div class="card-box p-4"><div class="text-xs font-bold" style="color: var(--muted);">المصروفات (SAR)</div><div id="kpiExpenses" class="text-2xl font-extrabold mt-2" style="color: var(--danger);">0.00</div></div>
-        <div class="card-box p-4"><div class="text-xs font-bold" style="color: var(--muted);">قيمة البيع المتوقعة</div><div id="kpiRetail" class="text-2xl font-extrabold mt-2" style="color: var(--sage);">0.00</div></div>
-        <div class="card-box p-4 col-span-2 lg:col-span-1"><div class="text-xs font-bold" style="color: var(--muted);">الفريق النشط</div><div id="kpiStaff" class="text-2xl font-extrabold mt-2">0/0</div></div>
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="card-box p-4"><div id="kpiPendingLabel" class="text-xs font-bold" style="color: var(--muted);">قيد التجهيز</div><div id="kpiPending" class="text-2xl font-extrabold mt-2" style="color: var(--plum);">0</div></div>
+        <div class="card-box p-4"><div id="kpiStockLabel" class="text-xs font-bold" style="color: var(--muted);">منتجات المخزون</div><div id="kpiStock" class="text-2xl font-extrabold mt-2">0</div></div>
+        <div class="card-box p-4"><div id="kpiExpensesLabel" class="text-xs font-bold" style="color: var(--muted);">المصروفات (SAR)</div><div id="kpiExpenses" class="text-2xl font-extrabold mt-2" style="color: var(--danger);">0.00</div></div>
+        <div class="card-box p-4"><div id="kpiRetailLabel" class="text-xs font-bold" style="color: var(--muted);">قيمة البيع المتوقعة</div><div id="kpiRetail" class="text-2xl font-extrabold mt-2" style="color: var(--sage);">0.00</div></div>
+        <div class="card-box p-4 col-span-2 lg:col-span-1">
+          <div id="kpiStaffLabel" class="text-xs font-bold" style="color: var(--muted);">الفريق النشط</div>
+          <div id="kpiStaff" class="text-2xl font-extrabold mt-2">0/0</div>
+          <div id="ownerOnlineSummary" class="text-xs mt-1 hidden" style="color: var(--sage);"></div>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div class="card-box p-5 lg:col-span-2">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-extrabold">المصروفات مقابل قيمة البيع المتوقعة</h2>
+          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+            <h2 id="chartTitle" class="text-base font-extrabold">المصروفات مقابل قيمة البيع المتوقعة</h2>
             <span id="chartMarginLabel" class="badge-sage">هامش تقديري</span>
           </div>
-          <div id="homeChartContainer"></div>
+          <div id="homeChartContainer" class="space-y-4"></div>
         </div>
         <div class="card-box p-5 flex flex-col">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-extrabold">تنبيهات المخزون المنخفض</h2>
+            <h2 id="lowStockTitle" class="text-base font-extrabold">تنبيهات المخزون المنخفض</h2>
             <span id="lowStockCount" class="badge-plum">0</span>
           </div>
           <div id="lowStockList" class="space-y-2.5 flex-1"></div>
-          <button type="button" onclick="navigateTo('stock')" class="btn-soft w-full py-2.5 text-xs mt-4">إدارة المخزون</button>
+          <button type="button" id="homeManageStockBtn" onclick="navigateTo('stock')" class="btn-soft w-full py-2.5 text-xs mt-4">إدارة المخزون</button>
         </div>
       </div>
     </section>
@@ -244,8 +255,8 @@
         <div class="lg:col-span-2 space-y-4">
           <div class="card-box p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-xl font-extrabold">كتالوج المجوهرات</h2>
-              <p class="text-xs" style="color: var(--muted);">أضف القطع إلى السلة وأنشئ طلب تجهيز يخصم المخزون تلقائياً</p>
+              <h2 id="storeTitle" class="text-xl font-extrabold">كتالوج المجوهرات</h2>
+              <p id="storeSubtitle" class="text-xs" style="color: var(--muted);">أضف القطع إلى السلة وأنشئ طلب تجهيز يخصم المخزون تلقائياً</p>
             </div>
             <input id="storeSearch" type="search" oninput="renderStore()" placeholder="ابحث عن سوار، خاتم..." class="input-field max-w-xs" />
           </div>
@@ -255,19 +266,19 @@
         <div class="space-y-5">
           <div class="card-box p-5">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-base font-extrabold">سلة الطلب</h3>
-              <span id="cartBadge" class="badge-sage">0 قطع</span>
+              <h3 id="cartTitle" class="text-base font-extrabold">سلة الطلب</h3>
+              <span id="cartBadge" class="badge-sage">0</span>
             </div>
             <div id="cartItems" class="space-y-2 text-sm"></div>
             <div class="mt-4 pt-3 border-t space-y-2.5" style="border-color: var(--border);">
               <input id="orderCustomer" type="text" placeholder="اسم العميل أو رقم الطلب (مثال: ORD-402)" class="input-field" />
               <select id="orderAssignee" class="input-field"></select>
-              <button type="button" onclick="checkoutCart()" class="btn-plum w-full py-3 text-sm">اعتماد وخصم المخزون</button>
+              <button type="button" id="checkoutBtn" onclick="checkoutCart()" class="btn-plum w-full py-3 text-sm">اعتماد وخصم المخزون</button>
             </div>
           </div>
 
           <div class="card-box p-5">
-            <h3 class="text-base font-extrabold mb-3">طلبات التجهيز</h3>
+            <h3 id="ordersTitle" class="text-base font-extrabold mb-3">طلبات التجهيز</h3>
             <div id="ordersList" class="space-y-2.5"></div>
           </div>
         </div>
@@ -277,17 +288,17 @@
     <section id="view-stock" class="hidden space-y-6">
       <div class="card-box p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl font-extrabold">إدارة المخزون</h2>
-          <p class="text-xs" style="color: var(--muted);">إضافة وتعديل القطع مع تسعير AI تلقائي (التكلفة × 1.35)</p>
+          <h2 id="stockTitle" class="text-xl font-extrabold">إدارة المخزون</h2>
+          <p id="stockSubtitle" class="text-xs" style="color: var(--muted);">إضافة وتعديل القطع مع تسعير AI تلقائي (التكلفة × 1.35)</p>
         </div>
-        <button type="button" onclick="openProductModal()" class="btn-plum px-5 py-2.5 text-sm">+ إضافة منتج جديد</button>
+        <button type="button" id="addProductBtn" onclick="openProductModal()" class="btn-plum px-5 py-2.5 text-sm">+ إضافة منتج جديد</button>
       </div>
 
       <div id="inventoryList" class="space-y-3"></div>
 
       <div class="card-box p-5">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-extrabold">سلة المحذوفات (عد تنازلي 30 يوماً)</h3>
+          <h3 id="trashTitle" class="text-base font-extrabold">سلة المحذوفات (عد تنازلي 30 يوماً)</h3>
           <span id="trashBadge" class="badge-plum">0</span>
         </div>
         <div id="trashList" class="space-y-2.5"></div>
@@ -296,19 +307,19 @@
 
     <section id="view-expenses" class="hidden space-y-6">
       <div class="card-box p-5">
-        <h2 class="text-xl font-extrabold mb-1">التغليف والمصروفات النقدية</h2>
-        <p class="text-xs mb-4" style="color: var(--muted);">سجّل مصروفات البكجات، الأكياس، أو أي دفع نقدي مباشر</p>
+        <h2 id="expensesTitle" class="text-xl font-extrabold mb-1">التغليف والمصروفات النقدية</h2>
+        <p id="expensesSubtitle" class="text-xs mb-4" style="color: var(--muted);">سجّل مصروفات البكجات، الأكياس، أو أي دفع نقدي مباشر</p>
         <form onsubmit="addExpense(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <input id="expTitle" type="text" required placeholder="البند (مثال: بكجات مخمل)" class="input-field sm:col-span-2" />
           <input id="expQty" type="number" min="1" required value="10" placeholder="الكمية" class="input-field" />
           <input id="expAmount" type="number" min="0.01" step="0.01" required value="100" placeholder="المبلغ SAR" class="input-field" />
-          <button type="submit" class="btn-plum py-2.5 text-sm sm:col-span-4">تسجيل المصروف</button>
+          <button type="submit" id="addExpenseBtn" class="btn-plum py-2.5 text-sm sm:col-span-4">تسجيل المصروف</button>
         </form>
       </div>
 
       <div class="card-box p-5">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-extrabold">سجل المصروفات</h3>
+          <h3 id="expensesLogTitle" class="text-base font-extrabold">سجل المصروفات</h3>
           <span id="expTotalBadge" class="badge-plum">0.00 SAR</span>
         </div>
         <div id="expensesList" class="space-y-2.5"></div>
@@ -318,18 +329,18 @@
     <section id="view-staff" class="hidden space-y-6">
       <div class="card-box p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl font-extrabold">فريق العمل والصلاحيات</h2>
-          <p class="text-xs" style="color: var(--muted);">الاسم مستقل عن الحساب · تعديل الاسم/الجوال/العمر/المسمى · الصلاحيات داخل نافذة</p>
+          <h2 id="staffTitle" class="text-xl font-extrabold">فريق العمل والصلاحيات</h2>
+          <p id="staffSubtitle" class="text-xs" style="color: var(--muted);">الاسم مستقل عن الحساب · تعديل الاسم/الجوال/العمر/المسمى · الصلاحيات داخل نافذة</p>
         </div>
-        <form onsubmit="addStaffMember(event)" class="flex flex-wrap gap-2">
-          <input id="newStaffName" type="text" required placeholder="اسم الموظف في النظام" class="input-field w-44" />
-          <input id="newStaffEmail" type="email" placeholder="بريد الموظف (لإعادة التعيين)" class="input-field w-52" />
-          <select id="newStaffRole" class="input-field w-32">
+        <form onsubmit="addStaffMember(event)" class="flex flex-wrap gap-2 w-full sm:w-auto">
+          <input id="newStaffName" type="text" required placeholder="اسم الموظف في النظام" class="input-field sm:w-44" />
+          <input id="newStaffEmail" type="email" placeholder="بريد الموظف (لإعادة التعيين)" class="input-field sm:w-52" />
+          <select id="newStaffRole" class="input-field sm:w-32">
             <option value="Staff">Staff</option>
             <option value="Admin">Admin</option>
             <option value="Owner">Owner</option>
           </select>
-          <button type="submit" class="btn-sage px-4 py-2.5 text-sm">+ إضافة</button>
+          <button type="submit" id="addStaffBtn" class="btn-sage px-4 py-2.5 text-sm">+ إضافة</button>
         </form>
       </div>
       <div id="staffList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -339,15 +350,15 @@
       <div class="card-box p-5 space-y-4">
         <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border);">
           <div>
-            <h2 class="text-xl font-extrabold">المحادثات الداخلية</h2>
-            <p class="text-xs" style="color: var(--muted);">تنسيق فوري بين فريق التجهيز والمخزون</p>
+            <h2 id="messagesTitle" class="text-xl font-extrabold">المحادثات الداخلية</h2>
+            <p id="messagesSubtitle" class="text-xs" style="color: var(--muted);">تنسيق فوري بين فريق التجهيز والمخزون</p>
           </div>
-          <span class="badge-sage">متصل</span>
+          <span id="messagesOnlineBadge" class="badge-sage">متصل</span>
         </div>
         <div id="messagesList" class="space-y-3 max-h-[420px] overflow-y-auto p-1"></div>
         <form onsubmit="sendMessage(event)" class="flex gap-2 pt-2 border-t" style="border-color: var(--border);">
           <input id="messageInput" type="text" required placeholder="اكتب رسالة للفريق..." class="input-field flex-1" />
-          <button type="submit" class="btn-plum px-6 py-2.5 text-sm">إرسال</button>
+          <button type="submit" id="sendMsgBtn" class="btn-plum px-6 py-2.5 text-sm">إرسال</button>
         </form>
       </div>
     </section>
@@ -355,41 +366,41 @@
     <section id="view-profile" class="hidden max-w-2xl mx-auto">
       <div class="card-box p-6 space-y-5">
         <div class="flex items-center gap-4 border-b pb-4" style="border-color: var(--border);">
-          <div id="profileAvatarPreview" class="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-extrabold overflow-hidden border-2" style="background: var(--plum); color: #fff; border-color: var(--sage);">N</div>
-          <div>
-            <h2 class="text-xl font-extrabold">الملف الشخصي</h2>
-            <p class="text-xs" style="color: var(--muted);">يُحسب العمر تلقائياً من تاريخ الميلاد</p>
-            <div class="flex gap-2 mt-2">
-              <button type="button" onclick="avatarFileInput.click()" class="btn-soft px-3 py-1.5 text-xs">رفع صورة</button>
+          <div id="profileAvatarPreview" class="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-extrabold overflow-hidden border-2 shrink-0" style="background: var(--plum); color: #fff; border-color: var(--sage);">N</div>
+          <div class="min-w-0">
+            <h2 id="profileTitle" class="text-xl font-extrabold">الملف الشخصي</h2>
+            <p id="profileSubtitle" class="text-xs" style="color: var(--muted);">يُحسب العمر تلقائياً من تاريخ الميلاد</p>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button type="button" id="uploadAvatarBtn" onclick="avatarFileInput.click()" class="btn-soft px-3 py-1.5 text-xs">رفع صورة</button>
               <input id="avatarFileInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(this.files[0])" />
-              <span id="profileAgeBadge" class="badge-sage">العمر: —</span>
+              <span id="profileAgeBadge" class="badge-sage">Age: —</span>
             </div>
           </div>
         </div>
 
         <form onsubmit="saveProfile(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-bold mb-1" style="color: var(--muted);">الاسم الكامل</label>
+            <label id="profNameLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">الاسم الكامل</label>
             <input id="profName" type="text" required class="input-field" />
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1" style="color: var(--muted);">البريد الإلكتروني</label>
+            <label id="profEmailLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">البريد الإلكتروني</label>
             <input id="profEmail" type="email" readonly class="input-field opacity-75" />
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1" style="color: var(--muted);">رقم الجوال</label>
+            <label id="profPhoneLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">رقم الجوال</label>
             <input id="profPhone" type="tel" class="input-field" />
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1" style="color: var(--muted);">تاريخ الميلاد</label>
+            <label id="profDobLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">تاريخ الميلاد</label>
             <input id="profDob" type="date" onchange="updateAgeDisplay()" class="input-field" />
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1" style="color: var(--muted);">العمر المحسوب</label>
+            <label id="profAgeLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">العمر المحسوب</label>
             <input id="profAgeField" type="text" readonly class="input-field opacity-75" />
           </div>
           <div class="sm:col-span-2 pt-2">
-            <button type="submit" class="btn-plum w-full py-3 text-sm">حفظ التعديلات</button>
+            <button type="submit" id="saveProfileBtn" class="btn-plum w-full py-3 text-sm">حفظ التعديلات</button>
           </div>
         </form>
       </div>
@@ -405,30 +416,30 @@
       </div>
       <form onsubmit="saveProductModal(event)" class="space-y-3">
         <input id="editProductId" type="hidden" />
-        <div><label class="block text-xs font-bold mb-1" style="color: var(--muted);">اسم المنتج</label><input id="prodName" type="text" required class="input-field" /></div>
+        <div><label id="prodNameLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">اسم المنتج</label><input id="prodName" type="text" required class="input-field" /></div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold mb-1" style="color: var(--muted);">اللون</label><input id="prodColor" type="text" value="فضي" class="input-field" /></div>
-          <div><label class="block text-xs font-bold mb-1" style="color: var(--muted);">المقاس</label><input id="prodSize" type="text" value="مقاس واحد" class="input-field" /></div>
+          <div><label id="prodColorLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">اللون</label><input id="prodColor" type="text" value="Silver" class="input-field" /></div>
+          <div><label id="prodSizeLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">المقاس</label><input id="prodSize" type="text" value="One Size" class="input-field" /></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold mb-1" style="color: var(--muted);">الكمية المتاحة</label><input id="prodQty" type="number" min="0" required value="5" class="input-field" /></div>
-          <div><label class="block text-xs font-bold mb-1" style="color: var(--muted);">الحد الأدنى للتنبيه</label><input id="prodMin" type="number" min="0" required value="2" class="input-field" /></div>
+          <div><label id="prodQtyLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">الكمية المتاحة</label><input id="prodQty" type="number" min="0" required value="5" class="input-field" /></div>
+          <div><label id="prodMinLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">الحد الأدنى للتنبيه</label><input id="prodMin" type="number" min="0" required value="2" class="input-field" /></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold mb-1" style="color: var(--muted);">سعر التكلفة (SAR)</label><input id="prodCost" type="number" min="0" step="0.01" required value="24.29" oninput="syncAiSuggestedPrice()" class="input-field" /></div>
-          <div><label class="block text-xs font-bold mb-1" style="color: var(--muted);">السعر المقترح بالـ AI (×1.35)</label><input id="prodAiPrice" type="text" readonly class="input-field font-bold" style="color: var(--sage);" /></div>
+          <div><label id="prodCostLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">سعر التكلفة (SAR)</label><input id="prodCost" type="number" min="0" step="0.01" required value="24.29" oninput="syncAiSuggestedPrice()" class="input-field" /></div>
+          <div><label id="prodAiLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">السعر المقترح بالـ AI (×1.35)</label><input id="prodAiPrice" type="text" readonly class="input-field font-bold" style="color: var(--sage);" /></div>
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1" style="color: var(--muted);">صورة المنتج (ملف أو رابط)</label>
+          <label id="prodImgLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">صورة المنتج (ملف أو رابط)</label>
           <div class="flex gap-2">
             <input id="prodImageUrl" type="text" class="input-field flex-1" />
-            <button type="button" onclick="prodFileInput.click()" class="btn-soft px-3 text-xs shrink-0">ملف</button>
+            <button type="button" id="prodFileBtn" onclick="prodFileInput.click()" class="btn-soft px-3 text-xs shrink-0">ملف</button>
             <input id="prodFileInput" type="file" accept="image/*" class="hidden" onchange="handleProductImageFile(this.files[0])" />
           </div>
         </div>
         <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeProductModal()" class="btn-soft flex-1 py-2.5 text-sm">إلغاء</button>
-          <button type="submit" class="btn-plum flex-1 py-2.5 text-sm">حفظ المنتج</button>
+          <button type="button" id="prodCancelBtn" onclick="closeProductModal()" class="btn-soft flex-1 py-2.5 text-sm">إلغاء</button>
+          <button type="submit" id="prodSaveBtn" class="btn-plum flex-1 py-2.5 text-sm">حفظ المنتج</button>
         </div>
       </form>
     </div>
@@ -438,17 +449,17 @@
   <div id="staffEditModal" class="modal-overlay hidden" onclick="if(event.target===this)closeStaffEditModal()">
     <div class="card-box w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold">تعديل بيانات الموظف</h3>
+        <h3 id="staffEditTitle" class="text-lg font-extrabold">تعديل بيانات الموظف</h3>
         <button type="button" onclick="closeStaffEditModal()" class="btn-soft px-3 py-1 text-sm">✕</button>
       </div>
       <form onsubmit="saveStaffEdit(event)" class="space-y-3">
         <input id="editStaffId" type="hidden" />
-        <div><label class="block text-xs font-bold mb-1" style="color: var(--muted);">الاسم في النظام (مستقل عن الحساب)</label><input id="editStaffName" type="text" required class="input-field" /></div>
-        <div><label class="block text-xs font-bold mb-1" style="color: var(--muted);">رقم الجوال</label><input id="editStaffPhone" type="tel" class="input-field" /></div>
-        <div><label class="block text-xs font-bold mb-1" style="color: var(--muted);">تاريخ الميلاد (يُحسب العمر تلقائياً)</label><input id="editStaffDob" type="date" class="input-field" /></div>
+        <div><label id="editStaffNameLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">الاسم في النظام (مستقل عن الحساب)</label><input id="editStaffName" type="text" required class="input-field" /></div>
+        <div><label id="editStaffPhoneLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">رقم الجوال</label><input id="editStaffPhone" type="tel" class="input-field" /></div>
+        <div><label id="editStaffDobLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">تاريخ الميلاد (يُحسب العمر تلقائياً)</label><input id="editStaffDob" type="date" class="input-field" /></div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold mb-1" style="color: var(--muted);">الرتبة</label>
+            <label id="editStaffRoleLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">الرتبة</label>
             <select id="editStaffRole" class="input-field" onchange="applyRoleDefaultPermsInModal()">
               <option value="Staff">Staff</option>
               <option value="Admin">Admin</option>
@@ -456,13 +467,13 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1" style="color: var(--muted);">المسمى الوظيفي</label>
-            <input id="editStaffJobTitle" type="text" placeholder="مثال: مسؤول تجهيز" class="input-field" />
+            <label id="editStaffJobLabel" class="block text-xs font-bold mb-1" style="color: var(--muted);">المسمى الوظيفي</label>
+            <input id="editStaffJobTitle" type="text" class="input-field" />
           </div>
         </div>
         <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeStaffEditModal()" class="btn-soft flex-1 py-2.5 text-sm">إلغاء</button>
-          <button type="submit" class="btn-plum flex-1 py-2.5 text-sm">حفظ</button>
+          <button type="button" id="staffEditCancelBtn" onclick="closeStaffEditModal()" class="btn-soft flex-1 py-2.5 text-sm">إلغاء</button>
+          <button type="submit" id="staffEditSaveBtn" class="btn-plum flex-1 py-2.5 text-sm">حفظ</button>
         </div>
       </form>
     </div>
@@ -473,7 +484,7 @@
     <div class="card-box w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-extrabold">صلاحيات الموظف</h3>
+          <h3 id="permsModalTitle" class="text-lg font-extrabold">صلاحيات الموظف</h3>
           <div id="permsMemberName" class="text-xs" style="color: var(--muted);"></div>
         </div>
         <button type="button" onclick="closeStaffPermsModal()" class="btn-soft px-3 py-1 text-sm">✕</button>
@@ -481,8 +492,8 @@
       <input id="permsStaffId" type="hidden" />
       <div id="permsCheckboxes" class="grid grid-cols-2 gap-2.5"></div>
       <div class="flex gap-2 pt-2">
-        <button type="button" onclick="closeStaffPermsModal()" class="btn-soft flex-1 py-2.5 text-sm">إلغاء</button>
-        <button type="button" onclick="saveStaffPerms()" class="btn-plum flex-1 py-2.5 text-sm">حفظ الصلاحيات</button>
+        <button type="button" id="permsCancelBtn" onclick="closeStaffPermsModal()" class="btn-soft flex-1 py-2.5 text-sm">إلغاء</button>
+        <button type="button" id="permsSaveBtn" onclick="saveStaffPerms()" class="btn-plum flex-1 py-2.5 text-sm">حفظ الصلاحيات</button>
       </div>
     </div>
   </div>
@@ -491,33 +502,33 @@
   <div id="logoutModal" class="modal-overlay hidden" onclick="if(event.target===this)closeLogoutModal()">
     <div class="card-box w-full max-w-sm p-6 text-center space-y-4">
       <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center text-lg font-bold" style="background: var(--danger-soft); color: var(--danger);">!</div>
-      <h3 class="text-lg font-extrabold">تسجيل الخروج</h3>
-      <p class="text-sm" style="color: var(--muted);">أنت متأكد تبي تطلع؟</p>
+      <h3 id="logoutTitle" class="text-lg font-extrabold">تسجيل الخروج</h3>
+      <p id="logoutMsg" class="text-sm" style="color: var(--muted);">هل أنت متأكد من تسجيل الخروج؟</p>
       <div class="flex gap-2.5 pt-1">
-        <button type="button" onclick="closeLogoutModal()" class="btn-soft flex-1 py-2.5 text-sm">إلغاء</button>
-        <button type="button" onclick="confirmLogout()" class="btn-danger flex-1 py-2.5 text-sm">نعم</button>
+        <button type="button" id="logoutCancelBtn" onclick="closeLogoutModal()" class="btn-soft flex-1 py-2.5 text-sm">إلغاء</button>
+        <button type="button" id="logoutConfirmBtn" onclick="confirmLogout()" class="btn-danger flex-1 py-2.5 text-sm">نعم</button>
       </div>
     </div>
   </div>
 
-  <button type="button" onclick="toggleAiDrawer()" class="ai-fab" aria-label="مساعد نيريس">
+  <button type="button" onclick="toggleAiDrawer()" class="ai-fab" aria-label="Neris AI">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" /></svg>
   </button>
 
   <div id="aiDrawer" class="ai-drawer card-box hidden">
     <div class="px-4 py-3 border-b flex items-center justify-between" style="border-color: var(--border); background: var(--sand-surface);">
-      <div class="flex items-center gap-2"><span class="badge-sage">Neris AI</span><span class="text-xs font-bold">مساعد العمليات</span></div>
+      <div class="flex items-center gap-2"><span class="badge-sage">Neris AI</span><span id="aiHeaderLabel" class="text-xs font-bold">مساعد العمليات</span></div>
       <button type="button" onclick="toggleAiDrawer()" class="btn-soft px-2.5 py-1 text-xs">✕</button>
     </div>
     <div class="px-3 pt-2.5 flex gap-1.5 flex-wrap">
-      <button type="button" onclick="runAiCommand('ملخص')" class="btn-soft px-2.5 py-1 text-xs">ملخص</button>
-      <button type="button" onclick="runAiCommand('نواقص')" class="btn-soft px-2.5 py-1 text-xs">نواقص</button>
-      <button type="button" onclick="runAiCommand('مصروفات')" class="btn-soft px-2.5 py-1 text-xs">مصروفات</button>
+      <button type="button" onclick="runAiCommand('summary')" class="btn-soft px-2.5 py-1 text-xs" id="aiCmdSummary">ملخص</button>
+      <button type="button" onclick="runAiCommand('low')" class="btn-soft px-2.5 py-1 text-xs" id="aiCmdLow">نواقص</button>
+      <button type="button" onclick="runAiCommand('expenses')" class="btn-soft px-2.5 py-1 text-xs" id="aiCmdExp">مصروفات</button>
     </div>
     <div id="aiMessages" class="p-3 space-y-2.5 overflow-y-auto flex-1 text-sm"></div>
     <form onsubmit="submitAiForm(event)" class="p-3 border-t flex gap-2" style="border-color: var(--border);">
-      <input id="aiInput" type="text" placeholder="اسأل عن المخزون أو المصروفات..." class="input-field flex-1 text-sm" />
-      <button type="submit" class="btn-sage px-4 text-xs">إرسال</button>
+      <input id="aiInput" type="text" placeholder="Ask about stock or expenses..." class="input-field flex-1 text-sm" />
+      <button type="submit" id="aiSendBtn" class="btn-sage px-4 text-xs">إرسال</button>
     </form>
   </div>
 
@@ -526,18 +537,218 @@
     import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "neris_cloud_os_v3";
+    const STORAGE_KEY = "neris_cloud_os_v4";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    const ONLINE_WINDOW_MS = 2 * 60 * 1000;
     const CLOUD_NAME = "tmt7liiv";
     const UPLOAD_PRESET = "neris_products_upload";
 
+    const I18N = {
+      ar: {
+        nav_home: "الرئيسية",
+        nav_store: "المتجر والطلبات",
+        nav_stock: "المخزون",
+        nav_expenses: "التغليف والمصروفات",
+        nav_staff: "فريق العمل",
+        nav_messages: "المحادثات",
+        nav_profile: "الملف الشخصي",
+        drawer_sub: "نظام إدارة المجوهرات",
+        reset_demo: "إعادة ضبط العرض المحلي",
+        logout: "تسجيل الخروج",
+        cloud_off: "غير متصل",
+        cloud_live: "Firebase Live",
+        cloud_local: "محلي",
+        login_title: "مرحباً بك في NERIS CLOUD",
+        login_sub: "سجّل الدخول لمتابعة المخزون، التجهيز، والمصروفات",
+        email: "البريد الإلكتروني",
+        password: "كلمة المرور",
+        login_btn: "دخول إلى النظام",
+        reset_btn: "إرسال رابط إعادة كلمة المرور",
+        home_badge: "تشغيل مباشر · نيريس",
+        home_greet: "أهلاً بك",
+        home_sub: "ملخص العمليات اليومية للمجوهرات، التجهيز، والتكاليف",
+        new_order: "+ طلب جديد",
+        add_stock_piece: "+ قطعة للمخزون",
+        kpi_pending: "قيد التجهيز",
+        kpi_stock: "منتجات المخزون",
+        kpi_expenses: "المصروفات (SAR)",
+        kpi_retail: "قيمة البيع المتوقعة",
+        kpi_staff: "الفريق النشط",
+        online_now: "متصل الآن",
+        offline: "غير متصل",
+        chart_title: "المصروفات مقابل قيمة البيع المتوقعة",
+        chart_margin: "هامش تقديري",
+        low_stock_title: "تنبيهات المخزون المنخفض",
+        manage_stock: "إدارة المخزون",
+        store_title: "كتالوج المجوهرات",
+        store_sub: "أضف القطع إلى السلة وأنشئ طلب تجهيز يخصم المخزون تلقائياً",
+        store_search: "ابحث عن سوار، خاتم...",
+        cart_title: "سلة الطلب",
+        checkout_btn: "اعتماد وخصم المخزون",
+        orders_title: "طلبات التجهيز",
+        stock_title: "إدارة المخزون",
+        stock_sub: "إضافة وتعديل القطع مع تسعير AI تلقائي (التكلفة × 1.35)",
+        add_product: "+ إضافة منتج جديد",
+        trash_title: "سلة المحذوفات (عد تنازلي 30 يوماً)",
+        expenses_title: "التغليف والمصروفات النقدية",
+        expenses_sub: "سجّل مصروفات البكجات، الأكياس، أو أي دفع نقدي مباشر",
+        add_expense: "تسجيل المصروف",
+        expenses_log: "سجل المصروفات",
+        staff_title: "فريق العمل والصلاحيات",
+        staff_sub: "الاسم مستقل عن الحساب · تعديل الاسم/الجوال/العمر/المسمى · الصلاحيات داخل نافذة",
+        add_staff: "+ إضافة",
+        messages_title: "المحادثات الداخلية",
+        messages_sub: "تنسيق فوري بين فريق التجهيز والمخزون",
+        msg_placeholder: "اكتب رسالة للفريق...",
+        send: "إرسال",
+        profile_title: "الملف الشخصي",
+        profile_sub: "يُحسب العمر تلقائياً من تاريخ الميلاد",
+        upload_photo: "رفع صورة",
+        full_name: "الاسم الكامل",
+        phone: "رقم الجوال",
+        dob: "تاريخ الميلاد",
+        age_calc: "العمر المحسوب",
+        save_changes: "حفظ التعديلات",
+        cancel: "إلغاء",
+        save: "حفظ",
+        save_perms: "حفظ الصلاحيات",
+        logout_title: "تسجيل الخروج",
+        logout_msg: "هل أنت متأكد من تسجيل الخروج؟",
+        yes: "نعم",
+        ai_header: "مساعد العمليات",
+        ai_summary: "ملخص",
+        ai_low: "نواقص",
+        ai_exp: "مصروفات",
+        ai_placeholder: "اسأل عن المخزون أو المصروفات...",
+        active: "نشط",
+        disabled: "معطّل",
+        enable: "تفعيل",
+        disable: "تعطيل",
+        edit_staff_btn: "تعديل الاسم/الجوال/العمر/المسمى",
+        perms_btn: "الصلاحيات",
+        reset_pw_btn: "إعادة كلمة المرور",
+        you: "أنت",
+        age_word: "العمر",
+        years: "سنة",
+        pending: "قيد التجهيز",
+        completed: "مكتمل",
+        add_to_order: "إضافة للطلب",
+        in_stock: "متوفر",
+        out_stock: "نفد",
+        edit: "تعديل",
+        delete: "حذف",
+        restore: "استرجاع",
+        delete_perm: "حذف نهائي",
+        days_left: "متبقي",
+        day: "يوم"
+      },
+      en: {
+        nav_home: "Home",
+        nav_store: "Store & Orders",
+        nav_stock: "Inventory",
+        nav_expenses: "Packaging & Expenses",
+        nav_staff: "Staff",
+        nav_messages: "Messages",
+        nav_profile: "Profile",
+        drawer_sub: "Jewelry Operations OS",
+        reset_demo: "Reset Local View",
+        logout: "Sign Out",
+        cloud_off: "Offline",
+        cloud_live: "Firebase Live",
+        cloud_local: "Local",
+        login_title: "Welcome to NERIS CLOUD",
+        login_sub: "Sign in to manage inventory, dispatch, and expenses",
+        email: "Email",
+        password: "Password",
+        login_btn: "Sign In",
+        reset_btn: "Send Password Reset Link",
+        home_badge: "Live Operations · NERIS",
+        home_greet: "Welcome",
+        home_sub: "Daily summary for jewelry stock, fulfillment, and costs",
+        new_order: "+ New Order",
+        add_stock_piece: "+ Add Stock Item",
+        kpi_pending: "Pending Orders",
+        kpi_stock: "Stock Items",
+        kpi_expenses: "Expenses (SAR)",
+        kpi_retail: "Projected Retail",
+        kpi_staff: "Active Team",
+        online_now: "Online now",
+        offline: "Offline",
+        chart_title: "Expenses vs Projected Retail Value",
+        chart_margin: "Estimated Margin",
+        low_stock_title: "Low Stock Alerts",
+        manage_stock: "Manage Inventory",
+        store_title: "Jewelry Catalog",
+        store_sub: "Add items to cart and create an order that deducts stock automatically",
+        store_search: "Search bracelet, ring...",
+        cart_title: "Order Cart",
+        checkout_btn: "Confirm & Deduct Stock",
+        orders_title: "Dispatch Orders",
+        stock_title: "Inventory Management",
+        stock_sub: "Add and edit items with auto AI pricing (Cost × 1.35)",
+        add_product: "+ Add New Product",
+        trash_title: "Trash (30-day countdown)",
+        expenses_title: "Packaging & Cash Expenses",
+        expenses_sub: "Log boxes, bags, or direct cash expenses",
+        add_expense: "Log Expense",
+        expenses_log: "Expenses Log",
+        staff_title: "Team & Permissions",
+        staff_sub: "System name is separate from account · Edit info & permissions in modals",
+        add_staff: "+ Add",
+        messages_title: "Team Messages",
+        messages_sub: "Instant coordination between dispatch and inventory",
+        msg_placeholder: "Write a message to the team...",
+        send: "Send",
+        profile_title: "Profile",
+        profile_sub: "Age is calculated automatically from date of birth",
+        upload_photo: "Upload Photo",
+        full_name: "Full Name",
+        phone: "Phone",
+        dob: "Date of Birth",
+        age_calc: "Calculated Age",
+        save_changes: "Save Changes",
+        cancel: "Cancel",
+        save: "Save",
+        save_perms: "Save Permissions",
+        logout_title: "Sign Out",
+        logout_msg: "Are you sure you want to sign out?",
+        yes: "Yes",
+        ai_header: "Operations Assistant",
+        ai_summary: "Summary",
+        ai_low: "Low Stock",
+        ai_exp: "Expenses",
+        ai_placeholder: "Ask about stock or expenses...",
+        active: "Active",
+        disabled: "Disabled",
+        enable: "Enable",
+        disable: "Disable",
+        edit_staff_btn: "Edit Name/Phone/Age/Title",
+        perms_btn: "Permissions",
+        reset_pw_btn: "Reset Password",
+        you: "You",
+        age_word: "Age",
+        years: "yrs",
+        pending: "Pending",
+        completed: "Completed",
+        add_to_order: "Add to Order",
+        in_stock: "In stock",
+        out_stock: "Out",
+        edit: "Edit",
+        delete: "Delete",
+        restore: "Restore",
+        delete_perm: "Delete Forever",
+        days_left: "Left",
+        day: "d"
+      }
+    };
+
     const PERM_LIST = [
-      ["home", "الرئيسية"],
-      ["store", "المتجر والطلبات"],
-      ["stock", "المخزون"],
-      ["expenses", "التغليف والمصروفات"],
-      ["staff", "فريق العمل"],
-      ["messages", "المحادثات"]
+      ["home", "الرئيسية / Home"],
+      ["store", "المتجر / Store"],
+      ["stock", "المخزون / Stock"],
+      ["expenses", "المصروفات / Expenses"],
+      ["staff", "الفريق / Staff"],
+      ["messages", "المحادثات / Messages"]
     ];
 
     const ROLE_DEFAULT_PERMS = {
@@ -573,7 +784,7 @@
       expenses: [],
       staff: [],
       messages: [],
-      aiHistory: [{ sender: "ai", text: "مساعد نيريس جاهز لمتابعة المخزون، الطلبات، والمصروفات." }]
+      aiHistory: [{ sender: "ai", text: "NERIS AI ready." }]
     };
 
     let state = structuredClone(DEFAULT_STATE);
@@ -584,6 +795,24 @@
     let toastTimer = null;
     let cloudConnected = false;
     let unsubs = [];
+    let presenceTimer = null;
+
+    function t(key) {
+      return I18N[state.lang]?.[key] ?? I18N.ar[key] ?? key;
+    }
+
+    function toEnDigits(val) {
+      return String(val ?? "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
+    }
+
+    function formatNum(num, decimals = 0) {
+      const n = Number(num || 0);
+      return toEnDigits(n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
+    }
+
+    function formatTimeEn() {
+      return toEnDigits(new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }));
+    }
 
     function saveState() {
       if (!currentAuthUser) return;
@@ -602,7 +831,7 @@
 
     function showToast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = msg;
+      el.textContent = toEnDigits(msg);
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
@@ -628,6 +857,14 @@
       return Math.max(0, Math.ceil((Number(deletedAt) + THIRTY_DAYS_MS - Date.now()) / (24 * 60 * 60 * 1000)));
     }
 
+    function isStaffOnline(member) {
+      if (!member || member.active === false) return false;
+      if (currentAuthUser && (member.uid === currentAuthUser.uid || member.id === currentAuthUser.uid)) return true;
+      if (!member.isOnline) return false;
+      const ts = member.lastSeen?.toMillis ? member.lastSeen.toMillis() : Number(member.lastSeenMs || 0);
+      return ts > 0 && (Date.now() - ts) <= ONLINE_WINDOW_MS;
+    }
+
     function hasPerm(key) {
       if (currentRole === "Owner") return true;
       return Boolean(currentPerms?.[key]);
@@ -640,17 +877,95 @@
       return false;
     }
 
-    function applyThemeAndLang() {
-      document.body.classList.toggle("dark", Boolean(state.dark));
-      document.getElementById("themeBtn").textContent = state.dark ? "☀" : "☾";
+    function applyTranslations() {
       const isEn = state.lang === "en";
       document.documentElement.lang = isEn ? "en" : "ar";
       document.documentElement.dir = isEn ? "ltr" : "rtl";
       document.getElementById("langBtn").textContent = isEn ? "AR" : "EN";
+      document.body.classList.toggle("dark", Boolean(state.dark));
+      document.getElementById("themeBtn").textContent = state.dark ? "☀" : "☾";
+
+      for (const el of document.querySelectorAll("[data-i18n]")) {
+        el.textContent = t(el.dataset.i18n);
+      }
+
+      document.getElementById("drawerSubtitle").textContent = t("drawer_sub");
+      document.getElementById("loginTitle").textContent = t("login_title");
+      document.getElementById("loginSubtitle").textContent = t("login_sub");
+      document.getElementById("loginEmailLabel").textContent = t("email");
+      document.getElementById("loginPassLabel").textContent = t("password");
+      document.getElementById("loginBtn").textContent = t("login_btn");
+      document.getElementById("loginResetBtn").textContent = t("reset_btn");
+
+      document.getElementById("homeBadge").textContent = t("home_badge");
+      document.getElementById("homeSubtitle").textContent = t("home_sub");
+      document.getElementById("homeNewOrderBtn").textContent = t("new_order");
+      document.getElementById("homeAddStockBtn").textContent = t("add_stock_piece");
+      document.getElementById("kpiPendingLabel").textContent = t("kpi_pending");
+      document.getElementById("kpiStockLabel").textContent = t("kpi_stock");
+      document.getElementById("kpiExpensesLabel").textContent = t("kpi_expenses");
+      document.getElementById("kpiRetailLabel").textContent = t("kpi_retail");
+      document.getElementById("kpiStaffLabel").textContent = t("kpi_staff");
+      document.getElementById("chartTitle").textContent = t("chart_title");
+      document.getElementById("chartMarginLabel").textContent = t("chart_margin");
+      document.getElementById("lowStockTitle").textContent = t("low_stock_title");
+      document.getElementById("homeManageStockBtn").textContent = t("manage_stock");
+
+      document.getElementById("storeTitle").textContent = t("store_title");
+      document.getElementById("storeSubtitle").textContent = t("store_sub");
+      document.getElementById("storeSearch").placeholder = t("store_search");
+      document.getElementById("cartTitle").textContent = t("cart_title");
+      document.getElementById("checkoutBtn").textContent = t("checkout_btn");
+      document.getElementById("ordersTitle").textContent = t("orders_title");
+
+      document.getElementById("stockTitle").textContent = t("stock_title");
+      document.getElementById("stockSubtitle").textContent = t("stock_sub");
+      document.getElementById("addProductBtn").textContent = t("add_product");
+      document.getElementById("trashTitle").textContent = t("trash_title");
+
+      document.getElementById("expensesTitle").textContent = t("expenses_title");
+      document.getElementById("expensesSubtitle").textContent = t("expenses_sub");
+      document.getElementById("addExpenseBtn").textContent = t("add_expense");
+      document.getElementById("expensesLogTitle").textContent = t("expenses_log");
+
+      document.getElementById("staffTitle").textContent = t("staff_title");
+      document.getElementById("staffSubtitle").textContent = t("staff_sub");
+      document.getElementById("addStaffBtn").textContent = t("add_staff");
+
+      document.getElementById("messagesTitle").textContent = t("messages_title");
+      document.getElementById("messagesSubtitle").textContent = t("messages_sub");
+      document.getElementById("messagesOnlineBadge").textContent = t("online_now");
+      document.getElementById("messageInput").placeholder = t("msg_placeholder");
+      document.getElementById("sendMsgBtn").textContent = t("send");
+
+      document.getElementById("profileTitle").textContent = t("profile_title");
+      document.getElementById("profileSubtitle").textContent = t("profile_sub");
+      document.getElementById("uploadAvatarBtn").textContent = t("upload_photo");
+      document.getElementById("profNameLabel").textContent = t("full_name");
+      document.getElementById("profEmailLabel").textContent = t("email");
+      document.getElementById("profPhoneLabel").textContent = t("phone");
+      document.getElementById("profDobLabel").textContent = t("dob");
+      document.getElementById("profAgeLabel").textContent = t("age_calc");
+      document.getElementById("saveProfileBtn").textContent = t("save_changes");
+
+      document.getElementById("logoutTitle").textContent = t("logout_title");
+      document.getElementById("logoutMsg").textContent = t("logout_msg");
+      document.getElementById("logoutCancelBtn").textContent = t("cancel");
+      document.getElementById("logoutConfirmBtn").textContent = t("yes");
+
+      document.getElementById("aiHeaderLabel").textContent = t("ai_header");
+      document.getElementById("aiCmdSummary").textContent = t("ai_summary");
+      document.getElementById("aiCmdLow").textContent = t("ai_low");
+      document.getElementById("aiCmdExp").textContent = t("ai_exp");
+      document.getElementById("aiInput").placeholder = t("ai_placeholder");
+      document.getElementById("aiSendBtn").textContent = t("send");
+
+      const viewKeyMap = { home: "nav_home", store: "nav_store", stock: "nav_stock", expenses: "nav_expenses", staff: "nav_staff", messages: "nav_messages", profile: "nav_profile" };
+      document.getElementById("breadcrumbLabel").textContent = t(viewKeyMap[state.activeView] || "nav_home");
     }
 
-    window.toggleTheme = () => { state.dark = !state.dark; saveState(); applyThemeAndLang(); };
-    window.toggleLang = () => { state.lang = state.lang === "ar" ? "en" : "ar"; saveState(); applyThemeAndLang(); };
+    window.toggleTheme = () => { state.dark = !state.dark; saveState(); applyTranslations(); };
+    window.toggleLang = () => { state.lang = state.lang === "ar" ? "en" : "ar"; saveState(); applyTranslations(); renderAll(); };
     window.toggleAccountMenu = (e) => { e.stopPropagation(); document.getElementById("accountMenu").classList.toggle("hidden"); };
     document.addEventListener("click", () => document.getElementById("accountMenu")?.classList.add("hidden"));
     window.toggleDrawer = (open) => {
@@ -665,17 +980,16 @@
       document.getElementById("aiDrawer").classList.add("hidden");
     };
 
-    const VIEW_LABELS = { home: "الرئيسية", store: "المتجر والطلبات", stock: "المخزون", expenses: "التغليف والمصروفات", staff: "فريق العمل", messages: "المحادثات", profile: "الملف الشخصي" };
     window.navigateTo = (view) => {
       if (!currentAuthUser) return syncAuthGate();
-      if (view !== "profile" && !hasPerm(view)) return showToast("لا تملك صلاحية الدخول لهذا القسم");
+      if (view !== "profile" && !hasPerm(view)) return showToast(state.lang === "en" ? "No permission for this section" : "لا تملك صلاحية الدخول لهذا القسم");
       state.activeView = view; saveState(); closeAllOverlays();
       for (const sec of document.querySelectorAll("main section[id^='view-']")) sec.classList.toggle("hidden", sec.id !== `view-${view}`);
       for (const btn of document.querySelectorAll(".nav-btn")) {
         const active = btn.dataset.nav === view;
         btn.classList.toggle("btn-plum", active); btn.classList.toggle("btn-soft", !active);
       }
-      document.getElementById("breadcrumbLabel").textContent = VIEW_LABELS[view] || "الرئيسية";
+      applyTranslations();
       renderAll();
     };
 
@@ -683,6 +997,7 @@
     window.closeLogoutModal = () => document.getElementById("logoutModal").classList.add("hidden");
     window.confirmLogout = async () => {
       closeLogoutModal();
+      await setPresence(false);
       try { await signOut(auth); } catch {}
     };
 
@@ -693,23 +1008,38 @@
       try {
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        showToast(err.message || "تعذر تسجيل الدخول");
+        showToast(err.message || "Sign in failed");
       }
     };
 
     window.handleLoginReset = async () => {
       const email = document.getElementById("loginEmail").value.trim();
-      if (!email) return showToast("أدخل البريد الإلكتروني أولاً");
-      try { await sendPasswordResetEmail(auth, email); showToast("تم إرسال رابط إعادة كلمة المرور"); }
-      catch (err) { showToast(err.message || "تعذر الإرسال"); }
+      if (!email) return showToast(state.lang === "en" ? "Enter email first" : "أدخل البريد الإلكتروني أولاً");
+      try { await sendPasswordResetEmail(auth, email); showToast(state.lang === "en" ? "Reset link sent" : "تم إرسال رابط إعادة كلمة المرور"); }
+      catch (err) { showToast(err.message || "Failed"); }
     };
+
+    async function setPresence(online) {
+      if (!currentAuthUser) return;
+      try {
+        await setDoc(doc(db, "employees", currentAuthUser.uid), {
+          uid: currentAuthUser.uid,
+          email: currentAuthUser.email || "",
+          isOnline: Boolean(online),
+          lastSeenMs: Date.now(),
+          lastSeen: serverTimestamp()
+        }, { merge: true });
+      } catch {}
+    }
 
     function clearFirestoreListeners() {
       unsubs.forEach((fn) => { try { fn(); } catch {} });
       unsubs = [];
+      clearInterval(presenceTimer);
+      presenceTimer = null;
       cloudConnected = false;
       const badge = document.getElementById("cloudStatusBadge");
-      if (badge) badge.textContent = "غير متصل";
+      if (badge) badge.textContent = t("cloud_off");
     }
 
     function syncAuthGate() {
@@ -718,7 +1048,7 @@
       document.getElementById("mainApp").classList.toggle("hidden", !authed);
       if (!authed) {
         closeAllOverlays();
-        document.getElementById("menuUserName").textContent = "حساب نيريس";
+        document.getElementById("menuUserName").textContent = "NERIS";
         document.getElementById("menuUserRole").textContent = "—";
       }
     }
@@ -737,11 +1067,11 @@
         try {
           const u = onSnapshot(query(collection(db, colName), orderBy("createdAt", "desc")), (snap) => {
             cloudConnected = true;
-            document.getElementById("cloudStatusBadge").textContent = "Firebase Live";
+            document.getElementById("cloudStatusBadge").textContent = t("cloud_live");
             state[key] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
             saveState(); renderAll();
           }, () => {
-            document.getElementById("cloudStatusBadge").textContent = "محلي";
+            document.getElementById("cloudStatusBadge").textContent = t("cloud_local");
           });
           unsubs.push(u);
         } catch {}
@@ -757,6 +1087,10 @@
         }, () => {});
         unsubs.push(u);
       } catch {}
+
+      setPresence(true);
+      presenceTimer = setInterval(() => setPresence(true), 45000);
+      window.addEventListener("beforeunload", () => { setPresence(false); });
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -770,6 +1104,7 @@
         state = structuredClone(DEFAULT_STATE);
         try { localStorage.removeItem(STORAGE_KEY); } catch {}
         syncAuthGate();
+        applyTranslations();
         return;
       }
 
@@ -784,7 +1119,7 @@
         currentAuthUser = null;
         await signOut(auth).catch(() => {});
         syncAuthGate();
-        showToast("الحساب معطّل من الإدارة");
+        showToast(state.lang === "en" ? "Account disabled" : "الحساب معطّل من الإدارة");
         return;
       }
 
@@ -830,16 +1165,16 @@
     /* Products */
     window.syncAiSuggestedPrice = () => {
       const cost = Number(document.getElementById("prodCost").value || 0);
-      document.getElementById("prodAiPrice").value = `${(cost * 1.35).toFixed(2)} SAR`;
+      document.getElementById("prodAiPrice").value = `${formatNum(cost * 1.35, 2)} SAR`;
     };
     window.openProductModal = (id = "") => {
-      if (!hasPerm("stock")) return showToast("لا تملك صلاحية تعديل المخزون");
+      if (!hasPerm("stock")) return showToast("No stock permission");
       document.getElementById("editProductId").value = id;
       const p = state.products.find((x) => x.id === id);
-      document.getElementById("productModalTitle").textContent = p ? "تعديل المنتج" : "إضافة منتج جديد";
+      document.getElementById("productModalTitle").textContent = p ? t("edit") : t("add_product");
       document.getElementById("prodName").value = p?.name || "";
-      document.getElementById("prodColor").value = p?.color || "فضي";
-      document.getElementById("prodSize").value = p?.size || "مقاس واحد";
+      document.getElementById("prodColor").value = p?.color || "Silver";
+      document.getElementById("prodSize").value = p?.size || "One Size";
       document.getElementById("prodQty").value = p?.qty ?? 5;
       document.getElementById("prodMin").value = p?.minStock ?? 2;
       document.getElementById("prodCost").value = p?.costPrice ?? 25;
@@ -851,11 +1186,11 @@
     window.handleProductImageFile = async (file) => {
       if (!file) return;
       document.getElementById("prodImageUrl").value = await uploadToCloudinary(file, "neris/products");
-      showToast("تم تجهيز صورة المنتج");
+      showToast("OK");
     };
     window.saveProductModal = async (e) => {
       e.preventDefault();
-      if (!hasPerm("stock")) return showToast("لا تملك صلاحية تعديل المخزون");
+      if (!hasPerm("stock")) return showToast("No stock permission");
       const id = document.getElementById("editProductId").value;
       const costPrice = Math.max(0, Number(document.getElementById("prodCost").value || 0));
       const payload = {
@@ -878,63 +1213,63 @@
         state.products.unshift({ id: localId, ...payload });
         if (cloudConnected) await addDoc(collection(db, "products"), { ...payload, createdAt: serverTimestamp() }).catch(() => {});
       }
-      saveState(); closeProductModal(); renderAll(); showToast("تم حفظ المنتج");
+      saveState(); closeProductModal(); renderAll(); showToast(t("save"));
     };
     window.softDeleteProduct = async (id) => {
-      if (!hasPerm("stock")) return showToast("لا تملك صلاحية الحذف");
+      if (!hasPerm("stock")) return;
       const deletedAt = Date.now();
       state.products = state.products.map((x) => (x.id === id ? { ...x, deleted: true, deletedAt } : x));
       state.cart = state.cart.filter((c) => c.productId !== id);
       if (cloudConnected) await updateDoc(doc(db, "products", id), { deleted: true, deletedAt }).catch(() => {});
-      saveState(); renderAll(); showToast("نُقل إلى سلة المحذوفات (30 يوماً)");
+      saveState(); renderAll();
     };
     window.restoreProduct = async (id) => {
-      if (!hasPerm("stock")) return showToast("لا تملك صلاحية الاسترجاع");
+      if (!hasPerm("stock")) return;
       state.products = state.products.map((x) => (x.id === id ? { ...x, deleted: false, deletedAt: null } : x));
       if (cloudConnected) await updateDoc(doc(db, "products", id), { deleted: false, deletedAt: null }).catch(() => {});
-      saveState(); renderAll(); showToast("تم استرجاع المنتج");
+      saveState(); renderAll();
     };
     window.permanentDeleteProduct = async (id) => {
-      if (!hasPerm("stock")) return showToast("لا تملك صلاحية الحذف النهائي");
+      if (!hasPerm("stock")) return;
       state.products = state.products.filter((x) => x.id !== id);
       if (cloudConnected) await deleteDoc(doc(db, "products", id)).catch(() => {});
-      saveState(); renderAll(); showToast("تم الحذف النهائي");
+      saveState(); renderAll();
     };
 
     /* Store & Orders */
     window.addToCart = (id) => {
-      if (!hasPerm("store")) return showToast("لا تملك صلاحية الطلبات");
+      if (!hasPerm("store")) return;
       const p = state.products.find((x) => x.id === id && !x.deleted);
       if (!p || p.qty <= 0) return;
       const ex = state.cart.find((c) => c.productId === id);
-      if (ex && ex.qty >= p.qty) return showToast("وصلت للحد المتاح");
+      if (ex && ex.qty >= p.qty) return;
       if (ex) ex.qty += 1; else state.cart.push({ productId: p.id, name: p.name, qty: 1, price: p.price });
       saveState(); renderStore();
     };
     window.checkoutCart = async () => {
-      if (!hasPerm("store")) return showToast("لا تملك صلاحية اعتماد الطلبات");
-      if (!state.cart.length) return showToast("السلة فارغة");
+      if (!hasPerm("store")) return;
+      if (!state.cart.length) return;
       for (const item of state.cart) {
         const prod = state.products.find((p) => p.id === item.productId);
-        if (!prod || prod.qty < item.qty) return showToast(`الكمية غير كافية لـ ${item.name}`);
+        if (!prod || prod.qty < item.qty) return showToast(`Insufficient stock: ${item.name}`);
       }
       for (const item of state.cart) {
         const prod = state.products.find((p) => p.id === item.productId);
         prod.qty -= item.qty;
         if (cloudConnected) await updateDoc(doc(db, "products", prod.id), { qty: prod.qty }).catch(() => {});
       }
-      const ref = document.getElementById("orderCustomer").value.trim() || `ORD-${Date.now().toString().slice(-3)}`;
+      const ref = document.getElementById("orderCustomer").value.trim() || `ORD-${toEnDigits(Date.now()).slice(-3)}`;
       const assignee = document.getElementById("orderAssignee").value || "—";
-      const orderObj = { id: `o_${Date.now()}`, ref, customer: ref, assignee, status: "قيد التجهيز", items: structuredClone(state.cart) };
+      const orderObj = { id: `o_${Date.now()}`, ref, customer: ref, assignee, status: "pending", items: structuredClone(state.cart) };
       state.orders.unshift(orderObj);
       if (cloudConnected) await addDoc(collection(db, "dispatch_orders"), { ...orderObj, createdAt: serverTimestamp() }).catch(() => {});
       state.cart = []; document.getElementById("orderCustomer").value = "";
-      saveState(); renderAll(); showToast("تم اعتماد الطلب وخصم المخزون");
+      saveState(); renderAll(); showToast("OK");
     };
     window.toggleOrderStatus = async (id) => {
-      if (!hasPerm("store")) return showToast("لا تملك صلاحية تحديث الطلبات");
+      if (!hasPerm("store")) return;
       const ord = state.orders.find((o) => o.id === id); if (!ord) return;
-      ord.status = ord.status === "قيد التجهيز" ? "مكتمل" : "قيد التجهيز";
+      ord.status = ord.status === "completed" ? "pending" : "completed";
       if (cloudConnected) await updateDoc(doc(db, "dispatch_orders", id), { status: ord.status }).catch(() => {});
       saveState(); renderAll();
     };
@@ -942,20 +1277,20 @@
     /* Expenses */
     window.addExpense = async (e) => {
       e.preventDefault();
-      if (!hasPerm("expenses")) return showToast("لا تملك صلاحية تسجيل المصروفات");
+      if (!hasPerm("expenses")) return;
       const exp = {
         id: `e_${Date.now()}`,
         title: document.getElementById("expTitle").value.trim(),
         qty: Math.max(1, Number(document.getElementById("expQty").value || 1)),
         amount: Math.max(0.01, Number(document.getElementById("expAmount").value || 0)),
-        date: "الآن"
+        date: formatTimeEn()
       };
       state.expenses.unshift(exp);
       if (cloudConnected) await addDoc(collection(db, "expenses"), { ...exp, createdAt: serverTimestamp() }).catch(() => {});
-      e.target.reset(); saveState(); renderAll(); showToast("تم تسجيل المصروف");
+      e.target.reset(); saveState(); renderAll();
     };
     window.deleteExpense = async (id) => {
-      if (!hasPerm("expenses")) return showToast("لا تملك صلاحية حذف المصروفات");
+      if (!hasPerm("expenses")) return;
       state.expenses = state.expenses.filter((e) => e.id !== id);
       if (cloudConnected) await deleteDoc(doc(db, "expenses", id)).catch(() => {});
       saveState(); renderAll();
@@ -964,7 +1299,7 @@
     /* Staff */
     window.addStaffMember = async (e) => {
       e.preventDefault();
-      if (!hasPerm("staff")) return showToast("لا تملك صلاحية إدارة الفريق");
+      if (!hasPerm("staff")) return;
       const systemName = document.getElementById("newStaffName").value.trim();
       const email = document.getElementById("newStaffEmail").value.trim();
       const requestedRole = document.getElementById("newStaffRole").value;
@@ -978,20 +1313,21 @@
         phone: "",
         dob: "",
         role,
-        jobTitle: role === "Owner" ? "المالك" : role === "Admin" ? "مشرف" : "موظف",
+        jobTitle: role,
         active: true,
+        isOnline: false,
         permissions: { ...ROLE_DEFAULT_PERMS[role] }
       };
       state.staff.push(member);
       if (cloudConnected) await setDoc(doc(db, "employees", member.id), { ...member, createdAt: serverTimestamp() }, { merge: true }).catch(() => {});
       document.getElementById("newStaffName").value = "";
       document.getElementById("newStaffEmail").value = "";
-      saveState(); renderAll(); showToast("تمت إضافة الموظف بصلاحيات رتبته التلقائية");
+      saveState(); renderAll(); showToast("OK");
     };
 
     window.openStaffEditModal = (id) => {
       const s = state.staff.find((x) => x.id === id);
-      if (!s || !canManageTargetStaff(s)) return showToast("غير مسموح تعديل هذه الرتبة");
+      if (!s || !canManageTargetStaff(s)) return;
       document.getElementById("editStaffId").value = s.id;
       document.getElementById("editStaffName").value = s.systemName || "";
       document.getElementById("editStaffPhone").value = s.phone || "";
@@ -1008,7 +1344,7 @@
       e.preventDefault();
       const id = document.getElementById("editStaffId").value;
       const target = state.staff.find((s) => s.id === id);
-      if (!target || !canManageTargetStaff(target)) return showToast("غير مسموح");
+      if (!target || !canManageTargetStaff(target)) return;
       const nextRole = currentRole === "Owner" ? document.getElementById("editStaffRole").value : target.role;
       const roleChanged = nextRole !== target.role;
       const patch = {
@@ -1021,12 +1357,12 @@
       };
       state.staff = state.staff.map((s) => (s.id === id ? { ...s, ...patch } : s));
       if (cloudConnected) await updateDoc(doc(db, "employees", id), patch).catch(() => {});
-      saveState(); closeStaffEditModal(); renderAll(); showToast("تم تحديث بيانات الموظف");
+      saveState(); closeStaffEditModal(); renderAll();
     };
 
     window.openStaffPermsModal = (id) => {
       const s = state.staff.find((x) => x.id === id);
-      if (!s || !canManageTargetStaff(s)) return showToast("غير مسموح تعديل صلاحيات هذه الرتبة");
+      if (!s || !canManageTargetStaff(s)) return;
       document.getElementById("permsStaffId").value = s.id;
       document.getElementById("permsMemberName").textContent = `${s.systemName || s.id} (${s.role})`;
       const perms = s.permissions || ROLE_DEFAULT_PERMS[s.role] || {};
@@ -1042,26 +1378,26 @@
     window.saveStaffPerms = async () => {
       const id = document.getElementById("permsStaffId").value;
       const target = state.staff.find((s) => s.id === id);
-      if (!target || !canManageTargetStaff(target)) return showToast("غير مسموح");
+      if (!target || !canManageTargetStaff(target)) return;
       const permissions = {};
       for (const cb of document.querySelectorAll("#permsCheckboxes input[type='checkbox']")) permissions[cb.dataset.perm] = cb.checked;
       if (target.role === "Owner") Object.assign(permissions, ROLE_DEFAULT_PERMS.Owner);
       state.staff = state.staff.map((s) => (s.id === id ? { ...s, permissions } : s));
       if (cloudConnected) await updateDoc(doc(db, "employees", id), { permissions }).catch(() => {});
-      saveState(); closeStaffPermsModal(); renderAll(); showToast("تم حفظ الصلاحيات");
+      saveState(); closeStaffPermsModal(); renderAll();
     };
 
     window.sendStaffResetEmail = async (email) => {
-      if (!email) return showToast("لا يوجد بريد مسجل لهذا الموظف");
-      try { await sendPasswordResetEmail(auth, email); showToast("تم إرسال رابط إعادة كلمة المرور"); }
-      catch (err) { showToast(err.message || "تعذر الإرسال"); }
+      if (!email) return;
+      try { await sendPasswordResetEmail(auth, email); showToast("OK"); }
+      catch (err) { showToast(err.message || "Failed"); }
     };
 
     window.toggleStaffActive = async (id) => {
       const member = state.staff.find((s) => s.id === id); if (!member) return;
       const isSelf = (member.uid && member.uid === currentAuthUser?.uid) || member.id === currentAuthUser?.uid;
-      if (isSelf && member.role === "Owner") return showToast("لا يمكنك تعطيل حساب المالك بنفسك");
-      if (!canManageTargetStaff(member)) return showToast("لا تملك صلاحية تعطيل هذه الرتبة");
+      if (isSelf && member.role === "Owner") return;
+      if (!canManageTargetStaff(member)) return;
       member.active = !member.active;
       if (cloudConnected) await updateDoc(doc(db, "employees", id), { active: member.active }).catch(() => {});
       saveState(); renderAll();
@@ -1070,11 +1406,10 @@
     /* Messages */
     window.sendMessage = async (e) => {
       e.preventDefault();
-      if (!hasPerm("messages")) return showToast("لا تملك صلاحية المحادثات");
+      if (!hasPerm("messages")) return;
       const input = document.getElementById("messageInput");
       const text = input.value.trim(); if (!text) return;
-      const time = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
-      const msg = { id: `m_${Date.now()}`, sender: state.profile.name || currentAuthUser?.email || "عضو", role: currentRole, text, time };
+      const msg = { id: `m_${Date.now()}`, sender: state.profile.name || currentAuthUser?.email || "User", role: currentRole, text, time: formatTimeEn() };
       state.messages.push(msg);
       if (cloudConnected) await addDoc(collection(db, "messages"), { ...msg, createdAt: serverTimestamp() }).catch(() => {});
       input.value = ""; saveState(); renderMessages();
@@ -1084,13 +1419,13 @@
     window.handleAvatarUpload = async (file) => {
       if (!file) return;
       state.profile.avatar = await uploadToCloudinary(file, "neris/avatars");
-      saveState(); renderProfile(); showToast("تم تحديث الصورة الشخصية");
+      saveState(); renderProfile();
     };
     window.updateAgeDisplay = () => {
       const age = calculateAge(document.getElementById("profDob").value);
-      const label = age === null ? "—" : `${age} سنة`;
+      const label = age === null ? "—" : `${formatNum(age)} ${t("years")}`;
       document.getElementById("profAgeField").value = label;
-      document.getElementById("profileAgeBadge").textContent = `العمر: ${label}`;
+      document.getElementById("profileAgeBadge").textContent = `${t("age_word")}: ${label}`;
     };
     window.saveProfile = async (e) => {
       e.preventDefault();
@@ -1105,7 +1440,7 @@
       state.profile.phone = patch.phone;
       state.profile.dob = patch.dob;
       if (cloudConnected) await setDoc(doc(db, "employees", currentAuthUser.uid), patch, { merge: true }).catch(() => {});
-      saveState(); renderAll(); showToast("تم حفظ الملف الشخصي");
+      saveState(); renderAll(); showToast(t("save"));
     };
 
     /* AI */
@@ -1115,14 +1450,14 @@
       const low = active.filter((p) => p.qty <= p.minStock);
       const exp = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
       const ret = active.reduce((s, p) => s + Number(p.price || 0) * Number(p.qty || 0), 0);
-      const pending = state.orders.filter((o) => o.status === "قيد التجهيز").length;
-      if (cmd.includes("نواقص")) return low.length ? `النواقص: ${low.map((p) => `${p.name} (${p.qty})`).join("، ")}` : "لا توجد نواقص حالياً.";
-      if (cmd.includes("مصروف")) return `إجمالي المصروفات: ${exp.toFixed(2)} SAR.`;
-      return `ملخص: ${active.length} منتجات، ${pending} طلبات قيد التجهيز، مصروفات ${exp.toFixed(2)} SAR، وقيمة بيع ${ret.toFixed(2)} SAR.`;
+      const pending = state.orders.filter((o) => o.status !== "completed" && o.status !== "مكتمل").length;
+      if (cmd === "low") return low.length ? low.map((p) => `${p.name} (${formatNum(p.qty)})`).join(", ") : "0";
+      if (cmd === "expenses") return `${formatNum(exp, 2)} SAR`;
+      return `${formatNum(active.length)} items · ${formatNum(pending)} pending · ${formatNum(exp, 2)} SAR exp · ${formatNum(ret, 2)} SAR retail`;
     }
     window.runAiCommand = (cmd) => { state.aiHistory.push({ sender: "user", text: cmd }, { sender: "ai", text: buildAiAnswer(cmd) }); saveState(); renderAiHistory(); };
     window.submitAiForm = (e) => { e.preventDefault(); const i = document.getElementById("aiInput"); if (!i.value.trim()) return; const t = i.value.trim(); i.value = ""; runAiCommand(t); };
-    window.resetDemoData = () => { if (!currentAuthUser) return; state = { ...structuredClone(DEFAULT_STATE), isLoggedIn: true, profile: { ...state.profile } }; saveState(); navigateTo("home"); showToast("تمت إعادة الضبط"); };
+    window.resetDemoData = () => { if (!currentAuthUser) return; state = { ...structuredClone(DEFAULT_STATE), isLoggedIn: true, lang: state.lang, dark: state.dark, profile: { ...state.profile } }; saveState(); navigateTo("home"); };
 
     /* Renderers */
     function renderAll() {
@@ -1133,112 +1468,147 @@
       const html = state.profile.avatar ? `<img src="${escapeHtml(state.profile.avatar)}" alt="Avatar" class="w-full h-full object-cover" />` : `<span>${escapeHtml(initial)}</span>`;
       document.getElementById("avatarContent").innerHTML = html;
       document.getElementById("profileAvatarPreview").innerHTML = html;
-      document.getElementById("menuUserName").textContent = state.profile.name || state.profile.email || "حساب نيريس";
+      document.getElementById("menuUserName").textContent = state.profile.name || state.profile.email || "NERIS";
       document.getElementById("profName").value = state.profile.name || "";
       document.getElementById("profEmail").value = state.profile.email || "";
-      document.getElementById("profPhone").value = state.profile.phone || "";
+      document.getElementById("profPhone").value = toEnDigits(state.profile.phone || "");
       document.getElementById("profDob").value = state.profile.dob || "";
       updateAgeDisplay();
     }
     function renderHome() {
       const active = state.products.filter((p) => !p.deleted);
-      const pending = state.orders.filter((o) => o.status === "قيد التجهيز").length;
+      const pending = state.orders.filter((o) => o.status !== "completed" && o.status !== "مكتمل").length;
       const exp = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
       const ret = active.reduce((s, p) => s + Number(p.price || 0) * Number(p.qty || 0), 0);
-      const activeStaff = state.staff.filter((s) => s.active).length;
+      const activeStaff = state.staff.filter((s) => s.active !== false).length;
+      const onlineMembers = state.staff.filter((s) => isStaffOnline(s));
       const low = active.filter((p) => p.qty <= p.minStock);
-      document.getElementById("homeGreeting").textContent = `أهلاً بك${state.profile.name ? `، ${state.profile.name}` : ""}`;
-      document.getElementById("kpiPending").textContent = pending;
-      document.getElementById("kpiStock").textContent = active.length;
-      document.getElementById("kpiExpenses").textContent = exp.toFixed(2);
-      document.getElementById("kpiRetail").textContent = ret.toFixed(2);
-      document.getElementById("kpiStaff").textContent = `${activeStaff}/${state.staff.length}`;
+
+      document.getElementById("homeGreeting").textContent = `${t("home_greet")}${state.profile.name ? ` · ${state.profile.name}` : ""}`;
+      document.getElementById("kpiPending").textContent = formatNum(pending);
+      document.getElementById("kpiStock").textContent = formatNum(active.length);
+      document.getElementById("kpiExpenses").textContent = formatNum(exp, 2);
+      document.getElementById("kpiRetail").textContent = formatNum(ret, 2);
+      document.getElementById("kpiStaff").textContent = `${formatNum(activeStaff)}/${formatNum(state.staff.length)}`;
+
+      const onlineEl = document.getElementById("ownerOnlineSummary");
+      if (currentRole === "Owner") {
+        onlineEl.classList.remove("hidden");
+        const names = onlineMembers.map((m) => m.systemName || m.email || m.id).join(", ");
+        onlineEl.textContent = `${t("online_now")}: ${formatNum(onlineMembers.length)}${names ? ` (${names})` : ""}`;
+      } else {
+        onlineEl.classList.add("hidden");
+      }
+
       const maxVal = Math.max(1, exp, ret);
+      const expPct = Math.min(100, Math.round((exp / maxVal) * 100));
+      const retPct = Math.min(100, Math.round((ret / maxVal) * 100));
       document.getElementById("homeChartContainer").innerHTML = `
-        <svg viewBox="0 0 620 140" class="w-full h-auto">
-          <text x="605" y="42" text-anchor="end" fill="#A63D40" font-size="14" font-weight="700">المصروفات (${exp.toFixed(0)} SAR)</text>
-          <rect x="15" y="22" width="${Math.round((exp / maxVal) * 420)}" height="28" rx="10" fill="#A63D40" opacity="0.88" />
-          <text x="605" y="106" text-anchor="end" fill="#6B7F6E" font-size="14" font-weight="700">قيمة البيع (${ret.toFixed(0)} SAR)</text>
-          <rect x="15" y="86" width="${Math.round((ret / maxVal) * 420)}" height="28" rx="10" fill="#6B7F6E" />
-        </svg>`;
-      document.getElementById("lowStockCount").textContent = low.length;
-      document.getElementById("lowStockList").innerHTML = low.length ? low.map((p) => `<div class="sub-box p-3 flex items-center justify-between"><span class="text-sm font-bold truncate">${escapeHtml(p.name)}</span><span class="badge-plum">متبقي ${p.qty}</span></div>`).join("") : `<div class="text-sm" style="color: var(--muted);">لا توجد نواقص.</div>`;
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs font-bold"><span>${t("kpi_expenses")}</span><span style="color: var(--danger);">${formatNum(exp, 2)} SAR</span></div>
+          <div class="w-full h-4 rounded-full overflow-hidden" style="background: var(--danger-soft);"><div class="h-full rounded-full" style="width:${expPct}%; background: var(--danger);"></div></div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs font-bold"><span>${t("kpi_retail")}</span><span style="color: var(--sage);">${formatNum(ret, 2)} SAR</span></div>
+          <div class="w-full h-4 rounded-full overflow-hidden" style="background: var(--sage-soft);"><div class="h-full rounded-full" style="width:${retPct}%; background: var(--sage);"></div></div>
+        </div>`;
+
+      document.getElementById("lowStockCount").textContent = formatNum(low.length);
+      document.getElementById("lowStockList").innerHTML = low.length
+        ? low.map((p) => `<div class="sub-box p-3 flex items-center justify-between gap-2"><span class="text-sm font-bold truncate">${escapeHtml(p.name)}</span><span class="badge-plum shrink-0">${formatNum(p.qty)}</span></div>`).join("")
+        : `<div class="text-sm" style="color: var(--muted);">0</div>`;
     }
     function renderStore() {
       const q = (document.getElementById("storeSearch").value || "").trim().toLowerCase();
       const active = state.products.filter((p) => !p.deleted && p.name.toLowerCase().includes(q));
       document.getElementById("storeGrid").innerHTML = active.map((p) => `
         <div class="card-box overflow-hidden flex flex-col">
-          ${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-full h-40 object-cover" />` : `<div class="w-full h-40 flex items-center justify-center text-xs" style="background: var(--sand-surface); color: var(--muted);">بدون صورة</div>`}
+          ${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-full h-40 object-cover" />` : `<div class="w-full h-40 flex items-center justify-center text-xs" style="background: var(--sand-surface); color: var(--muted);">NERIS</div>`}
           <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-            <div><span class="badge-sage">${p.qty > 0 ? `متوفر (${p.qty})` : "نفد"}</span><h3 class="font-extrabold text-base mt-2">${escapeHtml(p.name)}</h3><div class="text-sm font-bold mt-1" style="color: var(--plum);">${Number(p.price).toFixed(2)} SAR</div></div>
-            <button type="button" onclick="addToCart('${p.id}')" ${p.qty <= 0 ? "disabled" : ""} class="btn-plum w-full py-2.5 text-sm">إضافة للطلب</button>
+            <div><span class="badge-sage">${p.qty > 0 ? `${t("in_stock")} (${formatNum(p.qty)})` : t("out_stock")}</span><h3 class="font-extrabold text-base mt-2">${escapeHtml(p.name)}</h3><div class="text-sm font-bold mt-1" style="color: var(--plum);">${formatNum(p.price, 2)} SAR</div></div>
+            <button type="button" onclick="addToCart('${p.id}')" ${p.qty <= 0 ? "disabled" : ""} class="btn-plum w-full py-2.5 text-sm">${t("add_to_order")}</button>
           </div>
-        </div>`).join("") || `<div class="card-box p-6 text-sm col-span-2" style="color: var(--muted);">أضف منتجاتك من المخزون.</div>`;
-      document.getElementById("cartBadge").textContent = `${state.cart.reduce((s, c) => s + c.qty, 0)} قطع`;
-      document.getElementById("cartItems").innerHTML = state.cart.length ? state.cart.map((c) => `<div class="sub-box px-3 py-2 flex justify-between"><span>${escapeHtml(c.name)} × ${c.qty}</span><span class="font-bold">${(c.price * c.qty).toFixed(2)} SAR</span></div>`).join("") : `<div style="color: var(--muted);">السلة فارغة.</div>`;
-      document.getElementById("orderAssignee").innerHTML = state.staff.filter((s) => s.active).map((s) => `<option value="${escapeHtml(s.systemName)}">${escapeHtml(s.systemName)}</option>`).join("") || `<option value="—">—</option>`;
-      document.getElementById("ordersList").innerHTML = state.orders.map((o) => `<div class="sub-box p-3 space-y-1"><div class="flex justify-between"><strong class="text-sm">${escapeHtml(o.ref)}</strong><button type="button" onclick="toggleOrderStatus('${o.id}')" class="${o.status === "مكتمل" ? "badge-sage" : "badge-plum"}">${escapeHtml(o.status)}</button></div><div class="text-xs" style="color: var(--muted);">المسؤول: ${escapeHtml(o.assignee)}</div></div>`).join("") || `<div class="text-sm" style="color: var(--muted);">لا توجد طلبات.</div>`;
+        </div>`).join("") || `<div class="card-box p-6 text-sm col-span-2" style="color: var(--muted);">—</div>`;
+      const cartCount = state.cart.reduce((s, c) => s + c.qty, 0);
+      document.getElementById("cartBadge").textContent = formatNum(cartCount);
+      document.getElementById("cartItems").innerHTML = state.cart.length ? state.cart.map((c) => `<div class="sub-box px-3 py-2 flex justify-between"><span>${escapeHtml(c.name)} × ${formatNum(c.qty)}</span><span class="font-bold">${formatNum(c.price * c.qty, 2)} SAR</span></div>`).join("") : `<div style="color: var(--muted);">—</div>`;
+      document.getElementById("orderAssignee").innerHTML = state.staff.filter((s) => s.active !== false).map((s) => `<option value="${escapeHtml(s.systemName || s.email || s.id)}">${escapeHtml(s.systemName || s.email || s.id)}</option>`).join("") || `<option value="—">—</option>`;
+      document.getElementById("ordersList").innerHTML = state.orders.map((o) => {
+        const done = o.status === "completed" || o.status === "مكتمل";
+        return `<div class="sub-box p-3 space-y-1"><div class="flex justify-between gap-2"><strong class="text-sm">${escapeHtml(toEnDigits(o.ref))}</strong><button type="button" onclick="toggleOrderStatus('${o.id}')" class="${done ? "badge-sage" : "badge-plum"}">${done ? t("completed") : t("pending")}</button></div><div class="text-xs" style="color: var(--muted);">${escapeHtml(o.assignee)}</div></div>`;
+      }).join("") || `<div class="text-sm" style="color: var(--muted);">—</div>`;
     }
     function renderInventory() {
       const active = state.products.filter((p) => !p.deleted);
       document.getElementById("inventoryList").innerHTML = active.map((p) => `
         <div class="card-box p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5">
+          <div class="flex items-center gap-3.5 min-w-0">
             ${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-16 h-16 rounded-2xl object-cover border shrink-0" style="border-color: var(--border);" />` : `<div class="w-16 h-16 rounded-2xl shrink-0" style="background: var(--sand-surface);"></div>`}
-            <div><div class="font-extrabold text-base">${escapeHtml(p.name)}</div><div class="text-xs mt-1 flex flex-wrap gap-2" style="color: var(--muted);"><span class="badge-sage">متوفر: ${p.qty}</span><span>تكلفة: ${Number(p.costPrice).toFixed(2)} SAR</span><span class="font-bold" style="color: var(--plum);">AI: ${Number(p.price).toFixed(2)} SAR</span></div></div>
+            <div class="min-w-0"><div class="font-extrabold text-base truncate">${escapeHtml(p.name)}</div><div class="text-xs mt-1 flex flex-wrap gap-2" style="color: var(--muted);"><span class="badge-sage">${formatNum(p.qty)}</span><span>${formatNum(p.costPrice, 2)} SAR</span><span class="font-bold" style="color: var(--plum);">AI: ${formatNum(p.price, 2)} SAR</span></div></div>
           </div>
-          <div class="flex gap-2"><button type="button" onclick="openProductModal('${p.id}')" class="btn-soft px-4 py-2 text-xs">تعديل</button><button type="button" onclick="softDeleteProduct('${p.id}')" class="btn-danger px-4 py-2 text-xs">حذف</button></div>
-        </div>`).join("") || `<div class="card-box p-6 text-sm" style="color: var(--muted);">المخزون فارغ.</div>`;
+          <div class="flex gap-2 shrink-0"><button type="button" onclick="openProductModal('${p.id}')" class="btn-soft px-4 py-2 text-xs">${t("edit")}</button><button type="button" onclick="softDeleteProduct('${p.id}')" class="btn-danger px-4 py-2 text-xs">${t("delete")}</button></div>
+        </div>`).join("") || `<div class="card-box p-6 text-sm" style="color: var(--muted);">—</div>`;
       const cutoff = Date.now() - THIRTY_DAYS_MS;
       const trashed = state.products.filter((p) => p.deleted && (p.deletedAt || 0) >= cutoff);
-      document.getElementById("trashBadge").textContent = trashed.length;
-      document.getElementById("trashList").innerHTML = trashed.length ? trashed.map((p) => `<div class="sub-box p-3 flex flex-wrap items-center justify-between gap-2"><span class="text-sm font-bold">${escapeHtml(p.name)} <span class="badge-plum ms-1">متبقي ${daysLeft(p.deletedAt)} يوم</span></span><div class="flex gap-2"><button type="button" onclick="restoreProduct('${p.id}')" class="btn-sage px-3 py-1.5 text-xs">استرجاع</button><button type="button" onclick="permanentDeleteProduct('${p.id}')" class="btn-danger px-3 py-1.5 text-xs">حذف نهائي</button></div></div>`).join("") : `<div class="text-sm" style="color: var(--muted);">سلة المحذوفات فارغة.</div>`;
+      document.getElementById("trashBadge").textContent = formatNum(trashed.length);
+      document.getElementById("trashList").innerHTML = trashed.length ? trashed.map((p) => `<div class="sub-box p-3 flex flex-wrap items-center justify-between gap-2"><span class="text-sm font-bold">${escapeHtml(p.name)} <span class="badge-plum ms-1">${t("days_left")} ${formatNum(daysLeft(p.deletedAt))}${t("day")}</span></span><div class="flex gap-2"><button type="button" onclick="restoreProduct('${p.id}')" class="btn-sage px-3 py-1.5 text-xs">${t("restore")}</button><button type="button" onclick="permanentDeleteProduct('${p.id}')" class="btn-danger px-3 py-1.5 text-xs">${t("delete_perm")}</button></div></div>`).join("") : `<div class="text-sm" style="color: var(--muted);">—</div>`;
     }
     function renderExpenses() {
       const total = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      document.getElementById("expTotalBadge").textContent = `${total.toFixed(2)} SAR`;
-      document.getElementById("expensesList").innerHTML = state.expenses.length ? state.expenses.map((e) => `<div class="sub-box p-3.5 flex items-center justify-between"><div><div class="text-sm font-extrabold">${escapeHtml(e.title)}</div><div class="text-xs" style="color: var(--muted);">الكمية: ${e.qty}</div></div><div class="flex items-center gap-3"><span class="text-sm font-extrabold" style="color: var(--danger);">${Number(e.amount).toFixed(2)} SAR</span><button type="button" onclick="deleteExpense('${e.id}')" class="btn-danger px-3 py-1.5 text-xs">حذف</button></div></div>`).join("") : `<div class="text-sm" style="color: var(--muted);">لا توجد مصروفات.</div>`;
+      document.getElementById("expTotalBadge").textContent = `${formatNum(total, 2)} SAR`;
+      document.getElementById("expensesList").innerHTML = state.expenses.length ? state.expenses.map((e) => `<div class="sub-box p-3.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-extrabold truncate">${escapeHtml(e.title)}</div><div class="text-xs" style="color: var(--muted);">× ${formatNum(e.qty)}</div></div><div class="flex items-center gap-3 shrink-0"><span class="text-sm font-extrabold" style="color: var(--danger);">${formatNum(e.amount, 2)} SAR</span><button type="button" onclick="deleteExpense('${e.id}')" class="btn-danger px-3 py-1.5 text-xs">${t("delete")}</button></div></div>`).join("") : `<div class="text-sm" style="color: var(--muted);">—</div>`;
     }
     function renderStaff() {
-      document.getElementById("staffList").innerHTML = state.staff.map((s) => {
+      const list = state.staff.length ? state.staff : (currentAuthUser ? [{
+        id: currentAuthUser.uid,
+        uid: currentAuthUser.uid,
+        systemName: state.profile.name || currentAuthUser.email || currentAuthUser.uid,
+        email: currentAuthUser.email || "",
+        role: currentRole,
+        jobTitle: currentRole,
+        active: true,
+        isOnline: true
+      }] : []);
+
+      document.getElementById("staffList").innerHTML = list.map((s) => {
         const isSelf = (s.uid && s.uid === currentAuthUser?.uid) || s.id === currentAuthUser?.uid;
         const protectedOwner = s.role === "Owner" && isSelf;
         const canManage = canManageTargetStaff(s);
         const age = calculateAge(s.dob);
+        const online = isStaffOnline(s);
         return `
           <div class="card-box p-4 space-y-3">
             <div class="flex items-center justify-between gap-3">
-              <div>
-                <div class="font-extrabold text-sm">${escapeHtml(s.systemName || s.id)} ${isSelf ? '<span class="badge-plum ms-1">أنت</span>' : ""}</div>
-                <div class="text-xs mt-0.5 flex flex-wrap gap-2" style="color: var(--muted);">
-                  <span>${escapeHtml(s.role)}</span>
+              <div class="min-w-0">
+                <div class="font-extrabold text-sm truncate">${escapeHtml(s.systemName || s.email || s.id)} ${isSelf ? `<span class="badge-plum ms-1">${t("you")}</span>` : ""}</div>
+                <div class="text-xs mt-0.5 flex flex-wrap gap-2 items-center" style="color: var(--muted);">
+                  <span>${escapeHtml(s.role || "Staff")}</span>
                   ${s.jobTitle ? `<span>· ${escapeHtml(s.jobTitle)}</span>` : ""}
-                  <span class="${s.active ? "badge-sage" : "badge-plum"}">${s.active ? "نشط" : "معطّل"}</span>
-                  ${s.phone ? `<span>${escapeHtml(s.phone)}</span>` : ""}
-                  ${age !== null ? `<span>العمر: ${age}</span>` : ""}
+                  <span class="${s.active !== false ? "badge-sage" : "badge-plum"}">${s.active !== false ? t("active") : t("disabled")}</span>
+                  ${currentRole === "Owner" ? `<span class="${online ? "badge-sage" : "badge-plum"}">${online ? t("online_now") : t("offline")}</span>` : ""}
+                  ${s.phone ? `<span>${escapeHtml(toEnDigits(s.phone))}</span>` : ""}
+                  ${age !== null ? `<span>${t("age_word")}: ${formatNum(age)}</span>` : ""}
                 </div>
               </div>
-              <button type="button" onclick="toggleStaffActive('${s.id}')" ${protectedOwner || !canManage ? "disabled" : ""} class="${s.active ? "btn-danger" : "btn-sage"} px-3.5 py-2 text-xs">${s.active ? "تعطيل" : "تفعيل"}</button>
+              <button type="button" onclick="toggleStaffActive('${s.id}')" ${protectedOwner || !canManage ? "disabled" : ""} class="${s.active !== false ? "btn-danger" : "btn-sage"} px-3.5 py-2 text-xs shrink-0">${s.active !== false ? t("disable") : t("enable")}</button>
             </div>
             <div class="flex flex-wrap gap-2 pt-2 border-t" style="border-color: var(--border);">
-              <button type="button" onclick="openStaffEditModal('${s.id}')" ${!canManage ? "disabled" : ""} class="btn-soft px-3 py-1.5 text-xs">تعديل الاسم/الجوال/العمر/المسمى</button>
-              <button type="button" onclick="openStaffPermsModal('${s.id}')" ${!canManage ? "disabled" : ""} class="btn-soft px-3 py-1.5 text-xs">الصلاحيات</button>
-              <button type="button" onclick="sendStaffResetEmail('${escapeHtml(s.email || "")}')" class="btn-soft px-3 py-1.5 text-xs">إعادة كلمة المرور</button>
+              <button type="button" onclick="openStaffEditModal('${s.id}')" ${!canManage ? "disabled" : ""} class="btn-soft px-3 py-1.5 text-xs">${t("edit_staff_btn")}</button>
+              <button type="button" onclick="openStaffPermsModal('${s.id}')" ${!canManage ? "disabled" : ""} class="btn-soft px-3 py-1.5 text-xs">${t("perms_btn")}</button>
+              <button type="button" onclick="sendStaffResetEmail('${escapeHtml(s.email || "")}')" class="btn-soft px-3 py-1.5 text-xs">${t("reset_pw_btn")}</button>
             </div>
           </div>`;
-      }).join("") || `<div class="card-box p-6 text-sm col-span-2" style="color: var(--muted);">لا يوجد موظفون معروضون حالياً.</div>`;
+      }).join("");
     }
     function renderMessages() {
-      document.getElementById("messagesList").innerHTML = state.messages.map((m) => `<div class="sub-box p-3.5"><div class="flex justify-between text-xs mb-1"><span class="font-extrabold" style="color: var(--plum);">${escapeHtml(m.sender)}</span><span style="color: var(--muted);">${escapeHtml(m.time)}</span></div><div class="text-sm">${escapeHtml(m.text)}</div></div>`).join("") || `<div class="text-sm" style="color: var(--muted);">لا توجد رسائل.</div>`;
+      document.getElementById("messagesList").innerHTML = state.messages.map((m) => `<div class="sub-box p-3.5"><div class="flex justify-between text-xs mb-1"><span class="font-extrabold" style="color: var(--plum);">${escapeHtml(m.sender)}</span><span style="color: var(--muted);">${escapeHtml(toEnDigits(m.time))}</span></div><div class="text-sm">${escapeHtml(toEnDigits(m.text))}</div></div>`).join("") || `<div class="text-sm" style="color: var(--muted);">—</div>`;
     }
     function renderAiHistory() {
-      document.getElementById("aiMessages").innerHTML = state.aiHistory.map((m) => `<div class="p-3 rounded-2xl text-xs ${m.sender === "user" ? "ms-6 font-semibold" : "me-6"}" style="background: ${m.sender === "user" ? "var(--plum-soft)" : "var(--sage-soft)"};">${escapeHtml(m.text)}</div>`).join("");
+      document.getElementById("aiMessages").innerHTML = state.aiHistory.map((m) => `<div class="p-3 rounded-2xl text-xs ${m.sender === "user" ? "ms-6 font-semibold" : "me-6"}" style="background: ${m.sender === "user" ? "var(--plum-soft)" : "var(--sage-soft)"};">${escapeHtml(toEnDigits(m.text))}</div>`).join("");
     }
 
-    applyThemeAndLang();
+    applyTranslations();
     syncAuthGate();
   </script>
 </body>
 </html>
-```[cite: 6, 7]
