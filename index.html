@@ -6,377 +6,348 @@
   <title>Neris OS</title>
   <style>
     :root {
-      --bg: #07090e;
-      --surface: #0e131d;
-      --elev: #151c2a;
-      --line: rgba(148, 163, 184, 0.16);
-      --text: #f3f6fb;
-      --muted: #93a2b8;
-      --gold: #d6b677;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
-      --glow: rgba(214, 182, 119, 0.22);
+      --bg: #f4f1ea;
+      --surface: #fbf9f5;
+      --card: #ffffff;
+      --line: rgba(96, 78, 52, 0.16);
+      --text: #221d17;
+      --muted: #7a7064;
+      --accent: #8f6e38;
+      --accent-soft: rgba(143, 110, 56, 0.12);
+      --ok: #2f7d57;
+      --err: #b84242;
+      --shadow: 0 10px 28px rgba(34, 29, 23, 0.06);
     }
-    body.light {
-      --bg: #f5f6f8;
-      --surface: #ffffff;
-      --elev: #eef2f6;
-      --line: rgba(15, 23, 42, 0.12);
-      --text: #0f172a;
-      --muted: #475569;
-      --gold: #8d6928;
-      --glow: rgba(141, 105, 40, 0.14);
+    body.dark {
+      --bg: #0e0c0a;
+      --surface: #171411;
+      --card: #201b17;
+      --line: rgba(212, 177, 112, 0.18);
+      --text: #f3ede2;
+      --muted: #a69a89;
+      --accent: #cfa963;
+      --accent-soft: rgba(207, 169, 99, 0.14);
+      --ok: #45b37c;
+      --err: #e06b6b;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: radial-gradient(900px 420px at 15% -10%, var(--glow), transparent 60%), var(--bg);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
-    .splash {
-      position: fixed; inset: 0; z-index: 200;
-      display: grid; place-items: center;
-      background: var(--bg);
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
-    .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-mark { font-size: 32px; font-weight: 800; letter-spacing: 2px; color: var(--gold); }
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 20px;
-      backdrop-filter: blur(14px);
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 18px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
     }
-    .top-side { display: flex; align-items: center; gap: 12px; }
-    .brand { font-weight: 800; letter-spacing: 1px; color: var(--gold); font-size: 17px; }
-    .icon-btn {
-      width: 40px; height: 40px; border-radius: 12px;
-      border: 1px solid var(--line); background: var(--elev); color: var(--text);
-      display: grid; place-items: center; cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease;
+    .row-inline { display: flex; align-items: center; gap: 8px; position: relative; }
+    .brand { font-weight: 700; color: var(--text); font-size: 15px; }
+    .brand span { color: var(--muted); font-weight: 500; }
+    .chip-btn {
+      border: 1px solid var(--line); background: var(--card); color: var(--text);
+      border-radius: 12px; padding: 7px 12px; cursor: pointer; font-size: 13px;
     }
-    .icon-btn:hover { transform: translateY(-1px); border-color: var(--gold); }
     .avatar-btn {
-      width: 42px; height: 42px; border-radius: 999px; padding: 0; overflow: hidden;
-      border: 1.5px solid var(--gold); background: var(--elev); cursor: pointer;
-      display: grid; place-items: center;
+      width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--card); color: var(--text); font-weight: 700; cursor: pointer;
+      display: grid; place-items: center; overflow: hidden; padding: 0;
     }
-    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .account-menu {
+      position: absolute; top: 46px; inset-inline-start: 0; min-width: 190px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      box-shadow: var(--shadow); padding: 6px; z-index: 70;
+    }
+    .account-menu button {
+      width: 100%; border: 0; background: transparent; color: var(--text);
+      padding: 10px 12px; border-radius: 12px; text-align: start; cursor: pointer; font-size: 13.5px;
+    }
+    .account-menu button:hover { background: var(--accent-soft); }
+    .account-menu .danger-txt { color: var(--err); font-weight: 600; }
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 60; }
     .drawer {
-      position: fixed; top: 0; inset-inline-start: 0; width: min(310px, 88vw); height: 100vh;
-      background: var(--surface); border-inline-end: 1px solid var(--line);
-      z-index: 80; padding: 20px; display: flex; flex-direction: column; gap: 8px;
-      transition: transform 0.25s ease, visibility 0.25s ease;
+      position: fixed; top: 0; inset-inline-end: 0; width: min(320px, 88vw); height: 100vh;
+      background: var(--surface); border-inline-start: 1px solid var(--line);
+      z-index: 80; padding: 18px; display: flex; flex-direction: column; gap: 6px;
+      transition: transform 0.22s ease, visibility 0.22s ease;
     }
     html[dir="rtl"] .drawer.closed { transform: translateX(100%); visibility: hidden; pointer-events: none; }
     html[dir="ltr"] .drawer.closed { transform: translateX(-100%); visibility: hidden; pointer-events: none; }
-    .backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 70;
+    .nav-btn {
+      width: 100%; border: 0; background: transparent; color: var(--text);
+      padding: 12px 14px; border-radius: 14px; text-align: start; cursor: pointer; font-size: 14px;
     }
-    .wrap { max-width: 1260px; margin: 24px auto; padding: 0 18px 96px; }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .wrap { max-width: 1060px; margin: 22px auto; padding: 0 16px 96px; }
     .panel {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
-      padding: 20px; margin-bottom: 16px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow);
     }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; }
-    .row > div { flex: 1 1 185px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
-    .kpi .val { font-size: 25px; font-weight: 800; color: var(--gold); margin-top: 6px; }
-    label { display: block; margin-top: 10px; margin-bottom: 5px; font-size: 12.5px; color: var(--muted); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
+    .kpi .num { font-size: 26px; font-weight: 700; margin-top: 10px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > div { flex: 1 1 180px; }
+    label { display: block; margin-top: 10px; margin-bottom: 4px; font-size: 12.5px; color: var(--muted); }
     input, select, textarea {
-      width: 100%; padding: 11px 13px; border-radius: 12px;
-      border: 1px solid var(--line); background: var(--bg); color: var(--text); font-family: inherit;
-      transition: border-color 0.16s ease;
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
-    button {
-      background: var(--elev); color: var(--text); border: 1px solid var(--line);
-      padding: 9px 14px; border-radius: 12px; cursor: pointer; font-size: 13px;
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    .btn-primary {
+      background: var(--accent); color: #fff; border: 0; border-radius: 12px;
+      padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 13.5px;
     }
-    button:hover { transform: translateY(-1px); border-color: var(--gold); }
-    button.active, .primary { background: var(--gold); color: #07090e; border-color: var(--gold); font-weight: 700; }
-    .danger-solid {
-      width: 100%; background: rgba(239, 68, 68, 0.14); color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.55); font-weight: 700; padding: 12px;
+    .btn-soft {
+      background: var(--surface); color: var(--text); border: 1px solid var(--line);
+      border-radius: 12px; padding: 9px 14px; cursor: pointer; font-size: 13px;
     }
-    .dropzone {
-      margin-top: 10px; border: 1.5px dashed var(--line); border-radius: 14px;
-      padding: 16px; text-align: center; cursor: pointer; background: var(--bg);
-      transition: border-color 0.18s ease, background 0.18s ease;
+    .btn-danger {
+      background: rgba(184, 66, 66, 0.12); color: var(--err); border: 1px solid rgba(184, 66, 66, 0.35);
+      border-radius: 12px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 13px;
     }
-    .dropzone:hover, .dropzone.drag { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, var(--bg)); }
-    .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: start; vertical-align: middle; }
-    th { color: var(--muted); }
-    .avatar-sm { width: 42px; height: 42px; border-radius: 999px; object-fit: cover; border: 1px solid var(--line); }
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; background: var(--surface);
+    }
+    .thumb { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); background: var(--card); }
     .muted { color: var(--muted); font-size: 13px; }
-    .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); }
+    .ok { color: var(--ok); } .err { color: var(--err); }
     .hidden { display: none; }
-    .perms { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; }
-    .perms label { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
-    .perms input { width: auto; }
-    /* مساعد نيريس العائم المتشكل */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 120;
+      display: grid; place-items: center; padding: 16px;
+    }
+    .modal {
+      width: min(440px, 100%); background: var(--card); border: 1px solid var(--line);
+      border-radius: 20px; padding: 22px; box-shadow: var(--shadow);
+    }
     .ai-fab {
-      position: fixed; left: 20px; bottom: 20px; z-index: 50;
-      width: 58px; height: 58px; border-radius: 18px;
-      background: linear-gradient(145deg, var(--elev), var(--surface));
-      border: 1.5px solid var(--gold); color: var(--gold);
-      display: grid; place-items: center; cursor: pointer;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s ease, border-radius 0.35s ease;
+      position: fixed; inset-inline-start: 20px; bottom: 20px; z-index: 50;
+      width: 52px; height: 52px; border-radius: 999px; border: 1px solid var(--line);
+      background: #6f7668; color: #fff; font-size: 19px; cursor: pointer; box-shadow: var(--shadow);
     }
-    .ai-fab.shape-diamond { border-radius: 14px; transform: rotate(45deg); }
-    .ai-fab.shape-diamond > svg { transform: rotate(-45deg); }
-    .ai-fab.shape-ring { border-radius: 999px; }
-    .ai-popover {
-      position: fixed; left: 20px; bottom: 90px; z-index: 55;
-      width: min(350px, calc(100vw - 40px));
-      background: var(--surface); border: 1px solid var(--gold);
-      border-radius: 18px; padding: 16px; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+    .ai-box {
+      position: fixed; inset-inline-start: 20px; bottom: 84px; z-index: 60;
+      width: min(340px, calc(100vw - 40px)); background: var(--card);
+      border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: var(--shadow);
     }
-    .chat-box { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
-    .bubble { background: var(--elev); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; font-size: 13px; }
   </style>
 </head>
 <body>
-  <div id="splash" class="splash" onclick="hideSplash()">
-    <div class="splash-mark">NERIS OS</div>
-  </div>
-
   <header class="topbar">
-    <div class="top-side">
-      <button id="menuBtn" class="icon-btn hidden" onclick="toggleDrawer(true)" aria-label="Menu">☰</button>
-      <div class="brand">NERIS OS</div>
-    </div>
-    <div class="top-side">
-      <button id="profileTopBtn" class="avatar-btn hidden" onclick="openSection('settings')" title="الملف والإعدادات">
-        <span id="topInitial">N</span>
+    <div class="row-inline">
+      <button id="avatarBtn" class="avatar-btn hidden" onclick="toggleAccountMenu(event)" title="الحساب">
+        <span id="avatarInitial">N</span>
       </button>
+      <div id="accountMenu" class="account-menu hidden">
+        <button onclick="goSec('profile')">الملف الشخصي</button>
+        <button class="danger-txt" onclick="openLogoutConfirm()">تسجيل الخروج</button>
+      </div>
+      <button class="chip-btn" onclick="toggleLang()" id="langBtn">EN</button>
+      <button class="chip-btn" onclick="toggleDark()" id="themeBtn">◐</button>
+    </div>
+    <div class="row-inline">
+      <div class="brand">Neris OS <span>/ <span id="crumb">الرئيسية</span></span></div>
+      <button id="burgerBtn" class="chip-btn hidden" onclick="toggleDrawer(true)">☰</button>
     </div>
   </header>
 
-  <div id="backdrop" class="backdrop hidden" onclick="toggleDrawer(false)"></div>
+  <div id="backdrop" class="backdrop hidden" onclick="closeOverlays()"></div>
   <aside id="drawer" class="drawer closed">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong data-i18n="menu">القوائم</strong>
-      <button class="icon-btn" onclick="toggleDrawer(false)">✕</button>
+    <div class="row-inline" style="justify-content:space-between;margin-bottom:8px;">
+      <strong>neris os</strong>
+      <button class="chip-btn" onclick="toggleDrawer(false)">✕</button>
     </div>
-    <button class="active" data-sec="overview" onclick="openSection('overview')" data-i18n="overview">نظرة عامة</button>
-    <button data-sec="stock" onclick="openSection('stock')" data-i18n="stock">المستودع</button>
-    <button data-sec="expenses" onclick="openSection('expenses')" data-i18n="expenses">المصروفات</button>
-    <button data-sec="dispatch" onclick="openSection('dispatch')" data-i18n="dispatch">التجهيز</button>
-    <button data-sec="staff" class="owner-only" onclick="openSection('staff')" data-i18n="staff">الموظفون والصلاحيات</button>
-    <button data-sec="comms" onclick="openSection('comms')" data-i18n="comms">المراسلات</button>
-    <button data-sec="trash" class="owner-only" onclick="openSection('trash')" data-i18n="trash">المحذوفات والتدقيق</button>
-    <button style="margin-top:auto" data-sec="settings" onclick="openSection('settings')" data-i18n="settings">الملف والإعدادات</button>
+    <button class="nav-btn active" data-s="home" onclick="goSec('home')">الرئيسية</button>
+    <button class="nav-btn" data-s="orders" onclick="goSec('orders')">الطلبات</button>
+    <button class="nav-btn" data-s="stock" onclick="goSec('stock')">المخزون</button>
+    <button class="nav-btn" data-s="expenses" onclick="goSec('expenses')">التغليف والمصروفات</button>
+    <button class="nav-btn owner-only" data-s="staff" onclick="goSec('staff')">فريق العمل</button>
+    <button class="nav-btn" data-s="messages" onclick="goSec('messages')">المحادثات</button>
+    <button class="nav-btn" data-s="profile" onclick="goSec('profile')">الملف الشخصي</button>
+    <div class="muted" style="margin-top:auto;padding-top:12px;border-top:1px solid var(--line)">أناقة التفاصيل تصنع الفرق</div>
   </aside>
 
   <main class="wrap">
-    <!-- دخول بالبريد + نسيت كلمة المرور -->
-    <section id="gate" class="panel" style="max-width:440px;margin:52px auto;">
-      <h2 style="margin:0 0 6px" data-i18n="loginTitle">تسجيل الدخول</h2>
-      <div class="muted" data-i18n="loginSub">الدخول عبر البريد الإلكتروني فقط.</div>
-      <label data-i18n="email">البريد الإلكتروني</label>
+    <section id="loginPanel" class="panel" style="max-width:430px;margin:48px auto;">
+      <h2 style="margin:0 0 6px">دخول فريق نيريس</h2>
+      <div class="muted">الدخول بالبريد الإلكتروني للحسابات المفعّلة في employees.</div>
+      <label>البريد الإلكتروني</label>
       <input id="loginEmail" type="email" autocomplete="username" />
-      <label data-i18n="password">كلمة المرور</label>
+      <label>كلمة المرور</label>
       <input id="loginPass" type="password" autocomplete="current-password" />
       <div class="row" style="margin-top:14px;">
-        <button class="primary" onclick="signIn()" data-i18n="loginBtn">دخول</button>
-        <button onclick="sendReset()" data-i18n="forgotBtn">نسيت كلمة المرور</button>
+        <button class="btn-primary" style="flex:2" onclick="doLogin()">دخول</button>
+        <button class="btn-soft" style="flex:1" onclick="doReset()">نسيت كلمة المرور</button>
       </div>
-      <div id="gateStatus" class="muted" style="margin-top:10px;"></div>
+      <div id="loginStatus" class="muted" style="margin-top:10px;"></div>
     </section>
 
-    <section id="appRoot" class="hidden">
-      <div class="panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <strong id="sectionTitle">نظرة عامة</strong>
-        <span class="muted" id="roleBadge"></span>
-      </div>
+    <section id="appPanel" class="hidden">
+      <div id="sec-home">
+        <div class="panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div class="muted" id="dateLine"></div>
+            <h2 style="margin:4px 0 0" id="greeting">مرحباً بك</h2>
+          </div>
+          <button class="btn-primary" onclick="goSec('orders')">+ طلب جديد</button>
+        </div>
 
-      <!-- نظرة عامة -->
-      <div id="sec-overview">
         <div class="kpis">
-          <div class="kpi"><div class="muted">الأصناف النشطة</div><div class="val" id="kProd">0</div></div>
-          <div class="kpi"><div class="muted">المصروفات المدفوعة</div><div class="val err" id="kExp">0.00</div></div>
-          <div class="kpi"><div class="muted">قيمة البيع المتوقعة</div><div class="val ok" id="kRetail">0.00</div></div>
-          <div class="kpi"><div class="muted">نواقص المخزون</div><div class="val warn" id="kLow">0</div></div>
+          <div class="kpi"><div class="muted">قيد التجهيز</div><div class="num" id="kPrep">0</div></div>
+          <div class="kpi"><div class="muted">منتجات المخزون</div><div class="num" id="kStock">0</div></div>
+          <div class="kpi"><div class="muted">المصروفات (SAR)</div><div class="num" id="kExp">0.00</div></div>
+          <div class="kpi"><div class="muted">الفريق النشط</div><div class="num" id="kStaff">0/0</div></div>
         </div>
-        <div class="row">
-          <div class="panel" style="flex:2 1 420px;">
-            <h3 style="margin:0 0 10px">المصروفات مقابل قيمة البيع</h3>
-            <div id="cashChart"></div>
+
+        <div class="panel">
+          <div class="row-inline" style="justify-content:space-between;margin-bottom:8px;">
+            <strong>حركة المبيعات والقيمة المتوقعة</strong>
+            <span class="muted" id="salesSummary"></span>
           </div>
-          <div class="panel" style="flex:1 1 300px;">
-            <h3 style="margin:0 0 10px">توزيع التصنيفات</h3>
-            <div id="catChart"></div>
-          </div>
+          <div id="trendChart"></div>
+        </div>
+
+        <div class="panel">
+          <strong>مخزون منخفض</strong>
+          <div id="lowList" class="muted" style="margin-top:8px;">كل شيء تحت السيطرة.</div>
         </div>
       </div>
 
-      <!-- المستودع -->
+      <div id="sec-orders" class="hidden">
+        <div class="panel">
+          <h3 style="margin:0 0 10px">إسناد طلب تجهيز</h3>
+          <div class="row">
+            <div><label>رقم الطلب</label><input id="oRef" placeholder="ORD-301" /></div>
+            <div><label>الموظف</label><input id="oStaff" /></div>
+            <div><label>المنتج</label><select id="oProd"></select></div>
+            <div><label>الكمية</label><input id="oQty" type="number" min="1" value="1" /></div>
+          </div>
+          <button class="btn-primary" style="margin-top:12px" onclick="createOrder()">حفظ وخصم من المخزون</button>
+        </div>
+        <div class="panel" id="ordersBox"></div>
+      </div>
+
       <div id="sec-stock" class="hidden">
         <div class="panel">
-          <h3 style="margin:0 0 8px">إضافة قطعة</h3>
-          <form onsubmit="addProduct(event)">
-            <div class="row">
-              <div><label>الاسم</label><input id="pName" required /></div>
-              <div><label>التصنيف</label><input id="pCat" value="عقود" required /></div>
-              <div><label>الكمية</label><input id="pQty" type="number" min="0" value="0" required /></div>
-              <div><label>الحد الأدنى</label><input id="pMin" type="number" min="0" value="2" required /></div>
+          <div class="row-inline" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3 style="margin:0">المخزن والمنتجات</h3>
+              <div class="muted">إضافة وتعديل المنتجات مع حساب AI للأسعار</div>
             </div>
-            <div class="row">
-              <div><label>التكلفة (ر.س)</label><input id="pCost" type="number" step="0.01" min="0" value="0" required /></div>
-              <div><label>البيع (ر.س)</label><input id="pPrice" type="number" step="0.01" min="0" value="0" required /></div>
-            </div>
-            <div class="dropzone" id="pDrop" onclick="pFiles.click()">اسحب صور القطعة هنا أو اضغط للاختيار (Cloudinary)</div>
-            <input id="pFiles" type="file" accept="image/*" multiple class="hidden" onchange="previewFiles(this.files, 'pThumbs')" />
-            <div id="pThumbs" class="thumbs"></div>
-            <button class="primary" style="margin-top:14px" type="submit">حفظ القطعة</button>
-          </form>
+            <button class="btn-primary" onclick="openProdModal()">+ منتج جديد</button>
+          </div>
+          <div id="stockBox" style="margin-top:14px;"></div>
         </div>
         <div class="panel">
-          <table><thead><tr><th>المنتج</th><th>التصنيف</th><th>الكمية</th><th>التكلفة</th><th>البيع</th><th></th></tr></thead><tbody id="stockBody"></tbody></table>
+          <h3 style="margin:0 0 8px">سلة المحذوفات (30 يوماً)</h3>
+          <div id="trashBox"></div>
         </div>
       </div>
 
-      <!-- المصروفات -->
       <div id="sec-expenses" class="hidden">
         <div class="panel">
-          <h3 style="margin:0 0 8px">تسجيل مصروف نقدي</h3>
-          <form onsubmit="addExpense(event)">
-            <div class="row">
-              <div><label>البند</label><input id="eTitle" required /></div>
-              <div><label>الكمية</label><input id="eQty" type="number" min="1" value="10" required /></div>
-              <div><label>المبلغ (ر.س)</label><input id="eAmount" type="number" step="0.01" min="0.01" value="100" required /></div>
-            </div>
-            <button class="primary" style="margin-top:14px" type="submit">تسجيل</button>
-          </form>
-        </div>
-        <div class="panel"><table><thead><tr><th>البند</th><th>الكمية</th><th>المبلغ</th></tr></thead><tbody id="expBody"></tbody></table></div>
-      </div>
-
-      <!-- التجهيز -->
-      <div id="sec-dispatch" class="hidden">
-        <div class="panel">
-          <h3 style="margin:0 0 8px">إسناد طلب تجهيز</h3>
+          <h3 style="margin:0 0 10px">تسجيل مصروف نقدي</h3>
           <div class="row">
-            <div><label>المرجع</label><input id="dRef" placeholder="ORD-101" /></div>
-            <div><label>الموظف</label><input id="dStaff" /></div>
-            <div><label>القطعة</label><select id="dProd"></select></div>
-            <div><label>الكمية</label><input id="dQty" type="number" min="1" value="1" /></div>
+            <div><label>البند</label><input id="eTitle" placeholder="بكجات مخمل" /></div>
+            <div><label>الكمية</label><input id="eQty" type="number" min="1" value="10" /></div>
+            <div><label>المبلغ (SAR)</label><input id="eAmt" type="number" step="0.01" min="0.01" value="100" /></div>
           </div>
-          <button class="primary" style="margin-top:14px" onclick="saveDispatch()">حفظ وخصم المخزون</button>
+          <button class="btn-primary" style="margin-top:12px" onclick="addExpense()">تسجيل المصروف</button>
         </div>
-        <div class="panel" id="dList"></div>
+        <div class="panel" id="expBox"></div>
       </div>
 
-      <!-- الموظفون -->
       <div id="sec-staff" class="hidden owner-only panel">
-        <h3 style="margin:0 0 8px">إدارة الموظفين والصلاحيات</h3>
-        <div class="muted" style="margin-bottom:10px">لا يمكن لأي مالك تعطيل أو طرد حسابه بنفسه.</div>
-        <table>
-          <thead><tr><th>الصورة</th><th>الاسم</th><th>العمر</th><th>الدور</th><th>الصلاحيات</th><th>الحالة</th><th>إجراء</th></tr></thead>
-          <tbody id="staffBody"></tbody>
-        </table>
+        <h3 style="margin:0 0 10px">فريق العمل والصلاحيات</h3>
+        <div class="row" style="margin-bottom:12px;">
+          <div><label>UID</label><input id="sUid" /></div>
+          <div><label>الاسم</label><input id="sName" /></div>
+          <div><label>الدور</label><select id="sRole"><option value="staff">staff</option><option value="admin">admin</option><option value="owner">owner</option></select></div>
+          <div style="display:flex;align-items:flex-end;"><button class="btn-primary" style="width:100%" onclick="saveStaff()">حفظ</button></div>
+        </div>
+        <div id="staffBox"></div>
       </div>
 
-      <!-- المراسلات -->
-      <div id="sec-comms" class="hidden panel">
-        <h3 style="margin:0 0 8px">المراسلات الداخلية</h3>
-        <div id="msgList" class="chat-box"></div>
-        <div class="row">
-          <div style="flex:4 1 240px"><input id="msgInput" placeholder="اكتب رسالة للفريق..." onkeydown="if(event.key==='Enter')sendMsg()" /></div>
-          <div style="flex:0 1 auto"><button class="primary" onclick="sendMsg()">إرسال</button></div>
+      <div id="sec-messages" class="hidden panel">
+        <h3 style="margin:0 0 10px">المحادثات الداخلية</h3>
+        <div id="msgsBox"></div>
+        <div class="row" style="margin-top:12px;">
+          <div style="flex:4"><input id="msgInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMsg()" /></div>
+          <div style="flex:0 0 auto"><button class="btn-primary" onclick="sendMsg()">إرسال</button></div>
         </div>
       </div>
 
-      <!-- المحذوفات والتدقيق -->
-      <div id="sec-trash" class="hidden owner-only panel">
-        <h3 style="margin:0 0 8px">سلة المحذوفات (30 يوماً)</h3>
-        <table><thead><tr><th>النوع</th><th>الاسم</th><th>إجراء</th></tr></thead><tbody id="trashBody"></tbody></table>
-      </div>
-
-      <!-- الملف الشخصي والإعدادات -->
-      <div id="sec-settings" class="hidden" style="max-width:660px;">
-        <div class="panel">
-          <h3 style="margin:0 0 10px">ملفي الشخصي</h3>
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-            <img id="myAvatarImg" class="avatar-sm hidden" alt="" />
-            <span class="muted" id="myAgeLabel">العمر: —</span>
-          </div>
-          <form onsubmit="saveProfile(event)">
-            <div class="row">
-              <div><label>الاسم</label><input id="mName" required /></div>
-              <div><label>الجوال</label><input id="mPhone" /></div>
-              <div><label>تاريخ الميلاد</label><input id="mDob" type="date" onchange="refreshAge()" required /></div>
-            </div>
-            <div class="dropzone" onclick="mAvatarFile.click()">اختر أو اسحب صورتك الشخصية (Cloudinary)</div>
-            <input id="mAvatarFile" type="file" accept="image/*" class="hidden" onchange="previewFiles(this.files, 'mThumbs')" />
-            <div id="mThumbs" class="thumbs"></div>
-            <button class="primary" style="margin-top:14px" type="submit">حفظ الملف</button>
-            <div id="mStatus" class="muted" style="margin-top:8px;"></div>
-          </form>
+      <div id="sec-profile" class="hidden panel" style="max-width:600px;margin:0 auto;">
+        <h3 style="margin:0 0 10px">الملف الشخصي</h3>
+        <div class="row-inline" style="margin-bottom:12px;">
+          <button class="btn-soft" onclick="profAvatarFile.click()">تغيير الصورة</button>
+          <input id="profAvatarFile" type="file" accept="image/*" class="hidden" onchange="uploadAvatar(this.files[0])" />
+          <span class="muted" id="profAgeText">العمر: —</span>
         </div>
-
-        <div class="panel">
-          <h3 style="margin:0 0 12px">إعدادات النظام</h3>
-          <div class="row" style="align-items:center;">
-            <div>
-              <div class="muted">اللغة</div>
-              <div class="row" style="margin-top:6px;">
-                <button onclick="setLang('ar')">العربية</button>
-                <button onclick="setLang('en')">English</button>
-              </div>
-            </div>
-            <div>
-              <div class="muted">المظهر</div>
-              <div class="row" style="margin-top:6px;">
-                <button class="icon-btn" onclick="setTheme(false)" title="داكن">☾</button>
-                <button class="icon-btn" onclick="setTheme(true)" title="فاتح">☀</button>
-              </div>
-            </div>
-          </div>
-          <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--line);">
-            <button class="danger-solid" onclick="signOutNow()">تسجيل الخروج</button>
-          </div>
-        </div>
+        <label>الاسم</label><input id="profName" />
+        <label>البريد الإلكتروني</label><input id="profEmail" readonly />
+        <label>الجوال</label><input id="profPhone" />
+        <label>تاريخ الميلاد</label><input id="profDob" type="date" onchange="updateAgeLabel()" />
+        <button class="btn-primary" style="width:100%;margin-top:14px" onclick="saveProfile()">حفظ التعديلات</button>
+        <div id="profStatus" class="muted" style="margin-top:8px;"></div>
       </div>
     </section>
   </main>
 
-  <!-- زر مساعد نيريس المتشكل -->
-  <button id="aiFab" class="ai-fab hidden" onclick="toggleAi()" aria-label="Neris AI"></button>
-  <div id="aiPopover" class="ai-popover hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="color:var(--gold)">NERIS AI</strong>
-      <button onclick="cycleAiShape()">تغيير الشكل</button>
+  <div id="prodModal" class="modal-bg hidden" onclick="if(event.target===this)closeProdModal()">
+    <div class="modal">
+      <h3 id="prodModalTitle" style="margin:0 0 10px">إضافة / تعديل منتج</h3>
+      <input id="editProdId" type="hidden" />
+      <label>الاسم</label><input id="mName" />
+      <div class="row">
+        <div><label>الكمية</label><input id="mQty" type="number" min="0" value="0" /></div>
+        <div><label>الحد الأدنى</label><input id="mMin" type="number" min="0" value="2" /></div>
+      </div>
+      <div class="row">
+        <div><label>التكلفة (SAR)</label><input id="mCost" type="number" step="0.01" min="0" value="0" oninput="syncSuggested()" /></div>
+        <div><label>المقترح (AI)</label><input id="mSuggested" readonly /></div>
+      </div>
+      <label>صورة المنتج</label><input id="mImgFile" type="file" accept="image/*" />
+      <div class="row" style="margin-top:14px;">
+        <button class="btn-soft" style="flex:1" onclick="closeProdModal()">إلغاء</button>
+        <button class="btn-primary" style="flex:1" onclick="saveProd()">حفظ</button>
+      </div>
     </div>
-    <div id="aiChat" class="chat-box">
-      <div class="bubble">ماذا تريد أن أساعدك به؟</div>
+  </div>
+
+  <div id="logoutModal" class="modal-bg hidden" onclick="if(event.target===this)closeLogoutConfirm()">
+    <div class="modal">
+      <h3 style="margin:0 0 8px">تسجيل الخروج</h3>
+      <div class="muted">أنت متأكد تبي تطلع؟</div>
+      <div class="row" style="margin-top:16px;">
+        <button class="btn-soft" style="flex:1" onclick="closeLogoutConfirm()">إلغاء</button>
+        <button class="btn-danger" style="flex:1" onclick="confirmLogout()">نعم</button>
+      </div>
     </div>
+  </div>
+
+  <button id="aiFab" class="ai-fab hidden" onclick="toggleAi()" aria-label="Neris AI">💬</button>
+  <div id="aiBox" class="ai-box hidden">
+    <strong style="color:var(--accent)">Neris AI</strong>
+    <div id="aiLog" class="muted" style="max-height:190px;overflow-y:auto;margin:8px 0;">ماذا تريد أن أساعدك به؟</div>
     <div class="row">
-      <div style="flex:4 1 180px"><input id="aiInput" placeholder="اسأل عن المخزون أو المصروفات..." onkeydown="if(event.key==='Enter')askAi()" /></div>
-      <div style="flex:0 1 auto"><button class="primary" onclick="askAi()">إرسال</button></div>
+      <div style="flex:4"><input id="aiInput" placeholder="اسأل عن المخزون أو المصروفات..." onkeydown="if(event.key==='Enter')askAi()" /></div>
+      <div style="flex:0 0 auto"><button class="btn-primary" onclick="askAi()">إرسال</button></div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore, collection, addDoc, getDocs, doc, getDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, increment
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA1wNdm1DWWn3z8K-dfwrjk__1-hwmTx-U",
@@ -395,47 +366,35 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let me = null, myEmp = null, products = [], expenses = [], dispatches = [], staff = [], messages = [];
-    const shapes = ["shape-diamond", "shape-ring", ""];
-    const icons = [
-      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 22 9 12 22 2 9"/></svg>`,
-      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="14" r="6"/><polygon points="12 2 16 7 8 7"/></svg>`,
-      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.7 6.2L21 12l-6.3 2.8L12 21l-2.7-6.2L3 12l6.3-2.8z"/></svg>`
-    ];
-    let shapeIdx = Number(localStorage.getItem("neris_ai_shape") || 0) % shapes.length;
+    let me = null, myEmp = null, avatarUrl = "";
+    let products = [], orders = [], expenses = [], staff = [], messages = [];
 
     const esc = (s = "") => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const optImg = (u = "", w = 160) => u.includes("/upload/") ? u.replace("/upload/", `/upload/f_auto,q_auto,w_${w}/`) : u;
 
-    function applyAiShape() {
-      aiFab.className = `ai-fab ${shapes[shapeIdx]} ${me ? "" : "hidden"}`.trim();
-      aiFab.innerHTML = icons[shapeIdx];
-    }
-    window.cycleAiShape = () => { shapeIdx = (shapeIdx + 1) % shapes.length; localStorage.setItem("neris_ai_shape", shapeIdx); applyAiShape(); };
-    window.toggleAi = () => aiPopover.classList.toggle("hidden");
-
-    window.hideSplash = () => splash.classList.add("hide");
-    setTimeout(hideSplash, 1100);
-
-    window.toggleDrawer = (open) => { drawer.classList.toggle("closed", !open); backdrop.classList.toggle("hidden", !open); };
-    window.setLang = (lang) => { document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; };
-    window.setTheme = (light) => document.body.classList.toggle("light", light);
-
-    window.openSection = (sec) => {
-      toggleDrawer(false);
-      aiPopover.classList.add("hidden");
-      for (const b of drawer.querySelectorAll("button[data-sec]")) b.classList.toggle("active", b.dataset.sec === sec);
-      for (const id of ["overview", "stock", "expenses", "dispatch", "staff", "comms", "trash", "settings"]) {
-        document.getElementById(`sec-${id}`).classList.toggle("hidden", id !== sec);
+    window.toggleDark = () => document.body.classList.toggle("dark");
+    window.toggleLang = () => {
+      const ar = document.documentElement.lang === "ar";
+      document.documentElement.lang = ar ? "en" : "ar";
+      document.documentElement.dir = ar ? "ltr" : "rtl";
+      langBtn.textContent = ar ? "AR" : "EN";
+    };
+    window.toggleDrawer = (open) => { accountMenu.classList.add("hidden"); drawer.classList.toggle("closed", !open); backdrop.classList.toggle("hidden", !open); };
+    window.toggleAccountMenu = (e) => { e.stopPropagation(); accountMenu.classList.toggle("hidden"); };
+    window.closeOverlays = () => { drawer.classList.add("closed"); accountMenu.classList.add("hidden"); backdrop.classList.add("hidden"); aiBox.classList.add("hidden"); };
+    window.goSec = (sec) => {
+      closeOverlays();
+      for (const b of drawer.querySelectorAll(".nav-btn[data-s]")) {
+        b.classList.toggle("active", b.dataset.s === sec);
+        if (b.dataset.s === sec) crumb.textContent = b.textContent;
       }
-      const btn = drawer.querySelector(`button[data-sec="${sec}"]`);
-      if (btn) sectionTitle.textContent = btn.textContent;
+      for (const el of document.querySelectorAll("#appPanel > div[id^='sec-']")) el.classList.toggle("hidden", el.id !== `sec-${sec}`);
     };
+    window.toggleAi = () => aiBox.classList.toggle("hidden");
 
-    window.previewFiles = (files, targetId) => {
-      const box = document.getElementById(targetId);
-      box.innerHTML = Array.from(files || []).map((f) => `<img src="${URL.createObjectURL(f)}" alt="" />`).join("");
-    };
+    window.openLogoutConfirm = () => { accountMenu.classList.add("hidden"); logoutModal.classList.remove("hidden"); };
+    window.closeLogoutConfirm = () => logoutModal.classList.add("hidden");
+    window.confirmLogout = async () => { closeLogoutConfirm(); await signOut(auth); };
 
     function calcAge(dob) {
       if (!dob) return null;
@@ -447,140 +406,138 @@
       if (m < 0 || (m === 0 && now.getDate() < d.getDate())) a--;
       return Math.max(0, a);
     }
-    window.refreshAge = () => { const a = calcAge(mDob.value); myAgeLabel.textContent = a === null ? "العمر: —" : `العمر: ${a} سنة`; };
+    window.updateAgeLabel = () => { const a = calcAge(profDob.value); profAgeText.textContent = a === null ? "العمر: —" : `العمر: ${a} سنة`; };
 
-    window.signIn = async () => {
-      gateStatus.className = "muted"; gateStatus.textContent = "...";
-      const em = (loginEmail?.value || "").trim(), pw = loginPass?.value || "";
-      if (!em || !pw) { gateStatus.className = "err"; gateStatus.textContent = "أدخل البريد وكلمة المرور."; return; }
+    window.doLogin = async () => {
+      const em = (loginEmail.value || "").trim(), pw = loginPass.value || "";
+      if (!em || !pw) { loginStatus.className = "err"; loginStatus.textContent = "أدخل البريد وكلمة المرور."; return; }
       try { await signInWithEmailAndPassword(auth, em, pw); }
-      catch (e) { gateStatus.className = "err"; gateStatus.textContent = e.message; }
+      catch (e) { loginStatus.className = "err"; loginStatus.textContent = e.message; }
     };
-    window.sendReset = async () => {
-      const em = (loginEmail?.value || "").trim();
-      if (!em) { gateStatus.className = "err"; gateStatus.textContent = "اكتب البريد الإلكتروني أولاً."; return; }
-      try {
-        await sendPasswordResetEmail(auth, em);
-        gateStatus.className = "ok"; gateStatus.textContent = "أُرسل رابط الاستعادة (تحقق من الوارد والسبام).";
-      } catch (e) { gateStatus.className = "err"; gateStatus.textContent = e.message; }
+    window.doReset = async () => {
+      const em = (loginEmail.value || "").trim();
+      if (!em) { loginStatus.className = "err"; loginStatus.textContent = "اكتب البريد الإلكتروني أولاً."; return; }
+      try { await sendPasswordResetEmail(auth, em); loginStatus.className = "ok"; loginStatus.textContent = "تم إرسال رابط الاستعادة (تحقق من الوارد والسبام)."; }
+      catch (e) { loginStatus.className = "err"; loginStatus.textContent = e.message; }
     };
-    window.signOutNow = () => signOut(auth);
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
         me = null; myEmp = null;
-        gate.classList.remove("hidden"); appRoot.classList.add("hidden");
-        menuBtn.classList.add("hidden"); profileTopBtn.classList.add("hidden"); aiFab.classList.add("hidden"); aiPopover.classList.add("hidden");
+        loginPanel.classList.remove("hidden"); appPanel.classList.add("hidden");
+        burgerBtn.classList.add("hidden"); avatarBtn.classList.add("hidden"); aiFab.classList.add("hidden");
         return;
       }
       const snap = await getDoc(doc(db, "employees", user.uid));
       if (!snap.exists() || snap.data()?.active !== true) {
         await signOut(auth);
-        gateStatus.className = "err"; gateStatus.textContent = "الحساب غير مفعّل في employees.";
+        loginStatus.className = "err"; loginStatus.textContent = "الحساب غير مفعّل في employees.";
         return;
       }
       me = user; myEmp = { uid: user.uid, ...snap.data() };
-      gate.classList.add("hidden"); appRoot.classList.remove("hidden");
-      menuBtn.classList.remove("hidden"); profileTopBtn.classList.remove("hidden");
-      applyAiShape();
+      loginPanel.classList.add("hidden"); appPanel.classList.remove("hidden");
+      burgerBtn.classList.remove("hidden"); avatarBtn.classList.remove("hidden"); aiFab.classList.remove("hidden");
 
       const isOwner = ["owner", "admin"].includes(myEmp.role);
       for (const el of document.querySelectorAll(".owner-only")) el.style.display = isOwner ? "" : "none";
-      roleBadge.textContent = `${myEmp.name || user.email} · ${myEmp.role}`;
-      mName.value = myEmp.name || ""; mPhone.value = myEmp.phone || ""; mDob.value = myEmp.dob || "";
-      refreshAge();
-      renderAvatar();
+      dateLine.textContent = new Date().toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "short" });
+      greeting.textContent = `أهلاً بك، ${myEmp.name || user.email}`;
+      profName.value = myEmp.name || ""; profEmail.value = user.email;
+      profPhone.value = myEmp.phone || ""; profDob.value = myEmp.dob || "";
+      avatarUrl = myEmp.avatarUrl || "";
+      updateAgeLabel(); renderAvatar();
       await loadAll();
     });
 
     function renderAvatar() {
-      const initial = (myEmp?.name || me?.email || "N").trim().charAt(0).toUpperCase();
-      if (myEmp?.avatarUrl) {
-        profileTopBtn.innerHTML = `<img src="${esc(optImg(myEmp.avatarUrl, 90))}" alt="" />`;
-        myAvatarImg.src = optImg(myEmp.avatarUrl, 120);
-        myAvatarImg.classList.remove("hidden");
-      } else {
-        profileTopBtn.innerHTML = `<span>${esc(initial)}</span>`;
-      }
+      const ch = (myEmp?.name || me?.email || "N").trim().charAt(0).toUpperCase();
+      avatarBtn.innerHTML = avatarUrl ? `<img src="${esc(optImg(avatarUrl, 120))}" alt="" />` : `<span>${esc(ch)}</span>`;
     }
 
-    async function uploadCloud(files, folder) {
-      const list = Array.from(files || []);
-      if (!list.length) return [];
-      return Promise.all(list.map(async (f) => {
-        const fd = new FormData();
-        fd.append("file", f); fd.append("upload_preset", UPLOAD_PRESET); fd.append("folder", folder);
-        const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
-        const d = await r.json();
-        if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || "Upload failed");
-        return d.secure_url;
-      }));
+    async function cloudUpload(file, folder) {
+      const fd = new FormData();
+      fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET); fd.append("folder", folder);
+      const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
+      const d = await r.json();
+      if (!r.ok || !d.secure_url) throw new Error(d?.error?.message || "Upload failed");
+      return d.secure_url;
     }
 
-    window.saveProfile = async (e) => {
-      e.preventDefault();
-      mStatus.className = "muted"; mStatus.textContent = "...";
+    window.uploadAvatar = async (file) => {
+      if (!file) return;
+      profStatus.className = "muted"; profStatus.textContent = "جاري رفع الصورة...";
+      try { avatarUrl = await cloudUpload(file, "neris/avatars"); renderAvatar(); profStatus.className = "ok"; profStatus.textContent = "تم الرفع، اضغط حفظ التعديلات."; }
+      catch (e) { profStatus.className = "err"; profStatus.textContent = e.message; }
+    };
+
+    window.saveProfile = async () => {
       try {
-        const imgs = await uploadCloud(mAvatarFile.files, "neris/avatars");
-        const avatarUrl = imgs[0] || myEmp.avatarUrl || "";
         await updateDoc(doc(db, "employees", me.uid), {
-          name: mName.value.trim(), phone: mPhone.value.trim(), dob: mDob.value, age: calcAge(mDob.value), avatarUrl
+          name: profName.value.trim(), phone: profPhone.value.trim(),
+          dob: profDob.value, age: calcAge(profDob.value), avatarUrl
         });
-        myEmp = { ...myEmp, name: mName.value.trim(), phone: mPhone.value.trim(), dob: mDob.value, avatarUrl };
-        renderAvatar();
-        mStatus.className = "ok"; mStatus.textContent = "تم الحفظ.";
+        myEmp.name = profName.value.trim(); myEmp.avatarUrl = avatarUrl;
+        renderAvatar(); profStatus.className = "ok"; profStatus.textContent = "تم الحفظ.";
         await loadAll();
-      } catch (err) { mStatus.className = "err"; mStatus.textContent = err.message; }
+      } catch (e) { profStatus.className = "err"; profStatus.textContent = e.message; }
     };
 
-    window.addProduct = async (e) => {
-      e.preventDefault();
-      const images = await uploadCloud(pFiles.files, "neris/products");
-      await addDoc(collection(db, "products"), {
-        name: pName.value.trim(), category: pCat.value.trim(), stockQty: Number(pQty.value || 0),
-        minStock: Number(pMin.value || 0), costPrice: Number(pCost.value || 0), price: Number(pPrice.value || 0),
-        images, deleted: false, createdAt: serverTimestamp()
-      });
-      e.target.reset(); pThumbs.innerHTML = ""; await loadAll();
+    window.syncSuggested = () => { mSuggested.value = `${(Number(mCost.value || 0) * 1.35).toFixed(2)} SAR`; };
+    window.openProdModal = (id = "") => {
+      editProdId.value = id; mImgFile.value = "";
+      const p = id ? products.find((x) => x.id === id) : null;
+      prodModalTitle.textContent = p ? "تعديل منتج" : "منتج جديد";
+      mName.value = p?.name || ""; mQty.value = p?.stockQty ?? 0; mMin.value = p?.minStock ?? 2; mCost.value = p?.costPrice ?? 0;
+      syncSuggested(); prodModal.classList.remove("hidden");
     };
-
-    window.addExpense = async (e) => {
-      e.preventDefault();
-      await addDoc(collection(db, "expenses"), {
-        title: eTitle.value.trim(), qty: Number(eQty.value || 1), amount: Number(eAmount.value || 0), deleted: false, createdAt: serverTimestamp()
-      });
-      e.target.reset(); await loadAll();
+    window.closeProdModal = () => prodModal.classList.add("hidden");
+    window.saveProd = async () => {
+      const id = editProdId.value;
+      const prev = id ? products.find((x) => x.id === id) : null;
+      let img = prev?.imageUrl || "";
+      if (mImgFile.files?.[0]) img = await cloudUpload(mImgFile.files[0], "neris/products");
+      const cost = Number(mCost.value || 0);
+      const data = { name: mName.value.trim(), stockQty: Number(mQty.value || 0), minStock: Number(mMin.value || 0), costPrice: cost, price: Number((cost * 1.35).toFixed(2)), imageUrl: img, deleted: false };
+      if (id) await updateDoc(doc(db, "products", id), data);
+      else await addDoc(collection(db, "products"), { ...data, createdAt: serverTimestamp() });
+      closeProdModal(); await loadAll();
     };
+    window.trashProd = async (id) => { await updateDoc(doc(db, "products", id), { deleted: true, deletedAt: Date.now() }); await loadAll(); };
+    window.restoreProd = async (id) => { await updateDoc(doc(db, "products", id), { deleted: false }); await loadAll(); };
+    window.purgeProd = async (id) => { await deleteDoc(doc(db, "products", id)); await loadAll(); };
 
-    window.saveDispatch = async () => {
-      const p = products.find((x) => x.id === dProd.value); if (!p) return;
-      const qty = Math.max(1, Number(dQty.value || 1));
-      await addDoc(collection(db, "dispatch_orders"), {
-        orderRef: dRef.value.trim() || `ORD-${Date.now().toString().slice(-4)}`, staff: dStaff.value.trim(),
-        items: [{ id: p.id, name: p.name, qty }], status: "pending", createdAt: serverTimestamp()
-      });
+    window.createOrder = async () => {
+      const p = products.find((x) => x.id === oProd.value); if (!p) return;
+      const qty = Math.max(1, Number(oQty.value || 1));
+      await addDoc(collection(db, "dispatch_orders"), { orderRef: oRef.value.trim() || `ORD-${Date.now().toString().slice(-4)}`, staff: oStaff.value.trim(), items: [{ id: p.id, name: p.name, qty }], status: "pending", createdAt: serverTimestamp() });
       await updateDoc(doc(db, "products", p.id), { stockQty: increment(-qty) });
       await loadAll();
     };
-
-    window.updateRole = async (uid, role) => { if (uid !== me.uid) { await updateDoc(doc(db, "employees", uid), { role }); await loadAll(); } };
-    window.updatePerm = async (uid, key, val) => updateDoc(doc(db, "employees", uid), { [`permissions.${key}`]: val });
-    window.toggleActive = async (uid, active) => { if (uid === me.uid) return alert("لا يمكنك تعطيل حسابك."); await updateDoc(doc(db, "employees", uid), { active }); await loadAll(); };
-    window.expel = async (uid) => { if (uid === me.uid) return alert("لا يمكنك طرد نفسك."); await deleteDoc(doc(db, "employees", uid)); await loadAll(); };
-    window.sendMsg = async () => { if (!msgInput.value.trim()) return; await addDoc(collection(db, "messages"), { text: msgInput.value.trim(), by: me.email, at: serverTimestamp() }); msgInput.value = ""; await loadAll(); };
-    window.softDel = async (col, id) => { await updateDoc(doc(db, col, id), { deleted: true, deletedAt: Date.now() }); await loadAll(); };
-    window.restore = async (col, id) => { await updateDoc(doc(db, col, id), { deleted: false }); await loadAll(); };
-    window.purge = async (col, id) => { await deleteDoc(doc(db, col, id)); await loadAll(); };
-
+    window.addExpense = async () => {
+      await addDoc(collection(db, "expenses"), { title: eTitle.value.trim(), qty: Number(eQty.value || 1), amount: Number(eAmt.value || 0), deleted: false, createdAt: serverTimestamp() });
+      eTitle.value = ""; await loadAll();
+    };
+    window.saveStaff = async () => {
+      const uid = sUid.value.trim(); if (!uid) return;
+      await setDoc(doc(db, "employees", uid), { name: sName.value.trim(), role: sRole.value, active: true }, { merge: true });
+      sUid.value = ""; sName.value = ""; await loadAll();
+    };
+    window.toggleStaff = async (uid, active) => {
+      if (uid === me.uid) return alert("لا يمكنك تعطيل حسابك بنفسك.");
+      await updateDoc(doc(db, "employees", uid), { active }); await loadAll();
+    };
+    window.sendMsg = async () => {
+      if (!msgInput.value.trim()) return;
+      await addDoc(collection(db, "messages"), { text: msgInput.value.trim(), by: myEmp.name || me.email, at: serverTimestamp() });
+      msgInput.value = ""; await loadAll();
+    };
     window.askAi = () => {
       const q = (aiInput.value || "").trim(); if (!q) return;
       const ap = products.filter((p) => !p.deleted);
       const out = expenses.filter((e) => !e.deleted).reduce((s, e) => s + Number(e.amount || 0), 0);
       const retail = ap.reduce((s, p) => s + Number(p.price || 0) * Number(p.stockQty || 0), 0);
-      const low = ap.filter((p) => Number(p.stockQty || 0) <= Number(p.minStock || 0)).map((p) => p.name);
-      aiChat.innerHTML += `<div class="bubble"><strong>أنت:</strong> ${esc(q)}</div><div class="bubble">الأصناف: ${ap.length} · المصروفات: ${out.toFixed(2)} ر.س · البيع المتوقع: ${retail.toFixed(2)} ر.س · النواقص: ${low.join("، ") || "لا يوجد"}</div>`;
+      aiLog.innerHTML += `<div style="margin-top:6px"><strong>أنت:</strong> ${esc(q)}<br>الأصناف: ${ap.length} · المصروفات: ${out.toFixed(2)} SAR · قيمة البيع: ${retail.toFixed(2)} SAR</div>`;
       aiInput.value = "";
-      aiChat.scrollTop = aiChat.scrollHeight;
     };
 
     async function loadAll() {
@@ -589,56 +546,59 @@
         catch { return []; }
       };
       const isOwner = ["owner", "admin"].includes(myEmp.role);
-      [products, expenses, dispatches, messages] = await Promise.all([safe("products", true), safe("expenses", true), safe("dispatch_orders", true), safe("messages", false)]);
+      [products, orders, expenses, messages] = await Promise.all([safe("products", true), safe("dispatch_orders", true), safe("expenses", true), safe("messages", false)]);
       if (isOwner) staff = await safe("employees", false);
 
       const ap = products.filter((p) => !p.deleted);
       const ae = expenses.filter((e) => !e.deleted);
       const out = ae.reduce((s, e) => s + Number(e.amount || 0), 0);
       const retail = ap.reduce((s, p) => s + Number(p.price || 0) * Number(p.stockQty || 0), 0);
-      kProd.textContent = ap.length; kExp.textContent = out.toFixed(2); kRetail.textContent = retail.toFixed(2);
-      kLow.textContent = ap.filter((p) => Number(p.stockQty || 0) <= Number(p.minStock || 0)).length;
+      const activeStaff = staff.filter((s) => s.active !== false);
+
+      kPrep.textContent = orders.length; kStock.textContent = ap.length;
+      kExp.textContent = out.toFixed(2);
+      kStaff.textContent = isOwner ? `${activeStaff.length}/${staff.length}` : "—";
+      salesSummary.textContent = `قيمة متوقعة: ${retail.toFixed(2)} SAR`;
 
       const max = Math.max(1, out, retail);
-      cashChart.innerHTML = `<svg width="100%" height="120" viewBox="0 0 600 120">
-        <text x="590" y="36" fill="#ef4444" font-size="13" text-anchor="end">المصروفات (${out.toFixed(0)})</text>
-        <rect x="20" y="20" width="${Math.round((out / max) * 400)}" height="24" rx="8" fill="#ef4444" />
-        <text x="590" y="88" fill="#22c55e" font-size="13" text-anchor="end">قيمة البيع (${retail.toFixed(0)})</text>
-        <rect x="20" y="72" width="${Math.round((retail / max) * 400)}" height="24" rx="8" fill="#22c55e" />
+      trendChart.innerHTML = `<svg width="100%" height="96" viewBox="0 0 600 96">
+        <text x="590" y="30" fill="#b84242" font-size="13" text-anchor="end">المصروفات (${out.toFixed(0)})</text>
+        <rect x="20" y="16" width="${Math.round((out / max) * 390)}" height="20" rx="7" fill="#b84242" />
+        <text x="590" y="76" fill="#2f7d57" font-size="13" text-anchor="end">قيمة البيع (${retail.toFixed(0)})</text>
+        <rect x="20" y="62" width="${Math.round((retail / max) * 390)}" height="20" rx="7" fill="#2f7d57" />
       </svg>`;
 
-      const cats = {};
-      for (const p of ap) cats[p.category || "أخرى"] = (cats[p.category || "أخرى"] || 0) + 1;
-      const entries = Object.entries(cats);
-      const cMax = Math.max(1, ...entries.map(([, v]) => v));
-      catChart.innerHTML = entries.map(([k, v]) => `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(k)}</span><span>${v}</span></div><div style="height:8px;border-radius:999px;background:var(--elev);overflow:hidden;margin-top:4px"><div style="width:${Math.round((v / cMax) * 100)}%;height:100%;background:var(--gold)"></div></div></div>`).join("") || `<div class="muted">لا توجد بيانات.</div>`;
+      const low = ap.filter((p) => Number(p.stockQty || 0) <= Number(p.minStock || 0));
+      lowList.innerHTML = low.length ? low.map((p) => `<div class="item-row"><span>${esc(p.name)}</span><span class="err">متبقي ${p.stockQty || 0}</span></div>`).join("") : "كل شيء تحت السيطرة.";
 
-      stockBody.innerHTML = ap.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.category || "")}</td><td>${p.stockQty || 0}</td><td>${Number(p.costPrice || 0).toFixed(2)}</td><td>${Number(p.price || 0).toFixed(2)}</td><td><button onclick="softDel('products','${p.id}')">حذف</button></td></tr>`).join("");
-      expBody.innerHTML = ae.map((e) => `<tr><td>${esc(e.title)}</td><td>${e.qty}</td><td>${Number(e.amount).toFixed(2)}</td></tr>`).join("");
-      dProd.innerHTML = ap.map((p) => `<option value="${p.id}">${esc(p.name)} (${p.stockQty || 0})</option>`).join("");
-      dList.innerHTML = dispatches.map((d) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><strong>${esc(d.orderRef)}</strong> · ${esc(d.staff || "")} · ${(d.items || []).map((i) => `${esc(i.name)} × ${i.qty}`).join("، ")}</div>`).join("");
-      msgList.innerHTML = messages.map((m) => `<div class="bubble"><strong>${esc(m.by)}:</strong> ${esc(m.text)}</div>`).join("");
+      oProd.innerHTML = ap.map((p) => `<option value="${p.id}">${esc(p.name)} (${p.stockQty || 0})</option>`).join("");
+      ordersBox.innerHTML = orders.map((o) => `<div class="item-row"><div><strong>${esc(o.orderRef)}</strong> · ${esc(o.staff || "")}<div class="muted">${(o.items || []).map((i) => `${esc(i.name)} × ${i.qty}`).join("، ")}</div></div></div>`).join("") || `<div class="muted">لا توجد طلبات.</div>`;
+
+      stockBox.innerHTML = ap.map((p) => `
+        <div class="item-row">
+          <div class="row-inline">
+            ${p.imageUrl ? `<img class="thumb" src="${esc(optImg(p.imageUrl, 120))}" alt="" />` : `<div class="thumb"></div>`}
+            <div><strong>${esc(p.name)}</strong><div class="muted">متوفر: ${p.stockQty || 0} · مقترح: ${Number(p.price || 0).toFixed(2)} SAR</div></div>
+          </div>
+          <div class="row-inline">
+            <button class="btn-soft" onclick="openProdModal('${p.id}')">تعديل</button>
+            <button class="btn-danger" onclick="trashProd('${p.id}')">حذف</button>
+          </div>
+        </div>`).join("") || `<div class="muted">لا توجد منتجات.</div>`;
+
+      const cutoff = Date.now() - 30 * 86400000;
+      const trashed = products.filter((p) => p.deleted && (p.deletedAt || 0) >= cutoff);
+      trashBox.innerHTML = trashed.map((p) => `<div class="item-row"><span>${esc(p.name)}</span><div class="row-inline"><button class="btn-soft" onclick="restoreProd('${p.id}')">استرجاع</button><button class="btn-danger" onclick="purgeProd('${p.id}')">حذف نهائي</button></div></div>`).join("") || `<div class="muted">فارغة.</div>`;
+
+      expBox.innerHTML = ae.map((e) => `<div class="item-row"><span>${esc(e.title)} × ${e.qty}</span><strong>${Number(e.amount).toFixed(2)} SAR</strong></div>`).join("") || `<div class="muted">لا توجد مصروفات.</div>`;
+      msgsBox.innerHTML = messages.map((m) => `<div class="item-row"><div><strong>${esc(m.by)}:</strong> ${esc(m.text)}</div></div>`).join("") || `<div class="muted">لا توجد رسائل.</div>`;
 
       if (isOwner) {
-        staffBody.innerHTML = staff.map((s) => {
-          const perms = s.permissions || {};
-          const self = s.id === me.uid;
-          return `<tr>
-            <td>${s.avatarUrl ? `<img class="avatar-sm" src="${esc(optImg(s.avatarUrl, 90))}" alt="" />` : "—"}</td>
-            <td>${esc(s.name || s.email || s.id)}</td>
-            <td>${s.dob ? `${calcAge(s.dob)} سنة` : "—"}</td>
-            <td><select ${self ? "disabled" : ""} onchange="updateRole('${s.id}',this.value)"><option ${s.role==="staff"?"selected":""}>staff</option><option ${s.role==="admin"?"selected":""}>admin</option><option ${s.role==="owner"?"selected":""}>owner</option></select></td>
-            <td class="perms">
-              <label><input type="checkbox" ${perms.stock?"checked":""} onchange="updatePerm('${s.id}','stock',this.checked)">مخزون</label>
-              <label><input type="checkbox" ${perms.expenses?"checked":""} onchange="updatePerm('${s.id}','expenses',this.checked)">مصروفات</label>
-              <label><input type="checkbox" ${perms.dispatch?"checked":""} onchange="updatePerm('${s.id}','dispatch',this.checked)">تجهيز</label>
-            </td>
-            <td>${s.active ? '<span class="ok">مفعّل</span>' : '<span class="err">معطّل</span>'}</td>
-            <td><button ${self?"disabled":""} onclick="toggleActive('${s.id}',${!s.active})">${s.active?"تعطيل":"تفعيل"}</button> <button ${self?"disabled":""} onclick="expel('${s.id}')">طرد</button></td>
-          </tr>`;
-        }).join("");
-        const trashed = [...products.filter((p) => p.deleted).map((x) => ({ c: "products", ...x })), ...expenses.filter((e) => e.deleted).map((x) => ({ c: "expenses", ...x }))];
-        trashBody.innerHTML = trashed.map((x) => `<tr><td>${x.c}</td><td>${esc(x.name || x.title)}</td><td><button onclick="restore('${x.c}','${x.id}')">استرجاع</button> <button onclick="purge('${x.c}','${x.id}')">حذف نهائي</button></td></tr>`).join("");
+        staffBox.innerHTML = staff.map((s) => `
+          <div class="item-row">
+            <div><strong>${esc(s.name || s.email || s.id)}</strong><div class="muted">${esc(s.role || "staff")} · ${s.active !== false ? '<span class="ok">نشط</span>' : '<span class="err">معطّل</span>'}</div></div>
+            <button class="btn-soft" ${s.id === me.uid ? "disabled" : ""} onclick="toggleStaff('${s.id}',${s.active === false})">${s.active === false ? "تفعيل" : "تعطيل"}</button>
+          </div>`).join("");
       }
     }
   </script>
