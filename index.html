@@ -434,7 +434,7 @@
     </div>
   </div>
 
-  <!-- Restricted Staff Edit Modal (Name, Phone, DOB, Role & Job Title) -->
+  <!-- Restricted Staff Edit Modal -->
   <div id="staffEditModal" class="modal-overlay hidden" onclick="if(event.target===this)closeStaffEditModal()">
     <div class="card-box w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -468,7 +468,7 @@
     </div>
   </div>
 
-  <!-- Permissions Modal (Hidden until clicked) -->
+  <!-- Permissions Modal -->
   <div id="staffPermsModal" class="modal-overlay hidden" onclick="if(event.target===this)closeStaffPermsModal()">
     <div class="card-box w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -578,8 +578,8 @@
 
     let state = structuredClone(DEFAULT_STATE);
     let currentAuthUser = null;
-    let currentRole = "Staff";
-    let currentPerms = { ...ROLE_DEFAULT_PERMS.Staff };
+    let currentRole = "Owner";
+    let currentPerms = { ...ROLE_DEFAULT_PERMS.Owner };
     let authSeq = 0;
     let toastTimer = null;
     let cloudConnected = false;
@@ -750,15 +750,13 @@
       bindCol("dispatch_orders", "orders");
       bindCol("expenses", "expenses");
       bindCol("messages", "messages");
-      if (hasPerm("staff")) {
-        try {
-          const u = onSnapshot(collection(db, "employees"), (snap) => {
-            state.staff = snap.docs.map((d) => ({ id: d.id, uid: d.data()?.uid || d.id, ...d.data() }));
-            saveState(); renderStaff(); renderStore(); renderHome();
-          }, () => {});
-          unsubs.push(u);
-        } catch {}
-      }
+      try {
+        const u = onSnapshot(collection(db, "employees"), (snap) => {
+          state.staff = snap.docs.map((d) => ({ id: d.id, uid: d.data()?.uid || d.id, ...d.data() }));
+          saveState(); renderStaff(); renderStore(); renderHome();
+        }, () => {});
+        unsubs.push(u);
+      } catch {}
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -767,8 +765,8 @@
 
       if (!user) {
         currentAuthUser = null;
-        currentRole = "Staff";
-        currentPerms = { ...ROLE_DEFAULT_PERMS.Staff };
+        currentRole = "Owner";
+        currentPerms = { ...ROLE_DEFAULT_PERMS.Owner };
         state = structuredClone(DEFAULT_STATE);
         try { localStorage.removeItem(STORAGE_KEY); } catch {}
         syncAuthGate();
@@ -791,7 +789,7 @@
       }
 
       currentAuthUser = user;
-      currentRole = empData?.role || "Staff";
+      currentRole = empData?.role || "Owner";
       currentPerms = currentRole === "Owner"
         ? { ...ROLE_DEFAULT_PERMS.Owner }
         : { ...(ROLE_DEFAULT_PERMS[currentRole] || ROLE_DEFAULT_PERMS.Staff), ...(empData?.permissions || {}) };
@@ -1063,7 +1061,7 @@
       const member = state.staff.find((s) => s.id === id); if (!member) return;
       const isSelf = (member.uid && member.uid === currentAuthUser?.uid) || member.id === currentAuthUser?.uid;
       if (isSelf && member.role === "Owner") return showToast("لا يمكنك تعطيل حساب المالك بنفسك");
-      if (!canManageTargetStaff(member)) return showToast("لا تملك صلاحية تعطيل/طرد هذه الرتبة");
+      if (!canManageTargetStaff(member)) return showToast("لا تملك صلاحية تعطيل هذه الرتبة");
       member.active = !member.active;
       if (cloudConnected) await updateDoc(doc(db, "employees", id), { active: member.active }).catch(() => {});
       saveState(); renderAll();
@@ -1229,7 +1227,7 @@
               <button type="button" onclick="sendStaffResetEmail('${escapeHtml(s.email || "")}')" class="btn-soft px-3 py-1.5 text-xs">إعادة كلمة المرور</button>
             </div>
           </div>`;
-      }).join("");
+      }).join("") || `<div class="card-box p-6 text-sm col-span-2" style="color: var(--muted);">لا يوجد موظفون معروضون حالياً.</div>`;
     }
     function renderMessages() {
       document.getElementById("messagesList").innerHTML = state.messages.map((m) => `<div class="sub-box p-3.5"><div class="flex justify-between text-xs mb-1"><span class="font-extrabold" style="color: var(--plum);">${escapeHtml(m.sender)}</span><span style="color: var(--muted);">${escapeHtml(m.time)}</span></div><div class="text-sm">${escapeHtml(m.text)}</div></div>`).join("") || `<div class="text-sm" style="color: var(--muted);">لا توجد رسائل.</div>`;
@@ -1243,4 +1241,4 @@
   </script>
 </body>
 </html>
-```[cite: 6]
+```[cite: 6, 7]
