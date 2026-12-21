@@ -80,70 +80,25 @@
     }
     .view-enter { animation: viewFadeIn 0.22s ease both; }
 
-    /* Clean 2D Showcase + Star Morph & Particle Burst */
-    .showcase-stage {
-      position: relative;
-      width: 100%;
-      height: 275px;
-      border-radius: 20px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 45%, rgba(229, 174, 82, 0.16), rgba(24, 15, 20, 0.96) 76%);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    /* Emoji-style Half-Body Waving Mascot */
+    @keyframes torsoBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
     }
-    .piece-frame {
-      position: relative;
-      width: 220px;
-      height: 225px;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1.5px solid rgba(252, 229, 166, 0.45);
-      background: #1a1216;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, filter 0.3s ease;
+    @keyframes waveArm {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-28deg); }
+      50% { transform: rotate(16deg); }
+      75% { transform: rotate(-24deg); }
     }
-    .piece-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .mascot-torso {
+      animation: torsoBob 2s ease-in-out infinite;
+      transform-origin: center bottom;
     }
-    .piece-frame.to-star {
-      transform: scale(0.22) rotate(135deg);
-      opacity: 0;
-      filter: brightness(2.1);
-    }
-    .piece-frame.from-burst {
-      transform: scale(1.08);
-      opacity: 0;
-    }
-    .star-morph-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transform: scale(0.25) rotate(-25deg);
-      transition: opacity 0.22s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 10;
-    }
-    .star-morph-overlay.active {
-      opacity: 1;
-      transform: scale(1.25) rotate(22deg);
-    }
-    .burst-particle {
-      position: absolute;
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      transform: rotate(45deg);
-      pointer-events: none;
-      opacity: 0;
-      z-index: 11;
+    .mascot-wave-arm {
+      animation: waveArm 1.05s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: 18% 82%;
     }
 
     .surface { background: var(--sand-surface); border-color: var(--border); }
@@ -310,42 +265,45 @@
     </div>
   </aside>
 
-  <!-- 2D Clear Product Welcome Gate (Necklace-first + Star Morph & Burst) -->
-  <section id="welcomeGate" class="max-w-lg mx-auto px-4 py-8 view-enter">
-    <div class="card-box p-6 sm:p-7 text-center space-y-4 relative overflow-hidden">
-      <div id="welcomeStage" class="showcase-stage">
-        <div id="pieceFrame" class="piece-frame">
-          <img id="pieceImg" src="" alt="منتج نيريس" />
-        </div>
-        <div id="starOverlay" class="star-morph-overlay">
-          <svg width="86" height="86" viewBox="0 0 100 100">
-            <polygon points="50,5 63,35 95,38 70,59 78,91 50,74 22,91 30,59 5,38 37,35" fill="#FCE5A6" stroke="#FF3B5C" stroke-width="4" />
-          </svg>
-        </div>
-        <div id="burstLayer" class="absolute inset-0 pointer-events-none"></div>
-      </div>
-
-      <div class="space-y-1">
-        <div id="showcasePieceType" class="badge-amber">قلادة · NECKLACE</div>
-        <div id="showcasePieceCaption" class="text-sm font-extrabold">1/4 · قلادة الياقوت الحمراء</div>
-      </div>
-
-      <div class="flex items-center justify-center gap-1.5 flex-wrap">
-        <button type="button" onclick="selectShowcasePiece(0)" class="btn-soft px-2.5 py-1 text-xs">قلادة ياقوت</button>
-        <button type="button" onclick="selectShowcasePiece(1)" class="btn-soft px-2.5 py-1 text-xs">قلادة وردة</button>
-        <button type="button" onclick="selectShowcasePiece(2)" class="btn-soft px-2.5 py-1 text-xs">إسوارة</button>
-        <button type="button" onclick="selectShowcasePiece(3)" class="btn-soft px-2.5 py-1 text-xs">خاتم</button>
-        <button type="button" onclick="triggerStarBurst(true)" class="btn-plum px-2.5 py-1 text-xs">✦ نجمة وانفجار</button>
-        <button type="button" onclick="showcaseFileInput.click()" class="btn-sage px-2.5 py-1 text-xs">تغيير الصورة</button>
-        <input id="showcaseFileInput" type="file" accept="image/*" class="hidden" onchange="replaceCurrentShowcaseImage(this.files[0])" />
-      </div>
-
-      <div class="space-y-1.5 pt-1">
+  <!-- Welcome Gate: Emoji-style half-body waving character + auto-dismiss 4s + tap anywhere to skip -->
+  <section id="welcomeGate" onclick="skipWelcomeToLogin()" class="max-w-lg mx-auto px-4 py-12 view-enter cursor-pointer select-none">
+    <div class="card-box p-7 sm:p-8 text-center space-y-5 relative overflow-hidden">
+      <div class="flex items-center justify-between text-xs font-bold" style="color: var(--muted);">
         <span data-i18n="welcome_badge" class="badge-plum">NERIS CLOUD · بوابة المجوهرات</span>
-        <h1 data-i18n="welcome_title" class="text-2xl sm:text-3xl font-extrabold">أهلاً بك في نيريس</h1>
-        <p data-i18n="welcome_desc" class="text-sm" style="color: var(--muted);">عرض واضح لمنتجاتك الحقيقية (قلادة، إسوارة، خاتم) يتحول إلى نجمة ثم ينفجر للقطعة التالية.</p>
+        <span id="welcomeCountdown">4s</span>
       </div>
-      <button type="button" data-i18n="welcome_cta" onclick="showLoginForm()" class="btn-plum w-full py-3.5 text-sm">تسجيل الدخول إلى النظام</button>
+
+      <div class="mx-auto w-44 h-44 flex items-center justify-center rounded-3xl" style="background: var(--plum-soft);">
+        <svg viewBox="0 0 180 180" class="w-40 h-40 overflow-visible" aria-label="Emoji waving mascot">
+          <g class="mascot-torso">
+            <!-- Half-body torso -->
+            <path d="M36 176 C38 132, 60 116, 90 116 C120 116, 142 132, 144 176 Z" fill="#5E3A4C" />
+            <path d="M74 118 L90 144 L106 118" fill="none" stroke="#FCE5A6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Left arm -->
+            <path d="M44 134 C24 146, 22 164, 34 174" fill="none" stroke="#F6C453" stroke-width="15" stroke-linecap="round" />
+            <!-- Waving right arm (emoji-style) -->
+            <g class="mascot-wave-arm">
+              <path d="M132 130 C152 114, 158 92, 154 74" fill="none" stroke="#F6C453" stroke-width="15" stroke-linecap="round" />
+              <circle cx="154" cy="68" r="14" fill="#F6C453" />
+              <path d="M145 58 L142 44 M151 56 L151 41 M158 58 L162 45 M164 63 L172 54" stroke="#F6C453" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <!-- Head (emoji yellow) -->
+            <circle cx="90" cy="74" r="40" fill="#F6C453" />
+            <!-- Eyes -->
+            <ellipse cx="75" cy="68" rx="4.5" ry="6" fill="#251920" />
+            <ellipse cx="105" cy="68" rx="4.5" ry="6" fill="#251920" />
+            <!-- Friendly smile -->
+            <path d="M72 86 Q90 101 108 86" fill="none" stroke="#251920" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="space-y-1.5">
+        <h1 data-i18n="welcome_greet" class="text-2xl sm:text-3xl font-extrabold">مرحبا يا موظف نيرس</h1>
+        <p data-i18n="welcome_skip_hint" class="text-sm" style="color: var(--muted);">اضغط على أي مكان في الشاشة للتخطي أو انتظر 4 ثوانٍ</p>
+      </div>
+
+      <button type="button" data-i18n="skip_btn" onclick="event.stopPropagation(); skipWelcomeToLogin();" class="btn-plum w-full py-3 text-sm">تخطي الآن</button>
     </div>
   </section>
 
@@ -861,7 +819,7 @@
     import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp, arrayUnion, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "neris_cloud_os_v12";
+    const STORAGE_KEY = "neris_cloud_os_v13";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const CLOUD_NAME = "tmt7liiv";
     const UPLOAD_PRESET = "neris_products_upload";
@@ -878,9 +836,9 @@
         nav_settings: "إعدادات المتجر والأسعار", nav_activity: "سجل النشاط والتصدير", nav_profile: "الملف الشخصي",
         nav_trash: "سلة المحذوفات", hide_ai: "إخفاء AI", show_ai: "إظهار AI",
         reset_demo: "إعادة ضبط العرض المحلي", logout: "تسجيل الخروج",
-        welcome_badge: "NERIS CLOUD · بوابة المجوهرات", welcome_title: "أهلاً بك في نيريس",
-        welcome_desc: "عرض واضح لمنتجاتك الحقيقية (قلادة، إسوارة، خاتم) يتحول إلى نجمة ثم ينفجر للقطعة التالية.",
-        welcome_cta: "تسجيل الدخول إلى النظام", login_title: "مرحباً بك في NERIS CLOUD",
+        welcome_badge: "NERIS CLOUD · بوابة المجوهرات", welcome_greet: "مرحبا يا موظف نيرس",
+        welcome_skip_hint: "اضغط على أي مكان في الشاشة للتخطي أو انتظر 4 ثوانٍ", skip_btn: "تخطي الآن",
+        login_title: "مرحباً بك في NERIS CLOUD",
         login_desc: "سجّل الدخول لمتابعة المخزون، التجهيز، والمصروفات",
         email_label: "البريد الإلكتروني", pass_label: "كلمة المرور", login_btn: "دخول إلى النظام",
         reset_pass_btn: "إرسال رابط إعادة كلمة المرور", back_welcome: "← العودة لشاشة الترحيب",
@@ -936,9 +894,9 @@
         nav_settings: "Store & Pricing Settings", nav_activity: "Activity & Export", nav_profile: "Profile",
         nav_trash: "Trash", hide_ai: "Hide AI", show_ai: "Show AI",
         reset_demo: "Reset Local View", logout: "Sign Out",
-        welcome_badge: "NERIS CLOUD · Jewelry Portal", welcome_title: "Welcome to Neris",
-        welcome_desc: "Clear 2D view of your actual pieces (necklace, bracelet, ring) morphing into a star and bursting to the next piece.",
-        welcome_cta: "Sign In to System", login_title: "Welcome to NERIS CLOUD",
+        welcome_badge: "NERIS CLOUD · Jewelry Portal", welcome_greet: "Welcome, Neris Staff",
+        welcome_skip_hint: "Tap anywhere to skip or wait 4 seconds", skip_btn: "Skip Now",
+        login_title: "Welcome to NERIS CLOUD",
         login_desc: "Sign in to manage inventory, dispatch orders, and expenses",
         email_label: "Email Address", pass_label: "Password", login_btn: "Sign In",
         reset_pass_btn: "Send Password Reset Link", back_welcome: "← Back to Welcome",
@@ -1034,7 +992,7 @@
     let currentAuthUser = null, currentRole = "Owner", currentPerms = { ...ROLE_DEFAULT_PERMS.Owner };
     let authSeq = 0, toastTimer = null, aiReturnTimer = null, cloudConnected = false, unsubs = [];
     let seenMsgIds = new Set(), messagesInitialized = false, showLoginCard = false;
-    let homeChartInstance = null;
+    let homeChartInstance = null, welcomeTimer = null, welcomeTick = null;
 
     const t = (key) => I18N[state.lang]?.[key] ?? I18N.ar[key] ?? key;
     const toEnDigits = (v) => String(v ?? "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
@@ -1050,98 +1008,33 @@
     const hasPerm = (key) => (isOwnerRole() ? true : Boolean(currentPerms?.[key]));
     const canManageTargetStaff = (target) => target && (isOwnerRole() || (normalizeRole(currentRole) === "Admin" && normalizeRole(target.role) === "Staff" && target.uid !== currentAuthUser?.uid));
 
-    /* Clean 2D Jewelry Showcase (Necklace-first + Star Morph & Burst) */
-    const DEFAULT_SHOWCASE = [
-      {
-        type: "قلادة · NECKLACE",
-        title: "1/4 · قلادة الياقوت الحمراء",
-        src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="440" height="450" viewBox="0 0 440 450"><rect width="440" height="450" fill="#2c0d14"/><path d="M90 30 C120 210 180 285 220 285 C260 285 320 210 350 30" fill="none" stroke="#e4b55c" stroke-width="6"/><circle cx="220" cy="332" r="56" fill="#e4b55c"/><ellipse cx="220" cy="332" rx="33" ry="42" fill="#b91c3c"/><ellipse cx="209" cy="318" rx="9" ry="13" fill="#ff8fa3" opacity="0.65"/></svg>`)
-      },
-      {
-        type: "قلادة · NECKLACE",
-        title: "2/4 · قلادة الوردة الذهبية",
-        src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="440" height="450" viewBox="0 0 440 450"><rect width="440" height="450" fill="#2a2118"/><path d="M95 30 C125 205 180 270 220 270 C260 270 315 205 345 30" fill="none" stroke="#e4b55c" stroke-width="6"/><g transform="translate(220,320)" fill="#f3d286" stroke="#b3822c" stroke-width="3"><ellipse cx="0" cy="-36" rx="14" ry="26"/><ellipse cx="0" cy="36" rx="14" ry="26"/><ellipse cx="-36" cy="0" rx="26" ry="14"/><ellipse cx="36" cy="0" rx="26" ry="14"/><circle cx="0" cy="0" r="14" fill="#fff8e7"/></g></svg>`)
-      },
-      {
-        type: "إسوارة · BRACELET",
-        title: "3/4 · إسوارة الياقوت والزمرد",
-        src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="440" height="450" viewBox="0 0 440 450"><rect width="440" height="450" fill="#241a14"/><ellipse cx="220" cy="225" rx="145" ry="105" fill="none" stroke="#e4b55c" stroke-width="14"/><ellipse cx="220" cy="120" rx="22" ry="14" fill="#c8102e"/><ellipse cx="365" cy="225" rx="22" ry="14" fill="#c8102e"/><ellipse cx="220" cy="330" rx="22" ry="14" fill="#c8102e"/><ellipse cx="75" cy="225" rx="22" ry="14" fill="#c8102e"/><circle cx="298" cy="146" r="11" fill="#059669"/><circle cx="298" cy="304" r="11" fill="#059669"/><circle cx="142" cy="146" r="11" fill="#059669"/><circle cx="142" cy="304" r="11" fill="#059669"/></svg>`)
-      },
-      {
-        type: "خاتم · RING",
-        title: "4/4 · خاتم الياقوت الذهبي",
-        src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="440" height="450" viewBox="0 0 440 450"><rect width="440" height="450" fill="#261d17"/><circle cx="220" cy="255" r="112" fill="none" stroke="#e4b55c" stroke-width="20"/><polygon points="220,90 254,142 220,196 186,142" fill="#d92638" stroke="#f5d07a" stroke-width="5"/><polygon points="175,148 192,160 175,172 162,160" fill="#fff8e7"/><polygon points="265,148 278,160 265,172 248,160" fill="#fff8e7"/></svg>`)
-      }
-    ];
-
-    let showcaseItems = DEFAULT_SHOWCASE.map((x) => ({ ...x }));
-    let showcaseIdx = 0, showcaseBusy = false, showcaseTimer = null;
-
-    function renderShowcasePiece() {
-      const item = showcaseItems[showcaseIdx] || DEFAULT_SHOWCASE[0];
-      document.getElementById("pieceImg").src = item.src;
-      document.getElementById("showcasePieceType").textContent = item.type;
-      document.getElementById("showcasePieceCaption").textContent = item.title;
+    function clearWelcomeTimers() {
+      clearTimeout(welcomeTimer);
+      clearInterval(welcomeTick);
+      welcomeTimer = null;
+      welcomeTick = null;
     }
 
-    function spawnBurstParticles() {
-      const layer = document.getElementById("burstLayer");
-      if (!layer) return;
-      layer.innerHTML = "";
-      const colors = ["#FCE5A6", "#FF3B5C", "#10B981", "#FFFFFF"];
-      for (let i = 0; i < 22; i++) {
-        const p = document.createElement("div");
-        p.className = "burst-particle";
-        const angle = (i / 22) * Math.PI * 2;
-        const dist = 72 + Math.random() * 58;
-        p.style.left = "50%";
-        p.style.top = "50%";
-        p.style.background = colors[i % colors.length];
-        p.style.opacity = "1";
-        layer.appendChild(p);
-        p.animate([
-          { transform: "translate(-50%,-50%) scale(1) rotate(0deg)", opacity: 1 },
-          { transform: `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist}px)) scale(0.2) rotate(220deg)`, opacity: 0 }
-        ], { duration: 540, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" });
-      }
+    function startWelcomeAutoSkip() {
+      clearWelcomeTimers();
+      let left = 4;
+      const badge = document.getElementById("welcomeCountdown");
+      if (badge) badge.textContent = `${left}s`;
+      welcomeTick = setInterval(() => {
+        left -= 1;
+        if (badge) badge.textContent = `${Math.max(0, left)}s`;
+      }, 1000);
+      welcomeTimer = setTimeout(() => {
+        if (!currentAuthUser && !showLoginCard) skipWelcomeToLogin();
+      }, 4000);
     }
 
-    window.selectShowcasePiece = (idx) => {
-      if (showcaseBusy) return;
-      showcaseIdx = ((idx % showcaseItems.length) + showcaseItems.length) % showcaseItems.length;
-      renderShowcasePiece();
-    };
-
-    window.triggerStarBurst = (advance = true) => {
-      if (showcaseBusy) return;
-      showcaseBusy = true;
-      const frame = document.getElementById("pieceFrame");
-      const star = document.getElementById("starOverlay");
-      frame.classList.add("to-star");
-      setTimeout(() => {
-        star.classList.add("active");
-        showcaseIdx = advance ? (showcaseIdx + 1) % showcaseItems.length : (showcaseIdx - 1 + showcaseItems.length) % showcaseItems.length;
-        renderShowcasePiece();
-      }, 240);
-      setTimeout(() => {
-        star.classList.remove("active");
-        spawnBurstParticles();
-        frame.classList.remove("to-star");
-        frame.classList.add("from-burst");
-        requestAnimationFrame(() => requestAnimationFrame(() => frame.classList.remove("from-burst")));
-      }, 540);
-      setTimeout(() => { showcaseBusy = false; }, 920);
-    };
-
-    window.replaceCurrentShowcaseImage = (file) => {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        showcaseItems[showcaseIdx].src = reader.result;
-        renderShowcasePiece();
-        showToast("تم تحديث صورة العرض بنجاح");
-      };
-      reader.readAsDataURL(file);
+    window.skipWelcomeToLogin = () => {
+      clearWelcomeTimers();
+      showLoginCard = true;
+      document.getElementById("loginEmail").value = "";
+      document.getElementById("loginPass").value = "";
+      syncAuthGate();
     };
 
     function playMessageSound() {
@@ -1300,8 +1193,8 @@
       document.getElementById("cloudStatusBadge").textContent = cloudConnected ? t("live") : t("offline");
     }
 
-    window.showLoginForm = () => { showLoginCard = true; document.getElementById("loginEmail").value = ""; document.getElementById("loginPass").value = ""; syncAuthGate(); };
-    window.showWelcomeScreen = () => { showLoginCard = false; syncAuthGate(); };
+    window.showLoginForm = () => { clearWelcomeTimers(); showLoginCard = true; document.getElementById("loginEmail").value = ""; document.getElementById("loginPass").value = ""; syncAuthGate(); };
+    window.showWelcomeScreen = () => { showLoginCard = false; syncAuthGate(); startWelcomeAutoSkip(); };
     window.toggleTheme = () => { state.dark = !state.dark; savePrefs(); applyI18n(); renderAll(); };
     window.toggleLang = () => { state.lang = state.lang === "ar" ? "en" : "ar"; savePrefs(); applyI18n(); renderAll(); };
     window.toggleAccountMenu = (e) => { e.stopPropagation(); document.getElementById("notifMenu").classList.add("hidden"); document.getElementById("accountMenu").classList.toggle("hidden"); };
@@ -1346,6 +1239,7 @@
     function clearFirestoreListeners() { unsubs.forEach((fn) => { try { fn(); } catch {} }); unsubs = []; cloudConnected = false; messagesInitialized = false; seenMsgIds.clear(); document.getElementById("cloudStatusBadge").textContent = t("offline"); }
     function syncAuthGate() {
       const authed = Boolean(currentAuthUser);
+      if (authed) clearWelcomeTimers();
       document.getElementById("welcomeGate").classList.toggle("hidden", authed || showLoginCard);
       document.getElementById("loginGate").classList.toggle("hidden", authed || !showLoginCard);
       document.getElementById("mainApp").classList.toggle("hidden", !authed);
@@ -1383,7 +1277,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       const seq = ++authSeq; clearFirestoreListeners();
-      if (!user) { currentAuthUser = null; const { lang, dark, aiHidden, aiPos } = state; state = { ...structuredClone(DEFAULT_STATE), lang, dark, aiHidden, aiPos }; syncAuthGate(); applyI18n(); return; }
+      if (!user) { currentAuthUser = null; const { lang, dark, aiHidden, aiPos } = state; state = { ...structuredClone(DEFAULT_STATE), lang, dark, aiHidden, aiPos }; syncAuthGate(); applyI18n(); startWelcomeAutoSkip(); return; }
       let empData = null;
       try { const snap = await getDoc(doc(db, "employees", user.uid)); if (seq !== authSeq) return; if (snap.exists()) empData = snap.data(); } catch (err) { showToast(err.message || "خطأ قراءة ملف الموظف"); }
       if (empData && empData.active === false) { currentAuthUser = null; await signOut(auth).catch(() => {}); syncAuthGate(); showToast("الحساب معطّل من الإدارة"); return; }
@@ -1564,10 +1458,8 @@
     loadSavedPrefs();
     setExpenseType("packaging");
     applyI18n();
-    renderShowcasePiece();
-    clearInterval(showcaseTimer);
-    showcaseTimer = setInterval(() => { if (!currentAuthUser && !showLoginCard) triggerStarBurst(true); }, 5600);
     syncAuthGate();
+    if (!currentAuthUser && !showLoginCard) startWelcomeAutoSkip();
   </script>
 </body>
 </html>
