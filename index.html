@@ -717,7 +717,15 @@
     const formatTimeEn = () => toEnDigits(new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }));
     const escapeHtml = (v = "") => String(v).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
-    /* Notification sound (Web Audio API - zero external files) */
+    const normalizeRole = (role) => {
+      const r = String(role || "").trim().toLowerCase();
+      if (r === "owner") return "Owner";
+      if (r === "admin") return "Admin";
+      if (r === "staff") return "Staff";
+      return "Owner";
+    };
+    const isOwnerRole = () => normalizeRole(currentRole) === "Owner";
+
     function playMessageSound() {
       if (!state.settings?.soundEnabled) return;
       try {
@@ -734,7 +742,6 @@
       } catch {}
     }
 
-    /* Pricing helpers: Global vs Custom override */
     function computeProductPricing(p) {
       const cost = Math.max(0, Number(p?.costPrice || 0));
       const hasCustomMarkup = p?.customMarkupPct !== undefined && p?.customMarkupPct !== null && p?.customMarkupPct !== "";
@@ -748,7 +755,6 @@
       return { cost, markupPct, basePrice, discountPct, finalPrice, hasCustomMarkup, hasCustomDiscount };
     }
 
-    /* Activity logger */
     async function logActivity(action, details = "") {
       if (!currentAuthUser) return;
       try {
@@ -764,7 +770,6 @@
       } catch {}
     }
 
-    /* Presence status: online / idle / offline */
     function getStaffPresenceStatus(member) {
       if (!member || member.active === false) return "offline";
       if (currentAuthUser && (member.uid === currentAuthUser.uid || member.id === currentAuthUser.uid)) {
@@ -818,8 +823,12 @@
       return Math.max(0, Math.ceil((Number(deletedAt) + THIRTY_DAYS_MS - Date.now()) / (24 * 60 * 60 * 1000)));
     }
 
-    const hasPerm = (key) => currentRole === "Owner" ? true : Boolean(currentPerms?.[key]);
-    const canManageTargetStaff = (target) => !target ? false : currentRole === "Owner" ? true : (currentRole === "Admin" && target.role === "Staff" && target.uid !== currentAuthUser?.uid);
+    const hasPerm = (key) => (isOwnerRole() ? true : Boolean(currentPerms?.[key]));
+    const canManageTargetStaff = (target) => {
+      if (!target) return false;
+      if (isOwnerRole()) return true;
+      return normalizeRole(currentRole) === "Admin" && normalizeRole(target.role) === "Staff" && target.uid !== currentAuthUser?.uid;
+    };
 
     function applyThemeAndLang() {
       const isEn = state.lang === "en";
@@ -975,6 +984,16 @@
 
       const uStaff = onSnapshot(collection(db, "employees"), (snap) => {
         state.staff = snap.docs.map((d) => ({ id: d.id, uid: d.data()?.uid || d.id, ...d.data() }));
+        const me = state.staff.find((s) => s.uid === currentAuthUser?.uid || s.id === currentAuthUser?.uid);
+        if (me) {
+          currentRole = normalizeRole(me.role || currentRole);
+          currentPerms = isOwnerRole()
+            ? { ...ROLE_DEFAULT_PERMS.Owner }
+            : { ...(ROLE_DEFAULT_PERMS[currentRole] || ROLE_DEFAULT_PERMS.Staff), ...(me.permissions || {}) };
+          state.profile.jobTitle = me.jobTitle || currentRole;
+          document.getElementById("menuUserRole").textContent = state.profile.jobTitle || currentRole;
+          applyNavPermissions();
+        }
         renderStaff(); renderStore(); renderHome(); renderMessages();
       }, (err) => { showToast(`تنبيه الموظفين: ${err.message}`); });
       unsubs.push(uStaff);
@@ -1015,8 +1034,10 @@
       }
 
       currentAuthUser = user;
-      currentRole = empData?.role || "Owner";
-      currentPerms = currentRole === "Owner" ? { ...ROLE_DEFAULT_PERMS.Owner } : { ...(ROLE_DEFAULT_PERMS[currentRole] || ROLE_DEFAULT_PERMS.Staff), ...(empData?.permissions || {}) };
+      currentRole = normalizeRole(empData?.role || "Owner");
+      currentPerms = isOwnerRole()
+        ? { ...ROLE_DEFAULT_PERMS.Owner }
+        : { ...(ROLE_DEFAULT_PERMS[currentRole] || ROLE_DEFAULT_PERMS.Staff), ...(empData?.permissions || {}) };
       state.activeView = "home";
       state.profile = {
         name: empData?.systemName || empData?.name || user.email || "",
@@ -1289,7 +1310,7 @@
       e.preventDefault();
       const systemName = document.getElementById("newStaffName").value.trim();
       const email = document.getElementById("newStaffEmail").value.trim();
-      const role = currentRole === "Owner" ? document.getElementById("newStaffRole").value : "Staff";
+      const role = isOwnerRole() ? normalizeRole(document.getElementById("newStaffRole").value) : "Staff";
       if (!systemName) return;
       const id = `s_${Date.now()}`;
       try {
@@ -1308,7 +1329,7 @@
       document.getElementById("editStaffName").value = s.systemName || "";
       document.getElementById("editStaffPhone").value = s.phone || "";
       document.getElementById("editStaffDob").value = s.dob || "";
-      const sel = document.getElementById("editStaffRole"); sel.value = s.role || "Staff"; sel.disabled = currentRole !== "Owner";
+      const sel = document.getElementById("editStaffRole"); sel.value = normalizeRole(s.role || "Staff"); sel.disabled = !isOwnerRole();
       document.getElementById("editStaffJobTitle").value = s.jobTitle || "";
       document.getElementById("staffEditModal").classList.remove("hidden");
     };
@@ -1317,7 +1338,7 @@
       e.preventDefault();
       const id = document.getElementById("editStaffId").value;
       const target = state.staff.find((s) => s.id === id); if (!target || !canManageTargetStaff(target)) return;
-      const nextRole = currentRole === "Owner" ? document.getElementById("editStaffRole").value : target.role;
+      const nextRole = isOwnerRole() ? normalizeRole(document.getElementById("editStaffRole").value) : normalizeRole(target.role);
       try {
         await updateDoc(doc(db, "employees", id), {
           systemName: document.getElementById("editStaffName").value.trim(),
@@ -1325,7 +1346,7 @@
           dob: document.getElementById("editStaffDob").value,
           role: nextRole,
           jobTitle: document.getElementById("editStaffJobTitle").value.trim(),
-          permissions: nextRole !== target.role ? { ...ROLE_DEFAULT_PERMS[nextRole] } : (target.permissions || { ...ROLE_DEFAULT_PERMS[nextRole] })
+          permissions: nextRole !== normalizeRole(target.role) ? { ...ROLE_DEFAULT_PERMS[nextRole] } : (target.permissions || { ...ROLE_DEFAULT_PERMS[nextRole] })
         });
         await logActivity("تعديل بيانات موظف", document.getElementById("editStaffName").value.trim());
         closeStaffEditModal(); showToast("تم الحفظ");
@@ -1333,12 +1354,13 @@
     };
     window.openStaffPermsModal = (id) => {
       const s = state.staff.find((x) => x.id === id); if (!s || !canManageTargetStaff(s)) return;
+      const sRole = normalizeRole(s.role || "Staff");
       document.getElementById("permsStaffId").value = s.id;
-      document.getElementById("permsMemberName").textContent = `${s.systemName || s.id} (${s.role})`;
-      const perms = s.permissions || ROLE_DEFAULT_PERMS[s.role] || {};
+      document.getElementById("permsMemberName").textContent = `${s.systemName || s.id} (${sRole})`;
+      const perms = s.permissions || ROLE_DEFAULT_PERMS[sRole] || {};
       document.getElementById("permsCheckboxes").innerHTML = PERM_LIST.map(([key, label]) => `
         <label class="sub-box p-2.5 flex items-center gap-2 text-xs font-bold cursor-pointer">
-          <input type="checkbox" data-perm="${key}" ${s.role === "Owner" ? "checked disabled" : (perms[key] ? "checked" : "")} /><span>${label}</span>
+          <input type="checkbox" data-perm="${key}" ${sRole === "Owner" ? "checked disabled" : (perms[key] ? "checked" : "")} /><span>${label}</span>
         </label>`).join("");
       document.getElementById("staffPermsModal").classList.remove("hidden");
     };
@@ -1348,7 +1370,7 @@
       const target = state.staff.find((s) => s.id === id); if (!target || !canManageTargetStaff(target)) return;
       const permissions = {};
       for (const cb of document.querySelectorAll("#permsCheckboxes input[type='checkbox']")) permissions[cb.dataset.perm] = cb.checked;
-      if (target.role === "Owner") Object.assign(permissions, ROLE_DEFAULT_PERMS.Owner);
+      if (normalizeRole(target.role) === "Owner") Object.assign(permissions, ROLE_DEFAULT_PERMS.Owner);
       try { await updateDoc(doc(db, "employees", id), { permissions }); await logActivity("تعديل صلاحيات", target.systemName || id); closeStaffPermsModal(); showToast("تم حفظ الصلاحيات"); }
       catch (err) { showToast(err.message || "فشل الحفظ"); }
     };
@@ -1360,7 +1382,7 @@
     window.toggleStaffActive = async (id) => {
       const m = state.staff.find((s) => s.id === id); if (!m) return;
       const isSelf = (m.uid && m.uid === currentAuthUser?.uid) || m.id === currentAuthUser?.uid;
-      if ((isSelf && m.role === "Owner") || !canManageTargetStaff(m)) return;
+      if ((isSelf && normalizeRole(m.role) === "Owner") || !canManageTargetStaff(m)) return;
       try { await updateDoc(doc(db, "employees", id), { active: m.active === false ? true : false }); }
       catch (err) { showToast(err.message || "فشل التحديث"); }
     };
@@ -1470,7 +1492,8 @@
       const costTotal = active.reduce((s, p) => s + Number(p.costPrice || 0) * Number(p.qty || 0), 0);
       const ret = active.reduce((s, p) => s + computeProductPricing(p).finalPrice * Number(p.qty || 0), 0);
       const pending = state.orders.filter((o) => o.status !== "completed" && o.status !== "مكتمل").length;
-      const onlineCount = state.staff.filter((s) => getStaffPresenceStatus(s) === "online").length;
+      const onlineMembers = state.staff.filter((s) => getStaffPresenceStatus(s) === "online");
+      const onlineCount = onlineMembers.length;
 
       if (cmd.includes("مين") || cmd.includes("من انا") || cmd.includes("من أنا") || cmd.includes("رتبتي")) {
         return `أنت: ${state.profile.name || currentAuthUser?.email || "موظف"}\nالرتبة: ${currentRole}`;
@@ -1479,7 +1502,7 @@
         const lines = state.staff.map((s) => {
           const st = getStaffPresenceStatus(s);
           const lbl = st === "online" ? "🟢 متصل الآن" : (st === "idle" ? "🟡 غير نشط" : "⚪ غير متصل");
-          return `• ${s.systemName || s.email || s.id} (${s.role || "Staff"}) ${lbl}`;
+          return `• ${s.systemName || s.email || s.id} (${normalizeRole(s.role || "Staff")}) ${lbl}`;
         }).join("\n");
         return `المتصلون الآن: ${formatNum(onlineCount)} من ${formatNum(state.staff.length)}\n${lines || "لا يوجد موظفون."}`;
       }
@@ -1542,8 +1565,8 @@
       const pending = state.orders.filter((o) => o.status !== "completed" && o.status !== "مكتمل").length;
       const exp = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
       const ret = active.reduce((s, p) => s + computeProductPricing(p).finalPrice * Number(p.qty || 0), 0);
-      const activeStaff = state.staff.filter((s) => s.active !== false).length;
-      const onlineCount = state.staff.filter((s) => getStaffPresenceStatus(s) === "online").length;
+      const onlineMembers = state.staff.filter((s) => getStaffPresenceStatus(s) === "online");
+      const onlineCount = onlineMembers.length;
       const low = active.filter((p) => p.qty <= p.minStock);
 
       document.getElementById("homeGreeting").textContent = `أهلاً بك${state.profile.name ? ` · ${state.profile.name}` : ""}`;
@@ -1551,13 +1574,14 @@
       document.getElementById("kpiStock").textContent = formatNum(active.length);
       document.getElementById("kpiExpenses").textContent = formatNum(exp, 2);
       document.getElementById("kpiRetail").textContent = formatNum(ret, 2);
-      document.getElementById("kpiStaff").textContent = `${formatNum(activeStaff)}/${formatNum(state.staff.length)}`;
+      document.getElementById("kpiStaff").textContent = `${formatNum(onlineCount)}/${formatNum(state.staff.length)}`;
       document.getElementById("homePricingBadge").textContent = `هامش عام: ${formatNum(state.settings?.globalMarkupPct ?? 35)}%`;
 
       const onlineEl = document.getElementById("ownerOnlineSummary");
-      if (currentRole === "Owner") {
+      if (isOwnerRole()) {
         onlineEl.classList.remove("hidden");
-        onlineEl.textContent = `متصل الآن: ${formatNum(onlineCount)}`;
+        const names = onlineMembers.map((m) => m.systemName || m.email || m.id).join("، ");
+        onlineEl.textContent = names ? `متصل الآن: ${names}` : `مسجل: ${formatNum(state.staff.length)}`;
       } else onlineEl.classList.add("hidden");
 
       const maxVal = Math.max(1, exp, ret);
@@ -1655,7 +1679,8 @@
       const list = state.staff.length ? state.staff : (currentAuthUser ? [{ id: currentAuthUser.uid, uid: currentAuthUser.uid, systemName: state.profile.name || currentAuthUser.email || currentAuthUser.uid, email: currentAuthUser.email || "", role: currentRole, jobTitle: state.profile.jobTitle || currentRole, active: true, isOnline: true }] : []);
       document.getElementById("staffList").innerHTML = list.map((s) => {
         const isSelf = (s.uid && s.uid === currentAuthUser?.uid) || s.id === currentAuthUser?.uid;
-        const protectedOwner = s.role === "Owner" && isSelf;
+        const sRole = normalizeRole(s.role || "Staff");
+        const protectedOwner = sRole === "Owner" && isSelf;
         const canManage = canManageTargetStaff(s);
         const age = calculateAge(s.dob);
         const status = getStaffPresenceStatus(s);
@@ -1665,7 +1690,7 @@
               <div class="min-w-0">
                 <div class="font-extrabold text-sm truncate">${escapeHtml(s.systemName || s.email || s.id)} ${isSelf ? `<span class="badge-plum ms-1">أنت</span>` : ""}</div>
                 <div class="text-xs mt-1 flex flex-wrap gap-2 items-center" style="color: var(--muted);">
-                  <span>${escapeHtml(s.role || "Staff")}</span>
+                  <span>${escapeHtml(sRole)}</span>
                   ${s.jobTitle ? `<span>· ${escapeHtml(s.jobTitle)}</span>` : ""}
                   ${presenceBadgeHtml(status)}
                   ${s.phone ? `<span>${escapeHtml(toEnDigits(s.phone))}</span>` : ""}
@@ -1687,7 +1712,7 @@
       const others = state.staff.filter((s) => (s.uid || s.id) !== currentAuthUser?.uid);
       if (!state.dmTargetId && others.length) state.dmTargetId = others[0].uid || others[0].id;
       sel.innerHTML = others.length
-        ? others.map((s) => `<option value="${escapeHtml(s.uid || s.id)}" ${(s.uid || s.id) === state.dmTargetId ? "selected" : ""}>${escapeHtml(s.systemName || s.email || s.id)} (${escapeHtml(s.role || "Staff")})</option>`).join("")
+        ? others.map((s) => `<option value="${escapeHtml(s.uid || s.id)}" ${(s.uid || s.id) === state.dmTargetId ? "selected" : ""}>${escapeHtml(s.systemName || s.email || s.id)} (${escapeHtml(normalizeRole(s.role || "Staff"))})</option>`).join("")
         : `<option value="">لا يوجد موظفون آخرون</option>`;
 
       const msgs = getFilteredMessages();
