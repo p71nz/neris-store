@@ -10,6 +10,7 @@
   <title>NERIS CLOUD | نيريس</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -54,17 +55,22 @@
       --shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; font-variant-numeric: tabular-nums lining-nums; }
 
     html, body {
       margin: 0;
-      font-family: "Tajawal", "Inter", system-ui, sans-serif;
+      font-family: "Inter", "Tajawal", system-ui, sans-serif;
       background: var(--sand-bg);
       color: var(--text);
       min-height: 100vh;
       transition: background-color 0.25s ease, color 0.25s ease;
       overflow-x: clip;
       max-width: 100%;
+    }
+
+    input, select, textarea, option {
+      font-family: "Inter", "Tajawal", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums lining-nums;
     }
 
     #mainApp, section, .card-box, .sub-box { min-width: 0; max-width: 100%; }
@@ -106,7 +112,6 @@
 
     .modal-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(12, 8, 11, 0.72); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px; }
 
-    /* Frameless Hollow Ring AI Trigger (no circle backdrop) */
     .ai-ring-fab {
       position: fixed;
       left: 20px;
@@ -166,13 +171,31 @@
         <button type="button" onclick="toggleTheme()" id="themeBtn" class="btn-soft px-2.5 sm:px-3 py-2 text-xs font-bold" title="Theme">☀</button>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0 relative">
         <div class="text-xs sm:text-base font-extrabold tracking-wide flex items-center gap-1.5 min-w-0 truncate">
           <span style="color: var(--plum);" class="shrink-0">NERIS CLOUD</span>
           <span style="color: var(--muted);" class="shrink-0">/</span>
           <span id="breadcrumbLabel" class="truncate">الرئيسية</span>
           <span id="cloudStatusBadge" class="badge-sage ms-1 shrink-0 hidden sm:inline-flex">غير متصل</span>
         </div>
+
+        <div class="relative shrink-0">
+          <button type="button" id="bellBtn" onclick="toggleNotifMenu(event)" class="btn-soft p-2.5 shrink-0 relative" aria-label="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span id="bellUnreadBadge" class="hidden badge-unread absolute -top-1.5 -end-1.5" style="min-width:18px;height:18px;font-size:10px;padding:0 4px;">0</span>
+          </button>
+          <div id="notifMenu" class="hidden card-box absolute top-12 inset-inline-end-0 w-72 p-3 z-50 space-y-2">
+            <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--border);">
+              <span class="text-xs font-extrabold">الإشعارات والتنبيهات</span>
+              <button type="button" onclick="navigateTo('messages')" class="text-[11px] font-bold" style="color: var(--plum);">فتح المحادثات</button>
+            </div>
+            <div id="notifList" class="space-y-1.5 max-h-60 overflow-y-auto text-xs"></div>
+          </div>
+        </div>
+
         <button type="button" onclick="toggleDrawer(true)" class="btn-soft p-2.5 shrink-0 relative" aria-label="Menu">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
@@ -222,30 +245,25 @@
     </div>
   </aside>
 
-  <!-- 3D Interactive Welcome Gate (Ring -> Bouquet -> Bracelet -> Necklace + Star Burst) -->
+  <!-- 3D Welcome Gate (Ring, Ruby Necklace, Bracelet, Flower Necklace -> Star Morph & Burst) -->
   <section id="welcomeGate" class="max-w-lg mx-auto px-4 py-10 view-enter">
     <div class="card-box p-7 text-center space-y-5 relative overflow-hidden">
-      <div id="welcome3dHost" class="relative mx-auto w-full h-60 rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing" style="touch-action: none;"></div>
+      <div id="welcome3dHost" class="relative mx-auto w-full h-64 rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing" style="touch-action: none; background: radial-gradient(circle at 50% 42%, rgba(255, 59, 92, 0.2), rgba(18, 13, 16, 0.96) 72%);"></div>
 
       <div class="flex items-center justify-center gap-1.5 flex-wrap">
-        <button type="button" onclick="setShowcaseStage(0)" class="btn-soft px-2.5 py-1 text-xs">خاتم</button>
-        <button type="button" onclick="setShowcaseStage(1)" class="btn-soft px-2.5 py-1 text-xs">باقة ورد</button>
-        <button type="button" onclick="setShowcaseStage(2)" class="btn-soft px-2.5 py-1 text-xs">أسورة</button>
-        <button type="button" onclick="setShowcaseStage(3)" class="btn-soft px-2.5 py-1 text-xs">عقد</button>
+        <button type="button" onclick="morphToPiece(0)" class="btn-soft px-2.5 py-1 text-xs">خاتم 3D</button>
+        <button type="button" onclick="morphToPiece(1)" class="btn-soft px-2.5 py-1 text-xs">قلادة ياقوت 3D</button>
+        <button type="button" onclick="morphToPiece(2)" class="btn-soft px-2.5 py-1 text-xs">إسوارة 3D</button>
+        <button type="button" onclick="morphToPiece(3)" class="btn-soft px-2.5 py-1 text-xs">قلادة وردة 3D</button>
         <button type="button" onclick="triggerStarBurst(true)" class="btn-plum px-2.5 py-1 text-xs">✦ نجمة وانفجار</button>
       </div>
 
-      <div class="grid grid-cols-4 gap-1.5 text-[11px]">
-        <label class="btn-soft py-1.5 px-1.5 cursor-pointer truncate">صورة خاتم<input type="file" accept="image/*" class="hidden" onchange="applyShowcaseTexture('ring', this.files[0])" /></label>
-        <label class="btn-soft py-1.5 px-1.5 cursor-pointer truncate">صورة باقة<input type="file" accept="image/*" class="hidden" onchange="applyShowcaseTexture('bouquet', this.files[0])" /></label>
-        <label class="btn-soft py-1.5 px-1.5 cursor-pointer truncate">صورة أسورة<input type="file" accept="image/*" class="hidden" onchange="applyShowcaseTexture('bracelet', this.files[0])" /></label>
-        <label class="btn-soft py-1.5 px-1.5 cursor-pointer truncate">صورة عقد<input type="file" accept="image/*" class="hidden" onchange="applyShowcaseTexture('necklace', this.files[0])" /></label>
-      </div>
+      <div id="showcasePieceCaption" class="text-xs font-extrabold" style="color: var(--amber);">القطعة 1/4: خاتم الياقوت الذهبي 3D</div>
 
       <div class="space-y-2">
         <span data-i18n="welcome_badge" class="badge-plum">NERIS CLOUD · بوابة المجوهرات</span>
         <h1 data-i18n="welcome_title" class="text-2xl sm:text-3xl font-extrabold">أهلاً بك في نيريس</h1>
-        <p data-i18n="welcome_desc" class="text-sm" style="color: var(--muted);">إدارة المخزون، الجرد الدوري، التسعير، والمحادثات الداخلية في مكان واحد.</p>
+        <p data-i18n="welcome_desc" class="text-sm" style="color: var(--muted);">مجسمات 3D لمنتجاتك (خاتم، قلادة ياقوت، إسوارة، قلادة وردة) تتحول إلى نجمة وتنفجر للقطعة التالية.</p>
       </div>
       <button type="button" data-i18n="welcome_cta" onclick="showLoginForm()" class="btn-plum w-full py-3.5 text-sm">تسجيل الدخول إلى النظام</button>
     </div>
@@ -306,12 +324,14 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="card-box p-5 lg:col-span-2">
-          <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+        <div class="card-box p-5 lg:col-span-2 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
             <h2 data-i18n="chart_title" class="text-base font-extrabold">المصروفات مقابل قيمة البيع المتوقعة</h2>
             <span id="homePricingBadge" class="badge-sage">هامش عام: 35%</span>
           </div>
-          <div id="homeChartContainer" class="space-y-4"></div>
+          <div class="relative w-full h-64">
+            <canvas id="homeChartCanvas"></canvas>
+          </div>
         </div>
         <div class="card-box p-5 flex flex-col">
           <div class="flex items-center justify-between mb-3">
@@ -477,7 +497,7 @@
         <div class="flex items-center justify-between border-b pb-3 flex-wrap gap-2" style="border-color: var(--border);">
           <div>
             <h2 data-i18n="msg_title" class="text-xl font-extrabold">المحادثات الداخلية</h2>
-            <p data-i18n="msg_sub" class="text-xs" style="color: var(--muted);">جروب تلقائي لكل الموظفين + رسائل خاصة مع مؤشر القراءة وتنبيه صوتي</p>
+            <p data-i18n="msg_sub" class="text-xs" style="color: var(--muted);">جروب تلقائي لكل الموظفين + رسائل خاصة مع إمكانية حذف الرسالة ومؤشر القراءة</p>
           </div>
           <div class="flex gap-2">
             <button type="button" id="chatTabGroup" onclick="switchChatChannel('group')" class="btn-plum px-3.5 py-1.5 text-xs">الجروب العام</button>
@@ -629,7 +649,7 @@
     </section>
   </main>
 
-  <!-- Modals (Product, Custom Pricing, Staff Edit, Staff Perms, Logout) -->
+  <!-- Modals -->
   <div id="productModal" class="modal-overlay hidden" onclick="if(event.target===this)closeProductModal()">
     <div class="card-box w-full max-w-lg p-6 space-y-4">
       <div class="flex items-center justify-between"><h3 id="productModalTitle" class="text-lg font-extrabold">إضافة منتج</h3><button type="button" onclick="closeProductModal()" class="btn-soft px-3 py-1 text-sm">✕</button></div>
@@ -720,7 +740,6 @@
     </div>
   </div>
 
-  <!-- Frameless Hollow Ring AI Trigger (no circle backdrop, omni-directional drag + swipe-right hide) -->
   <button id="aiFab" type="button" class="ai-ring-fab hidden" aria-label="Neris AI">
     <svg viewBox="0 0 84 84" class="w-full h-full overflow-visible">
       <defs>
@@ -735,7 +754,6 @@
     </svg>
   </button>
 
-  <!-- Free-moving AI Drawer -->
   <div id="aiDrawer" class="ai-drawer card-box hidden">
     <div id="aiDrawerHeader" class="px-4 py-3 border-b flex items-center justify-between cursor-move" style="border-color: var(--border); background: var(--sand-surface); touch-action: none;">
       <div class="flex items-center gap-2"><span class="badge-plum">Neris AI</span><span data-i18n="ai_sub" class="text-xs font-bold">مساعد العمليات والتنفيذ</span></div>
@@ -763,7 +781,7 @@
     import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp, arrayUnion, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "neris_cloud_os_v10";
+    const STORAGE_KEY = "neris_cloud_os_v11";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const CLOUD_NAME = "tmt7liiv";
     const UPLOAD_PRESET = "neris_products_upload";
@@ -781,7 +799,7 @@
         nav_trash: "سلة المحذوفات", hide_ai: "إخفاء AI", show_ai: "إظهار AI",
         reset_demo: "إعادة ضبط العرض المحلي", logout: "تسجيل الخروج",
         welcome_badge: "NERIS CLOUD · بوابة المجوهرات", welcome_title: "أهلاً بك في نيريس",
-        welcome_desc: "تحريك 3D حر 360° وتحوّل بين الخاتم والباقة والأسورة والعقد والنجمة.",
+        welcome_desc: "مجسمات 3D لمنتجاتك (خاتم، قلادة ياقوت، إسوارة، قلادة وردة) تتحول إلى نجمة وتنفجر للقطعة التالية.",
         welcome_cta: "تسجيل الدخول إلى النظام", login_title: "مرحباً بك في NERIS CLOUD",
         login_desc: "سجّل الدخول لمتابعة المخزون، التجهيز، والمصروفات",
         email_label: "البريد الإلكتروني", pass_label: "كلمة المرور", login_btn: "دخول إلى النظام",
@@ -802,7 +820,7 @@
         exp_submit: "تسجيل المصروف", exp_log_title: "سجل المصروفات",
         staff_title: "فريق العمل والصلاحيات", staff_sub: "إدارة الحسابات والرتب والصلاحيات",
         staff_add: "+ إضافة", refresh_list: "تحديث القائمة",
-        msg_title: "المحادثات الداخلية", msg_sub: "جروب تلقائي لكل الموظفين + رسائل خاصة مع مؤشر القراءة وتنبيه صوتي",
+        msg_title: "المحادثات الداخلية", msg_sub: "جروب تلقائي لكل الموظفين + رسائل خاصة مع إمكانية حذف الرسالة ومؤشر القراءة",
         chat_group: "الجروب العام", chat_dm: "رسائل خاصة", dm_choose: "اختر الموظف:", send_btn: "إرسال",
         seen_by: "قرأها", not_seen_by: "لم يقرأها", no_msgs: "لا توجد رسائل في هذه القناة بعد",
         set_title: "إعدادات المتجر والأسعار العامة", set_sub: "تحكم في نسبة الربح العامة، الخصم الشامل، وجدولة الجرد الدوري",
@@ -839,7 +857,7 @@
         nav_trash: "Trash", hide_ai: "Hide AI", show_ai: "Show AI",
         reset_demo: "Reset Local View", logout: "Sign Out",
         welcome_badge: "NERIS CLOUD · Jewelry Portal", welcome_title: "Welcome to Neris",
-        welcome_desc: "Free 360° 3D rotation & morphing between ring, bouquet, bracelet, necklace & star.",
+        welcome_desc: "3D models of your pieces (ring, ruby necklace, bracelet, flower necklace) morph into a star & burst to the next piece.",
         welcome_cta: "Sign In to System", login_title: "Welcome to NERIS CLOUD",
         login_desc: "Sign in to manage inventory, dispatch orders, and expenses",
         email_label: "Email Address", pass_label: "Password", login_btn: "Sign In",
@@ -860,7 +878,7 @@
         exp_submit: "Record Expense", exp_log_title: "Expenses Log",
         staff_title: "Staff & Permissions", staff_sub: "Manage accounts, roles, and access permissions",
         staff_add: "+ Add", refresh_list: "Refresh List",
-        msg_title: "Internal Messages", msg_sub: "Team group + direct messages with read receipts and sound alert",
+        msg_title: "Internal Messages", msg_sub: "Team group + direct messages with delete option and read receipts",
         chat_group: "Team Group", chat_dm: "Direct Messages", dm_choose: "Choose member:", send_btn: "Send",
         seen_by: "Seen by", not_seen_by: "Not seen by", no_msgs: "No messages in this channel yet",
         set_title: "Store & Global Pricing Settings", set_sub: "Control global markup, store-wide discount, and periodic audit schedule",
@@ -936,6 +954,7 @@
     let currentAuthUser = null, currentRole = "Owner", currentPerms = { ...ROLE_DEFAULT_PERMS.Owner };
     let authSeq = 0, toastTimer = null, aiReturnTimer = null, cloudConnected = false, unsubs = [];
     let seenMsgIds = new Set(), messagesInitialized = false, showLoginCard = false;
+    let homeChartInstance = null;
 
     const t = (key) => I18N[state.lang]?.[key] ?? I18N.ar[key] ?? key;
     const toEnDigits = (v) => String(v ?? "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
@@ -975,14 +994,50 @@
       return { cost, markupPct, basePrice, discountPct, finalPrice, unitProfit, totalProfit };
     }
 
-    function getNextAuditInfo() {
-      const months = Number(state.settings?.auditIntervalMonths || 6);
-      const baseStr = state.settings?.lastAuditDate || new Date().toISOString().slice(0, 10);
-      const d = new Date(`${baseStr}T00:00:00`);
-      if (Number.isNaN(d.getTime())) return { months, nextDate: "—", isDue: false };
-      d.setMonth(d.getMonth() + months);
-      const nextDate = d.toISOString().slice(0, 10);
-      return { months, nextDate: toEnDigits(nextDate), isDue: Boolean(state.settings?.lastAuditDate) && new Date() >= d };
+    function renderHomeChart(expTotal, retailTotal, profitTotal) {
+      const canvas = document.getElementById("homeChartCanvas");
+      if (!canvas || !window.Chart) return;
+      const textColor = state.dark ? "#F7F1EE" : "#251920";
+      const gridColor = state.dark ? "rgba(226,198,210,0.12)" : "rgba(94,58,76,0.12)";
+      const labels = state.lang === "en" ? ["Expenses (SAR)", "Est. Retail Value", "Est. Profit"] : ["المصروفات (SAR)", "قيمة البيع المتوقعة", "الربح المتوقع"];
+      const dataValues = [Number(expTotal.toFixed(2)), Number(retailTotal.toFixed(2)), Number(profitTotal.toFixed(2))];
+
+      if (homeChartInstance) {
+        homeChartInstance.data.labels = labels;
+        homeChartInstance.data.datasets[0].data = dataValues;
+        homeChartInstance.options.plugins.legend.labels.color = textColor;
+        homeChartInstance.options.scales.x.ticks.color = textColor;
+        homeChartInstance.options.scales.y.ticks.color = textColor;
+        homeChartInstance.options.scales.y.grid.color = gridColor;
+        homeChartInstance.update();
+        return;
+      }
+
+      homeChartInstance = new Chart(canvas, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: state.lang === "en" ? "Amount (SAR)" : "المبلغ (SAR)",
+            data: dataValues,
+            backgroundColor: ["#E66A73", "#7FA08A", "#B87B97"],
+            borderRadius: 10,
+            maxBarThickness: 68
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false, labels: { color: textColor } },
+            tooltip: { callbacks: { label: (ctx) => `${formatNum(ctx.parsed.y, 2)} SAR` } }
+          },
+          scales: {
+            x: { ticks: { color: textColor, font: { weight: "bold" } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: textColor, callback: (v) => formatNum(v, 0) }, grid: { color: gridColor } }
+          }
+        }
+      });
     }
 
     async function logActivity(action, details = "") {
@@ -1021,61 +1076,123 @@
     }
     function daysLeft(deletedAt) { return deletedAt ? Math.max(0, Math.ceil((Number(deletedAt) + THIRTY_DAYS_MS - Date.now()) / 86400000)) : 30; }
 
-    /* Three.js 3D Interactive Showcase */
-    let scene, camera, renderer, rootGroup, ringGroup, bouquetGroup, braceletGroup, necklaceGroup, starBurstGroup, burstVel = [], stageIdx = 0, burstFrames = 0;
+    /* Three.js 3D Jewelry System (Ring, Ruby Pendant Necklace, Ruby/Emerald Bracelet, Flower Pendant Necklace -> Star Morph & Burst) */
+    const PIECE_CAPTIONS = [
+      "القطعة 1/4: خاتم الياقوت الذهبي 3D",
+      "القطعة 2/4: قلادة الياقوت المرصعة 3D",
+      "القطعة 3/4: إسوارة الياقوت والزمرد 3D",
+      "القطعة 4/4: قلادة الوردة الذهبية 3D"
+    ];
+
+    let scene, camera, renderer, rootGroup, pieceGroups = [], starCore, burstGroup, burstVel = [];
+    let currentPieceIdx = 0, morphPhase = "idle", morphT = 0, autoCycleTimer = null;
+
+    function buildStarGeometry() {
+      const shape = new THREE.Shape();
+      const pts = 5, outerR = 1.45, innerR = 0.56;
+      for (let i = 0; i < pts * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / pts - Math.PI / 2;
+        const x = Math.cos(a) * r, y = Math.sin(a) * r;
+        if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+      }
+      shape.closePath();
+      return new THREE.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 2 });
+    }
+
     function init3DShowcase() {
       const host = document.getElementById("welcome3dHost");
       if (!host || !window.THREE) return;
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(42, host.clientWidth / Math.max(1, host.clientHeight), 0.1, 100);
-      camera.position.set(0, 0.35, 5.4);
+      camera.position.set(0, 0.25, 5.4);
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(host.clientWidth, host.clientHeight);
       renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       host.innerHTML = ""; host.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 1.15));
-      const key = new THREE.DirectionalLight(0xffe6b8, 2.3); key.position.set(3, 5, 4); scene.add(key);
-      const ruby = new THREE.PointLight(0xff3b5c, 3.2, 12); ruby.position.set(-2.5, 1.5, 3); scene.add(ruby);
+      scene.add(new THREE.AmbientLight(0xffffff, 1.25));
+      const key = new THREE.DirectionalLight(0xffe6b8, 2.5); key.position.set(3, 5, 4); scene.add(key);
+      const rubyLight = new THREE.PointLight(0xff3b5c, 3.6, 12); rubyLight.position.set(-2.2, 1.2, 3); scene.add(rubyLight);
+      const emeraldLight = new THREE.PointLight(0x10b981, 1.8, 10); emeraldLight.position.set(2.5, -1, 2.5); scene.add(emeraldLight);
 
       rootGroup = new THREE.Group(); scene.add(rootGroup);
-      const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9ad58, metalness: 0.88, roughness: 0.22 });
-      const rubyMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, metalness: 0.35, roughness: 0.15, emissive: 0x450514 });
 
-      ringGroup = new THREE.Group();
-      const band = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.2, 24, 64), goldMat);
-      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), rubyMat); gem.position.set(0, 1.34, 0);
-      ringGroup.add(band, gem); rootGroup.add(ringGroup);
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9ad58, metalness: 0.9, roughness: 0.2 });
+      const rubyMat = new THREE.MeshStandardMaterial({ color: 0xc8102e, metalness: 0.35, roughness: 0.12, emissive: 0x3b040f });
+      const emeraldMat = new THREE.MeshStandardMaterial({ color: 0x059669, metalness: 0.4, roughness: 0.16 });
+      const diamondMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.15, roughness: 0.05, emissive: 0x333333 });
 
-      bouquetGroup = new THREE.Group();
-      for (let i = 0; i < 9; i++) {
-        const rose = new THREE.Mesh(new THREE.DodecahedronGeometry(0.34, 0), i % 2 ? rubyMat : goldMat);
-        const a = (i / 8) * Math.PI * 2;
-        rose.position.set(i === 0 ? 0 : Math.cos(a) * 0.78, i === 0 ? 0.35 : Math.sin(a) * 0.68, (i % 3) * 0.14);
-        bouquetGroup.add(rose);
+      // 0: Marquise Ruby Ring with side diamonds
+      const ringGroup = new THREE.Group();
+      const band = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.17, 24, 64), goldMat);
+      const marquise = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), rubyMat);
+      marquise.scale.set(0.75, 1.25, 0.65); marquise.position.set(0, 1.32, 0);
+      const dL = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), diamondMat); dL.position.set(-0.42, 1.22, 0);
+      const dR = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), diamondMat); dR.position.set(0.42, 1.22, 0);
+      ringGroup.add(band, marquise, dL, dR);
+
+      // 1: Ruby Halo Pendant Necklace
+      const rubyNecklace = new THREE.Group();
+      const chain1 = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.045, 14, 64, Math.PI * 1.55), goldMat);
+      chain1.rotation.z = Math.PI * 0.72; chain1.position.y = 0.35;
+      const centerRuby = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 24), rubyMat);
+      centerRuby.scale.set(0.85, 1.15, 0.65); centerRuby.position.set(0, -0.95, 0.1);
+      rubyNecklace.add(chain1, centerRuby);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const halo = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), diamondMat);
+        halo.position.set(Math.cos(a) * 0.48, -0.95 + Math.sin(a) * 0.56, 0.1);
+        rubyNecklace.add(halo);
       }
-      bouquetGroup.visible = false; rootGroup.add(bouquetGroup);
 
-      braceletGroup = new THREE.Group();
-      const br = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.13, 18, 64), goldMat);
-      br.rotation.x = Math.PI / 2.3; braceletGroup.add(br);
-      braceletGroup.visible = false; rootGroup.add(braceletGroup);
+      // 2: Ruby & Emerald Link Bracelet
+      const braceletGroup = new THREE.Group();
+      const linkCount = 8;
+      for (let i = 0; i < linkCount; i++) {
+        const a = (i / linkCount) * Math.PI * 2;
+        const x = Math.cos(a) * 1.25, y = Math.sin(a) * 0.92, z = Math.sin(a) * 0.35;
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), rubyMat); gem.position.set(x, y, z);
+        const leaf = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), emeraldMat);
+        leaf.scale.set(1.5, 0.5, 0.6); leaf.position.set(Math.cos(a + 0.38) * 1.25, Math.sin(a + 0.38) * 0.92, z);
+        braceletGroup.add(gem, leaf);
+      }
+      const brRing = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.06, 14, 64), goldMat);
+      brRing.scale.set(1.12, 0.82, 1); braceletGroup.add(brRing);
 
-      necklaceGroup = new THREE.Group();
-      const nc = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.075, 16, 64, Math.PI * 1.45), goldMat);
-      nc.rotation.z = Math.PI * 0.78;
-      const pendant = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0), rubyMat); pendant.position.set(0, -1.48, 0);
-      necklaceGroup.add(nc, pendant); necklaceGroup.visible = false; rootGroup.add(necklaceGroup);
+      // 3: Flower Pendant Necklace
+      const flowerNecklace = new THREE.Group();
+      const chain2 = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.045, 14, 64, Math.PI * 1.55), goldMat);
+      chain2.rotation.z = Math.PI * 0.72; chain2.position.y = 0.35;
+      flowerNecklace.add(chain2);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const petal = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), i % 2 ? diamondMat : goldMat);
+        petal.scale.set(0.65, 1.35, 0.45);
+        petal.position.set(Math.cos(a) * 0.34, -0.95 + Math.sin(a) * 0.34, 0.12);
+        petal.rotation.z = a - Math.PI / 2;
+        flowerNecklace.add(petal);
+      }
 
-      starBurstGroup = new THREE.Group();
-      for (let i = 0; i < 28; i++) {
-        const p = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), i % 2 ? rubyMat : goldMat);
-        starBurstGroup.add(p);
+      pieceGroups = [ringGroup, rubyNecklace, braceletGroup, flowerNecklace];
+      pieceGroups.forEach((g, idx) => { g.visible = idx === 0; rootGroup.add(g); });
+
+      const starGeo = buildStarGeometry(); starGeo.center();
+      const starMat = new THREE.MeshStandardMaterial({ color: 0xff3b5c, emissive: 0xffe5a6, emissiveIntensity: 0.9, metalness: 0.75, roughness: 0.15 });
+      starCore = new THREE.Mesh(starGeo, starMat);
+      starCore.visible = false;
+      rootGroup.add(starCore);
+
+      burstGroup = new THREE.Group();
+      for (let i = 0; i < 42; i++) {
+        const p = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), i % 3 === 0 ? rubyMat : (i % 3 === 1 ? emeraldMat : goldMat));
+        burstGroup.add(p);
         burstVel.push(new THREE.Vector3());
       }
-      starBurstGroup.visible = false; rootGroup.add(starBurstGroup);
+      burstGroup.visible = false;
+      rootGroup.add(burstGroup);
 
-      let dragging = false, px = 0, py = 0, vx = 0.009, vy = 0.004;
+      let dragging = false, px = 0, py = 0, vx = 0.01, vy = 0.003;
       host.addEventListener("pointerdown", (e) => { dragging = true; px = e.clientX; py = e.clientY; host.setPointerCapture(e.pointerId); });
       host.addEventListener("pointermove", (e) => {
         if (!dragging) return;
@@ -1085,42 +1202,60 @@
       });
       host.addEventListener("pointerup", () => { dragging = false; });
 
-      setInterval(() => { if (!dragging) triggerStarBurst(true); }, 6500);
+      clearInterval(autoCycleTimer);
+      autoCycleTimer = setInterval(() => { if (!dragging && morphPhase === "idle") triggerStarBurst(true); }, 6200);
 
       (function animate() {
         requestAnimationFrame(animate);
         if (!dragging) { rootGroup.rotation.y += vx; rootGroup.rotation.x += vy; vx = vx * 0.985 + 0.004 * 0.015; vy *= 0.96; }
-        if (burstFrames > 0) {
-          burstFrames--;
-          starBurstGroup.children.forEach((m, i) => { m.position.add(burstVel[i]); m.scale.multiplyScalar(0.95); });
-          if (burstFrames === 0) starBurstGroup.visible = false;
+
+        if (morphPhase === "toStar") {
+          morphT += 0.06;
+          const s = Math.max(0.01, 1 - morphT);
+          pieceGroups[currentPieceIdx].scale.setScalar(s);
+          starCore.visible = true;
+          starCore.scale.setScalar(Math.min(1.25, morphT * 1.35));
+          starCore.rotation.z += 0.14;
+          if (morphT >= 1) {
+            pieceGroups[currentPieceIdx].visible = false;
+            pieceGroups[currentPieceIdx].scale.setScalar(1);
+            currentPieceIdx = (currentPieceIdx + 1) % pieceGroups.length;
+            document.getElementById("showcasePieceCaption").textContent = PIECE_CAPTIONS[currentPieceIdx];
+            starCore.visible = false;
+            burstGroup.visible = true;
+            burstGroup.children.forEach((m, i) => {
+              m.position.set(0, 0, 0); m.scale.setScalar(1.2);
+              burstVel[i].set((Math.random() - 0.5) * 0.28, (Math.random() - 0.5) * 0.28, (Math.random() - 0.5) * 0.28);
+            });
+            morphPhase = "burst"; morphT = 0;
+          }
+        } else if (morphPhase === "burst") {
+          morphT += 0.045;
+          burstGroup.children.forEach((m, i) => { m.position.add(burstVel[i]); m.scale.multiplyScalar(0.95); });
+          if (morphT >= 0.45) {
+            pieceGroups[currentPieceIdx].visible = true;
+            pieceGroups[currentPieceIdx].scale.setScalar(0.35 + morphT * 1.4);
+          }
+          if (morphT >= 1) {
+            pieceGroups[currentPieceIdx].scale.setScalar(1);
+            burstGroup.visible = false;
+            morphPhase = "idle"; morphT = 0;
+          }
         }
         renderer.render(scene, camera);
       })();
     }
-    window.setShowcaseStage = (idx) => {
-      stageIdx = idx % 4;
-      if (!ringGroup) return;
-      ringGroup.visible = stageIdx === 0; bouquetGroup.visible = stageIdx === 1;
-      braceletGroup.visible = stageIdx === 2; necklaceGroup.visible = stageIdx === 3;
+
+    window.morphToPiece = (idx) => {
+      if (!pieceGroups.length || morphPhase !== "idle") return;
+      currentPieceIdx = ((idx % pieceGroups.length) + pieceGroups.length) % pieceGroups.length;
+      pieceGroups.forEach((g, i) => { g.visible = i === currentPieceIdx; g.scale.setScalar(1); });
+      document.getElementById("showcasePieceCaption").textContent = PIECE_CAPTIONS[currentPieceIdx];
     };
     window.triggerStarBurst = (advance = false) => {
-      if (!starBurstGroup) return;
-      rootGroup.scale.set(0.32, 0.32, 0.32);
-      setTimeout(() => rootGroup.scale.set(1, 1, 1), 160);
-      starBurstGroup.visible = true; burstFrames = 38;
-      starBurstGroup.children.forEach((m, i) => { m.position.set(0, 0, 0); m.scale.set(1, 1, 1); burstVel[i].set((Math.random() - 0.5) * 0.22, (Math.random() - 0.5) * 0.22, (Math.random() - 0.5) * 0.22); });
-      if (advance) setShowcaseStage(stageIdx + 1);
-    };
-    window.applyShowcaseTexture = (kind, file) => {
-      if (!file || !window.THREE) return;
-      const url = URL.createObjectURL(file);
-      new THREE.TextureLoader().load(url, (tex) => {
-        const mat = new THREE.MeshStandardMaterial({ map: tex, metalness: 0.32, roughness: 0.28, side: THREE.DoubleSide });
-        const target = kind === "ring" ? ringGroup : (kind === "bouquet" ? bouquetGroup : (kind === "bracelet" ? braceletGroup : necklaceGroup));
-        target?.traverse((obj) => { if (obj.isMesh) obj.material = mat; });
-        showToast("تم تطبيق صورة المنتج على المجسم 3D");
-      });
+      if (!starCore || morphPhase !== "idle") return;
+      if (!advance) currentPieceIdx = (currentPieceIdx + pieceGroups.length - 1) % pieceGroups.length;
+      morphPhase = "toStar"; morphT = 0;
     };
 
     /* Omni-directional Drag for AI Ring Trigger & Panel */
@@ -1176,12 +1311,13 @@
 
     window.showLoginForm = () => { showLoginCard = true; document.getElementById("loginEmail").value = ""; document.getElementById("loginPass").value = ""; syncAuthGate(); };
     window.showWelcomeScreen = () => { showLoginCard = false; syncAuthGate(); };
-    window.toggleTheme = () => { state.dark = !state.dark; savePrefs(); applyI18n(); };
+    window.toggleTheme = () => { state.dark = !state.dark; savePrefs(); applyI18n(); renderAll(); };
     window.toggleLang = () => { state.lang = state.lang === "ar" ? "en" : "ar"; savePrefs(); applyI18n(); renderAll(); };
-    window.toggleAccountMenu = (e) => { e.stopPropagation(); document.getElementById("accountMenu").classList.toggle("hidden"); };
-    document.addEventListener("click", () => document.getElementById("accountMenu")?.classList.add("hidden"));
-    window.toggleDrawer = (open) => { document.getElementById("accountMenu").classList.add("hidden"); document.getElementById("drawer").classList.toggle("closed", !open); document.getElementById("backdrop").classList.toggle("hidden", !open); };
-    window.closeAllOverlays = () => { document.getElementById("accountMenu").classList.add("hidden"); document.getElementById("drawer").classList.add("closed"); document.getElementById("backdrop").classList.add("hidden"); document.getElementById("aiDrawer").classList.add("hidden"); };
+    window.toggleAccountMenu = (e) => { e.stopPropagation(); document.getElementById("notifMenu").classList.add("hidden"); document.getElementById("accountMenu").classList.toggle("hidden"); };
+    window.toggleNotifMenu = (e) => { e.stopPropagation(); document.getElementById("accountMenu").classList.add("hidden"); renderNotificationsMenu(); document.getElementById("notifMenu").classList.toggle("hidden"); };
+    document.addEventListener("click", () => { document.getElementById("accountMenu")?.classList.add("hidden"); document.getElementById("notifMenu")?.classList.add("hidden"); });
+    window.toggleDrawer = (open) => { document.getElementById("accountMenu").classList.add("hidden"); document.getElementById("notifMenu").classList.add("hidden"); document.getElementById("drawer").classList.toggle("closed", !open); document.getElementById("backdrop").classList.toggle("hidden", !open); };
+    window.closeAllOverlays = () => { document.getElementById("accountMenu").classList.add("hidden"); document.getElementById("notifMenu").classList.add("hidden"); document.getElementById("drawer").classList.add("closed"); document.getElementById("backdrop").classList.add("hidden"); document.getElementById("aiDrawer").classList.add("hidden"); };
     window.toggleAiHidden = () => { state.aiHidden = !state.aiHidden; savePrefs(); syncAuthGate(); applyI18n(); };
     window.toggleAiDrawer = () => { if (!currentAuthUser || state.aiHidden) return; applyAiPosition(); document.getElementById("aiDrawer").classList.toggle("hidden"); renderAiHistory(); };
 
@@ -1230,7 +1366,7 @@
 
     window.refreshStaffFromCloud = async () => {
       if (!currentAuthUser) return;
-      try { const snap = await getDocs(collection(db, "employees")); state.staff = snap.docs.map((d) => ({ id: d.id, uid: d.data()?.uid || d.id, ...d.data() })); renderStaff(); renderStore(); renderHome(); renderMessages(); showToast(`تم تحديث القائمة (${state.staff.length})`); } catch (err) { showToast(err.message || "تعذر جلب الموظفين"); }
+      try { const snap = await getDocs(collection(db, "employees")); state.staff = snap.docs.map((d) => ({ id: d.id, uid: d.data()?.uid || d.id, ...d.data() })); renderStaff(); renderStore(); renderHome(); renderMessages(); showToast(`تم تحديث القائمة (${formatNum(state.staff.length)})`); } catch (err) { showToast(err.message || "تعذر جلب الموظفين"); }
     };
 
     function bindFirestoreListeners() {
@@ -1250,7 +1386,7 @@
         state.staff = snap.docs.map((d) => ({ id: d.id, uid: d.data()?.uid || d.id, ...d.data() }));
         const me = state.staff.find((s) => s.uid === currentAuthUser?.uid || s.id === currentAuthUser?.uid);
         if (me) { currentRole = normalizeRole(me.role || currentRole); currentPerms = isOwnerRole() ? { ...ROLE_DEFAULT_PERMS.Owner } : { ...(ROLE_DEFAULT_PERMS[currentRole] || ROLE_DEFAULT_PERMS.Staff), ...(me.permissions || {}) }; state.profile.jobTitle = me.jobTitle || currentRole; document.getElementById("menuUserRole").textContent = state.profile.jobTitle || currentRole; applyNavPermissions(); }
-        renderStaff(); renderStore(); renderHome(); renderMessages();
+        renderAll();
       }, () => {}));
     }
 
@@ -1273,11 +1409,10 @@
       return new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.readAsDataURL(file); });
     }
 
-    /* Settings, Trash, Products, Store, Expenses, CSV, Staff, Messages, Profile, AI */
-    window.applyMarkupPreset = (pct) => { document.getElementById("setGlobalMarkup").value = pct; updatePricingPreview(); };
+    window.applyMarkupPreset = (pct) => { document.getElementById("setGlobalMarkup").value = toEnDigits(pct); updatePricingPreview(); };
     window.updatePricingPreview = () => {
-      const markup = Math.max(0, Number(document.getElementById("setGlobalMarkup").value || 0));
-      const disc = Math.min(90, Math.max(0, Number(document.getElementById("setGlobalDiscount").value || 0)));
+      const markup = Math.max(0, Number(toEnDigits(document.getElementById("setGlobalMarkup").value || 0)));
+      const disc = Math.min(90, Math.max(0, Number(toEnDigits(document.getElementById("setGlobalDiscount").value || 0))));
       const discOn = document.getElementById("setDiscountEnabled").checked;
       document.getElementById("pricingPreviewText").textContent = `مثال: تكلفة 100 → بيع ${formatNum(100 * (1 + markup / 100) * (1 - (discOn ? disc : 0) / 100), 2)} SAR`;
       const months = Number(document.getElementById("setAuditMonths").value || 6), lastDate = document.getElementById("setLastAuditDate").value;
@@ -1286,60 +1421,92 @@
     };
     window.saveStoreSettings = async (e) => {
       e.preventDefault(); if (!hasPerm("settings")) return showToast(t("no_perm"));
-      const next = { globalMarkupPct: Math.max(0, Number(document.getElementById("setGlobalMarkup").value || 0)), globalDiscountPct: Math.min(90, Math.max(0, Number(document.getElementById("setGlobalDiscount").value || 0))), globalDiscountEnabled: document.getElementById("setDiscountEnabled").checked, soundEnabled: document.getElementById("setSoundEnabled").checked, auditIntervalMonths: Number(document.getElementById("setAuditMonths").value || 6), lastAuditDate: document.getElementById("setLastAuditDate").value || "" };
-      try { await setDoc(doc(db, "settings", "store_config"), next, { merge: true }); state.settings = { ...next }; renderAll(); await logActivity("تحديث إعدادات المتجر", `هامش: ${next.globalMarkupPct}%`); showToast("تم حفظ وتطبيق الإعدادات"); } catch (err) { showToast(err.message || "فشل حفظ الإعدادات"); }
+      const next = {
+        globalMarkupPct: Math.max(0, Number(toEnDigits(document.getElementById("setGlobalMarkup").value || 0))),
+        globalDiscountPct: Math.min(90, Math.max(0, Number(toEnDigits(document.getElementById("setGlobalDiscount").value || 0)))),
+        globalDiscountEnabled: document.getElementById("setDiscountEnabled").checked,
+        soundEnabled: document.getElementById("setSoundEnabled").checked,
+        auditIntervalMonths: Number(document.getElementById("setAuditMonths").value || 6),
+        lastAuditDate: document.getElementById("setLastAuditDate").value || ""
+      };
+      state.settings = { ...next }; renderAll();
+      try {
+        await setDoc(doc(db, "settings", "store_config"), next, { merge: true });
+        await logActivity("تحديث إعدادات المتجر", `هامش: ${formatNum(next.globalMarkupPct)}%`);
+        showToast(`تم تطبيق هامش الربح العام: ${formatNum(next.globalMarkupPct)}%`);
+      } catch (err) { showToast(err.message || "فشل حفظ الإعدادات"); }
     };
     window.markAuditCompletedNow = async () => { const today = new Date().toISOString().slice(0, 10); try { await setDoc(doc(db, "settings", "store_config"), { lastAuditDate: today }, { merge: true }); state.settings.lastAuditDate = today; renderAll(); await logActivity("اعتماد جرد دوري", today); showToast(`تم تسجيل الجرد بتاريخ ${toEnDigits(today)}`); } catch (err) { showToast(err.message || "فشل التسجيل"); } };
     window.switchTrashTab = (tab) => { state.trashTab = tab; document.getElementById("trashTabProducts").className = tab === "products" ? "btn-plum px-4 py-2 text-xs" : "btn-soft px-4 py-2 text-xs"; document.getElementById("trashTabOrders").className = tab === "orders" ? "btn-plum px-4 py-2 text-xs" : "btn-soft px-4 py-2 text-xs"; document.getElementById("trashProductsBox").classList.toggle("hidden", tab !== "products"); document.getElementById("trashOrdersBox").classList.toggle("hidden", tab !== "orders"); };
-    window.syncAiSuggestedPrice = () => { document.getElementById("prodAiPrice").value = `${formatNum(computeProductPricing({ costPrice: Number(document.getElementById("prodCost").value || 0) }).finalPrice, 2)} SAR`; };
+    window.syncAiSuggestedPrice = () => { document.getElementById("prodAiPrice").value = `${formatNum(computeProductPricing({ costPrice: Number(toEnDigits(document.getElementById("prodCost").value || 0)) }).finalPrice, 2)} SAR`; };
     window.openProductModal = (id = "") => { if (!hasPerm("stock")) return showToast(t("no_perm")); document.getElementById("editProductId").value = id; const p = state.products.find((x) => x.id === id); document.getElementById("productModalTitle").textContent = p ? (state.lang === "en" ? "Edit Product" : "تعديل منتج") : t("add_product_btn"); document.getElementById("prodName").value = p?.name || ""; document.getElementById("prodColor").value = p?.color || "Silver"; document.getElementById("prodSize").value = p?.size || "One Size"; document.getElementById("prodQty").value = p?.qty ?? 5; document.getElementById("prodMin").value = p?.minStock ?? 2; document.getElementById("prodCost").value = p?.costPrice ?? 25; document.getElementById("prodImageUrl").value = p?.image || ""; syncAiSuggestedPrice(); document.getElementById("productModal").classList.remove("hidden"); };
     window.closeProductModal = () => document.getElementById("productModal").classList.add("hidden");
     window.handleProductImageFile = async (file) => { if (file) { document.getElementById("prodImageUrl").value = await uploadToCloudinary(file, "neris/products"); showToast("تم رفع الصورة"); } };
-    window.saveProductModal = async (e) => { e.preventDefault(); if (!hasPerm("stock")) return showToast(t("no_perm")); const id = document.getElementById("editProductId").value, costPrice = Math.max(0, Number(document.getElementById("prodCost").value || 0)); const calc = computeProductPricing({ ...(state.products.find((x) => x.id === id) || {}), costPrice }); const payload = { name: document.getElementById("prodName").value.trim(), color: document.getElementById("prodColor").value.trim(), size: document.getElementById("prodSize").value.trim(), qty: Math.max(0, Number(document.getElementById("prodQty").value || 0)), minStock: Math.max(0, Number(document.getElementById("prodMin").value || 0)), costPrice, price: calc.finalPrice, image: document.getElementById("prodImageUrl").value.trim(), deleted: false, deletedAt: null }; try { if (id) { await updateDoc(doc(db, "products", id), payload); await logActivity("تعديل منتج", payload.name); } else { await addDoc(collection(db, "products"), { ...payload, createdAt: serverTimestamp() }); await logActivity("إضافة منتج", payload.name); } closeProductModal(); showToast("تم الحفظ فوراً"); } catch (err) { showToast(err.message || "فشل حفظ المنتج"); } };
+    window.saveProductModal = async (e) => { e.preventDefault(); if (!hasPerm("stock")) return showToast(t("no_perm")); const id = document.getElementById("editProductId").value, costPrice = Math.max(0, Number(toEnDigits(document.getElementById("prodCost").value || 0))); const calc = computeProductPricing({ ...(state.products.find((x) => x.id === id) || {}), costPrice }); const payload = { name: document.getElementById("prodName").value.trim(), color: document.getElementById("prodColor").value.trim(), size: document.getElementById("prodSize").value.trim(), qty: Math.max(0, Number(toEnDigits(document.getElementById("prodQty").value || 0))), minStock: Math.max(0, Number(toEnDigits(document.getElementById("prodMin").value || 0))), costPrice, price: calc.finalPrice, image: document.getElementById("prodImageUrl").value.trim(), deleted: false, deletedAt: null }; try { if (id) { await updateDoc(doc(db, "products", id), payload); await logActivity("تعديل منتج", payload.name); } else { await addDoc(collection(db, "products"), { ...payload, createdAt: serverTimestamp() }); await logActivity("إضافة منتج", payload.name); } closeProductModal(); showToast("تم الحفظ فوراً"); } catch (err) { showToast(err.message || "فشل حفظ المنتج"); } };
     window.openCustomPricingModal = (id) => { if (!hasPerm("stock")) return showToast(t("no_perm")); const p = state.products.find((x) => x.id === id); if (!p) return; document.getElementById("customPricingProdId").value = id; document.getElementById("customPricingProdName").textContent = p.name; document.getElementById("customMarkupInput").value = p.customMarkupPct ?? ""; document.getElementById("customDiscountInput").value = p.customDiscountPct ?? ""; document.getElementById("customPricingModal").classList.remove("hidden"); };
     window.closeCustomPricingModal = () => document.getElementById("customPricingModal").classList.add("hidden");
-    window.saveCustomPricing = async (e) => { e.preventDefault(); const id = document.getElementById("customPricingProdId").value, mVal = document.getElementById("customMarkupInput").value.trim(), dVal = document.getElementById("customDiscountInput").value.trim(); try { await updateDoc(doc(db, "products", id), { customMarkupPct: mVal === "" ? null : Math.max(0, Number(mVal)), customDiscountPct: dVal === "" ? null : Math.min(90, Math.max(0, Number(dVal))) }); closeCustomPricingModal(); showToast("تم حفظ التسعير الخاص"); } catch (err) { showToast(err.message || "فشل الحفظ"); } };
+    window.saveCustomPricing = async (e) => { e.preventDefault(); const id = document.getElementById("customPricingProdId").value, mVal = toEnDigits(document.getElementById("customMarkupInput").value.trim()), dVal = toEnDigits(document.getElementById("customDiscountInput").value.trim()); try { await updateDoc(doc(db, "products", id), { customMarkupPct: mVal === "" ? null : Math.max(0, Number(mVal)), customDiscountPct: dVal === "" ? null : Math.min(90, Math.max(0, Number(dVal))) }); closeCustomPricingModal(); showToast("تم حفظ التسعير الخاص"); } catch (err) { showToast(err.message || "فشل الحفظ"); } };
     window.clearCustomPricing = async () => { const id = document.getElementById("customPricingProdId").value; try { await updateDoc(doc(db, "products", id), { customMarkupPct: null, customDiscountPct: null }); closeCustomPricingModal(); showToast("عاد للإعدادات العامة"); } catch (err) { showToast(err.message || "فشل التحديث"); } };
     window.softDeleteProduct = async (id) => { try { await updateDoc(doc(db, "products", id), { deleted: true, deletedAt: Date.now() }); state.cart = state.cart.filter((c) => c.productId !== id); showToast("نُقل إلى سلة المحذوفات"); } catch (err) { showToast(err.message || "فشل الحذف"); } };
     window.restoreProduct = async (id) => { try { await updateDoc(doc(db, "products", id), { deleted: false, deletedAt: null }); showToast("تم الاسترجاع"); } catch (err) { showToast(err.message || "فشل الاسترجاع"); } };
     window.permanentDeleteProduct = async (id) => { try { await deleteDoc(doc(db, "products", id)); showToast("تم الحذف النهائي"); } catch (err) { showToast(err.message || "فشل الحذف النهائي"); } };
     window.setOrderFilter = (f) => { state.orderFilter = f; const map = { all: "filterOrdAll", pending: "filterOrdPending", completed: "filterOrdDone", cancelled: "filterOrdCancelled" }; for (const [k, id] of Object.entries(map)) document.getElementById(id).className = k === f ? "btn-plum px-2.5 py-1 text-xs" : "btn-soft px-2.5 py-1 text-xs"; renderStore(); };
     window.addToCart = (id) => { const p = state.products.find((x) => x.id === id && !x.deleted); if (!p || p.qty <= 0) return; const calc = computeProductPricing(p), ex = state.cart.find((c) => c.productId === id); if (ex && ex.qty >= p.qty) return showToast("وصلت للحد المتوفر"); if (ex) { ex.qty += 1; ex.price = calc.finalPrice; } else state.cart.push({ productId: p.id, name: p.name, qty: 1, price: calc.finalPrice }); renderStore(); };
-    window.checkoutCart = async () => { if (!state.cart.length) return; try { for (const item of state.cart) { const prod = state.products.find((p) => p.id === item.productId); if (!prod || prod.qty < item.qty) return showToast(`كمية غير كافية: ${item.name}`); } for (const item of state.cart) { const prod = state.products.find((p) => p.id === item.productId); await updateDoc(doc(db, "products", prod.id), { qty: prod.qty - item.qty }); } const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0), discountPct = Math.min(100, Math.max(0, Number(document.getElementById("orderDiscount").value || 0))), total = Number((subtotal * (1 - discountPct / 100)).toFixed(2)), ref = document.getElementById("orderCustomer").value.trim() || `ORD-${toEnDigits(Date.now()).slice(-3)}`; await addDoc(collection(db, "dispatch_orders"), { ref, customer: ref, assignee: document.getElementById("orderAssignee").value || "—", note: document.getElementById("orderNote").value.trim(), discountPct, total, status: "pending", items: structuredClone(state.cart), createdAt: serverTimestamp() }); state.cart = []; renderStore(); showToast("تم اعتماد الطلب وخصم المخزون"); } catch (err) { showToast(err.message || "فشل اعتماد الطلب"); } };
+    window.checkoutCart = async () => { if (!state.cart.length) return; try { for (const item of state.cart) { const prod = state.products.find((p) => p.id === item.productId); if (!prod || prod.qty < item.qty) return showToast(`كمية غير كافية: ${item.name}`); } for (const item of state.cart) { const prod = state.products.find((p) => p.id === item.productId); await updateDoc(doc(db, "products", prod.id), { qty: prod.qty - item.qty }); } const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0), discountPct = Math.min(100, Math.max(0, Number(toEnDigits(document.getElementById("orderDiscount").value || 0)))), total = Number((subtotal * (1 - discountPct / 100)).toFixed(2)), ref = toEnDigits(document.getElementById("orderCustomer").value.trim()) || `ORD-${toEnDigits(Date.now()).slice(-3)}`; await addDoc(collection(db, "dispatch_orders"), { ref, customer: ref, assignee: document.getElementById("orderAssignee").value || "—", note: document.getElementById("orderNote").value.trim(), discountPct, total, status: "pending", items: structuredClone(state.cart), createdAt: serverTimestamp() }); state.cart = []; renderStore(); showToast("تم اعتماد الطلب وخصم المخزون"); } catch (err) { showToast(err.message || "فشل اعتماد الطلب"); } };
     window.toggleOrderStatus = async (id) => { const ord = state.orders.find((o) => o.id === id); if (!ord || ord.status === "cancelled") return; try { await updateDoc(doc(db, "dispatch_orders", id), { status: ord.status === "completed" ? "pending" : "completed" }); } catch (err) { showToast(err.message || "فشل التحديث"); } };
     window.cancelOrder = async (id) => { const ord = state.orders.find((o) => o.id === id); if (!ord || ord.status === "cancelled") return; try { if (Array.isArray(ord.items)) for (const item of ord.items) { const prod = state.products.find((p) => p.id === item.productId); if (prod) await updateDoc(doc(db, "products", prod.id), { qty: Number(prod.qty || 0) + Number(item.qty || 0) }); } await updateDoc(doc(db, "dispatch_orders", id), { status: "cancelled" }); showToast(t("order_cancelled_toast")); } catch (err) { showToast(err.message || "فشل الإلغاء"); } };
-    window.setExpenseType = (type) => { state.expenseType = type; document.getElementById("expTypePackaging").className = type === "packaging" ? "btn-plum py-3 text-sm" : "btn-soft py-3 text-sm"; document.getElementById("expTypeCash").className = type === "cash" ? "btn-plum py-3 text-sm" : "btn-soft py-3 text-sm"; document.getElementById("expPreset").innerHTML = (EXPENSE_PRESETS[type] || EXPENSE_PRESETS.packaging).map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join(""); syncExpensePreset(); };
+    window.setExpenseType = (type) => { state.expenseType = type; document.getElementById("expTypePackaging").className = type === "packaging" ? "btn-plum py-3 text-sm" : "btn-soft py-3 text-sm"; document.getElementById("expTypeCash").className = type === "cash" ? "btn-plum py-3 text-sm" : "btn-soft py-3 text-sm"; document.getElementById("expPreset").innerHTML = (EXPENSE_PRESETS[type] || EXPENSE_PRESETS.packaging).map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(toEnDigits(item))}</option>`).join(""); syncExpensePreset(); };
     window.syncExpensePreset = () => { const val = document.getElementById("expPreset").value, inp = document.getElementById("expTitle"); if (val === "بند مخصص") { inp.value = ""; inp.focus(); } else inp.value = val; };
-    window.addExpense = async (e) => { e.preventDefault(); try { await addDoc(collection(db, "expenses"), { category: state.expenseType === "cash" ? "cash" : "packaging", title: document.getElementById("expTitle").value.trim(), qty: Math.max(1, Number(document.getElementById("expQty").value || 1)), amount: Math.max(0.01, Number(document.getElementById("expAmount").value || 0)), date: formatTimeEn(), createdAt: serverTimestamp() }); showToast("تم تسجيل المصروف"); } catch (err) { showToast(err.message || "فشل التسجيل"); } };
+    window.addExpense = async (e) => { e.preventDefault(); try { await addDoc(collection(db, "expenses"), { category: state.expenseType === "cash" ? "cash" : "packaging", title: document.getElementById("expTitle").value.trim(), qty: Math.max(1, Number(toEnDigits(document.getElementById("expQty").value || 1))), amount: Math.max(0.01, Number(toEnDigits(document.getElementById("expAmount").value || 0))), date: formatTimeEn(), createdAt: serverTimestamp() }); showToast("تم تسجيل المصروف"); } catch (err) { showToast(err.message || "فشل التسجيل"); } };
     window.deleteExpense = async (id) => { try { await deleteDoc(doc(db, "expenses", id)); showToast("تم حذف المصروف"); } catch (err) { showToast(err.message || "فشل الحذف"); } };
-    function downloadCsv(filename, headers, rows) { const escCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`; const blob = new Blob(["\uFEFF" + [headers.map(escCsv).join(","), ...rows.map((r) => r.map(escCsv).join(","))].join("\n")], { type: "text/csv;charset=utf-8;" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); }
+    function downloadCsv(filename, headers, rows) { const escCsv = (v) => `"${String(toEnDigits(v ?? "")).replace(/"/g, '""')}"`; const blob = new Blob(["\uFEFF" + [headers.map(escCsv).join(","), ...rows.map((r) => r.map(escCsv).join(","))].join("\n")], { type: "text/csv;charset=utf-8;" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); }
     window.exportStocktakeCsv = () => downloadCsv(`neris_stocktake_${toEnDigits(new Date().toISOString().slice(0, 10))}.csv`, ["Product", "Qty", "Cost", "Sell", "Profit"], state.products.filter((p) => !p.deleted).map((p) => { const c = computeProductPricing(p); return [p.name, p.qty, c.cost, c.finalPrice, c.totalProfit]; }));
     window.exportProductsCsv = () => downloadCsv("neris_products.csv", ["Name", "Qty", "Sell"], state.products.filter((p) => !p.deleted).map((p) => [p.name, p.qty, computeProductPricing(p).finalPrice]));
     window.exportOrdersCsv = () => downloadCsv("neris_orders.csv", ["Ref", "Assignee", "Status", "Total"], state.orders.map((o) => [o.ref, o.assignee || "", o.status, o.total || 0]));
     window.exportExpensesCsv = () => downloadCsv("neris_expenses.csv", ["Type", "Item", "Qty", "Amount"], state.expenses.map((e) => [e.category || "packaging", e.title, e.qty, e.amount]));
     window.addStaffMember = async (e) => { e.preventDefault(); const role = isOwnerRole() ? normalizeRole(document.getElementById("newStaffRole").value) : "Staff"; const id = `s_${Date.now()}`; try { await setDoc(doc(db, "employees", id), { id, uid: "", systemName: document.getElementById("newStaffName").value.trim(), email: document.getElementById("newStaffEmail").value.trim(), role, jobTitle: role, active: true, permissions: { ...ROLE_DEFAULT_PERMS[role] }, createdAt: serverTimestamp() }, { merge: true }); document.getElementById("newStaffName").value = ""; document.getElementById("newStaffEmail").value = ""; showToast("تمت إضافة الموظف"); } catch (err) { showToast(err.message || "فشل الإضافة"); } };
-    window.openStaffEditModal = (id) => { const s = state.staff.find((x) => x.id === id); if (!s || !canManageTargetStaff(s)) return; document.getElementById("editStaffId").value = s.id; document.getElementById("editStaffName").value = s.systemName || ""; document.getElementById("editStaffPhone").value = s.phone || ""; document.getElementById("editStaffDob").value = s.dob || ""; const sel = document.getElementById("editStaffRole"); sel.value = normalizeRole(s.role || "Staff"); sel.disabled = !isOwnerRole(); document.getElementById("editStaffJobTitle").value = s.jobTitle || ""; document.getElementById("staffEditModal").classList.remove("hidden"); };
+    window.openStaffEditModal = (id) => { const s = state.staff.find((x) => x.id === id); if (!s || !canManageTargetStaff(s)) return; document.getElementById("editStaffId").value = s.id; document.getElementById("editStaffName").value = s.systemName || ""; document.getElementById("editStaffPhone").value = toEnDigits(s.phone || ""); document.getElementById("editStaffDob").value = s.dob || ""; const sel = document.getElementById("editStaffRole"); sel.value = normalizeRole(s.role || "Staff"); sel.disabled = !isOwnerRole(); document.getElementById("editStaffJobTitle").value = s.jobTitle || ""; document.getElementById("staffEditModal").classList.remove("hidden"); };
     window.closeStaffEditModal = () => document.getElementById("staffEditModal").classList.add("hidden");
-    window.saveStaffEdit = async (e) => { e.preventDefault(); const id = document.getElementById("editStaffId").value, target = state.staff.find((s) => s.id === id); if (!target || !canManageTargetStaff(target)) return; try { await updateDoc(doc(db, "employees", id), { systemName: document.getElementById("editStaffName").value.trim(), phone: document.getElementById("editStaffPhone").value.trim(), dob: document.getElementById("editStaffDob").value, role: isOwnerRole() ? normalizeRole(document.getElementById("editStaffRole").value) : normalizeRole(target.role), jobTitle: document.getElementById("editStaffJobTitle").value.trim() }); closeStaffEditModal(); showToast("تم الحفظ"); } catch (err) { showToast(err.message || "فشل التعديل"); } };
+    window.saveStaffEdit = async (e) => { e.preventDefault(); const id = document.getElementById("editStaffId").value, target = state.staff.find((s) => s.id === id); if (!target || !canManageTargetStaff(target)) return; try { await updateDoc(doc(db, "employees", id), { systemName: document.getElementById("editStaffName").value.trim(), phone: toEnDigits(document.getElementById("editStaffPhone").value.trim()), dob: document.getElementById("editStaffDob").value, role: isOwnerRole() ? normalizeRole(document.getElementById("editStaffRole").value) : normalizeRole(target.role), jobTitle: document.getElementById("editStaffJobTitle").value.trim() }); closeStaffEditModal(); showToast("تم الحفظ"); } catch (err) { showToast(err.message || "فشل التعديل"); } };
     window.openStaffPermsModal = (id) => { const s = state.staff.find((x) => x.id === id); if (!s || !canManageTargetStaff(s)) return; const sRole = normalizeRole(s.role || "Staff"); document.getElementById("permsStaffId").value = s.id; document.getElementById("permsMemberName").textContent = `${s.systemName || s.id} (${sRole})`; const perms = s.permissions || ROLE_DEFAULT_PERMS[sRole] || {}; document.getElementById("permsCheckboxes").innerHTML = PERM_LIST.map(([k, l]) => `<label class="sub-box p-2.5 flex items-center gap-2 text-xs font-bold cursor-pointer"><input type="checkbox" data-perm="${k}" ${sRole === "Owner" ? "checked disabled" : (perms[k] ? "checked" : "")} /><span>${l}</span></label>`).join(""); document.getElementById("staffPermsModal").classList.remove("hidden"); };
     window.closeStaffPermsModal = () => document.getElementById("staffPermsModal").classList.add("hidden");
     window.saveStaffPerms = async () => { const id = document.getElementById("permsStaffId").value, target = state.staff.find((s) => s.id === id); if (!target || !canManageTargetStaff(target)) return; const permissions = {}; for (const cb of document.querySelectorAll("#permsCheckboxes input[type='checkbox']")) permissions[cb.dataset.perm] = cb.checked; try { await updateDoc(doc(db, "employees", id), { permissions }); closeStaffPermsModal(); showToast("تم حفظ الصلاحيات"); } catch (err) { showToast(err.message || "فشل الحفظ"); } };
     window.sendStaffResetEmail = async (email) => { if (!email) return; try { await sendPasswordResetEmail(auth, email); showToast("تم إرسال رابط إعادة التعيين"); } catch (err) { showToast(err.message || "فشل الإرسال"); } };
     window.toggleStaffActive = async (id) => { const m = state.staff.find((s) => s.id === id); if (!m || !canManageTargetStaff(m)) return; try { await updateDoc(doc(db, "employees", id), { active: m.active === false ? true : false }); } catch (err) { showToast(err.message || "فشل التحديث"); } };
+
     function getDmThreadId(a, b) { return ["dm", ...[a, b].sort()].join("__"); }
-    function getUnreadCount() { if (!currentAuthUser) return 0; const uid = currentAuthUser.uid; return state.messages.filter((m) => m.senderUid !== uid && ((!m.channel || m.channel === "group") || (m.channel === "dm" && m.recipientUid === uid)) && !(Array.isArray(m.readBy) && m.readBy.includes(uid))).length; }
+    function getUnreadMessagesList() {
+      if (!currentAuthUser) return [];
+      const uid = currentAuthUser.uid;
+      return state.messages.filter((m) => m.senderUid !== uid && ((!m.channel || m.channel === "group") || (m.channel === "dm" && m.recipientUid === uid)) && !(Array.isArray(m.readBy) && m.readBy.includes(uid)));
+    }
+    function getUnreadCount() { return getUnreadMessagesList().length; }
+    function renderNotificationsMenu() {
+      const listEl = document.getElementById("notifList"), unread = getUnreadMessagesList();
+      if (!unread.length) { listEl.innerHTML = `<div class="py-3 text-center" style="color: var(--muted);">لا توجد إشعارات جديدة</div>`; return; }
+      listEl.innerHTML = unread.slice(-8).reverse().map((m) => `<button type="button" onclick="navigateTo('messages')" class="w-full text-start sub-box p-2.5 hover:opacity-85 transition"><div class="flex justify-between font-extrabold" style="color: var(--plum);"><span>${escapeHtml(m.sender || "User")}</span><span class="text-[10px]" style="color: var(--muted);">${escapeHtml(toEnDigits(m.time || ""))}</span></div><div class="truncate mt-0.5">${escapeHtml(toEnDigits(m.text || ""))}</div></button>`).join("");
+    }
+    function renderUnreadBadges() {
+      const unread = getUnreadCount(), txt = formatNum(unread);
+      document.getElementById("navUnreadBadge").classList.toggle("hidden", !unread); document.getElementById("navUnreadBadge").textContent = txt;
+      document.getElementById("bellUnreadBadge").classList.toggle("hidden", !unread); document.getElementById("bellUnreadBadge").textContent = txt;
+      document.getElementById("menuUnreadDot").classList.toggle("hidden", !unread);
+    }
+
     window.switchChatChannel = async (ch) => { state.chatChannel = ch; document.getElementById("chatTabGroup").className = ch === "group" ? "btn-plum px-3.5 py-1.5 text-xs" : "btn-soft px-3.5 py-1.5 text-xs"; document.getElementById("chatTabDm").className = ch === "dm" ? "btn-plum px-3.5 py-1.5 text-xs" : "btn-soft px-3.5 py-1.5 text-xs"; document.getElementById("dmRecipientRow").classList.toggle("hidden", ch !== "dm"); renderMessages(); await markVisibleMessagesRead(); };
     window.selectDmRecipient = async (val) => { state.dmTargetId = val; renderMessages(); await markVisibleMessagesRead(); };
     function getFilteredMessages() { if (!currentAuthUser) return []; return state.chatChannel === "group" ? state.messages.filter((m) => !m.channel || m.channel === "group") : state.messages.filter((m) => m.channel === "dm" && m.threadId === getDmThreadId(currentAuthUser.uid, state.dmTargetId || "")); }
     async function markVisibleMessagesRead() { if (!currentAuthUser || !cloudConnected) return; const uid = currentAuthUser.uid; for (const m of getFilteredMessages().filter((x) => !(Array.isArray(x.readBy) && x.readBy.includes(uid)))) { m.readBy = Array.from(new Set([...(m.readBy || []), uid])); try { await updateDoc(doc(db, "messages", m.id), { readBy: arrayUnion(uid) }); } catch {} } renderMessages(); renderUnreadBadges(); }
     window.sendMessage = async (e) => { e.preventDefault(); const inp = document.getElementById("messageInput"), text = inp.value.trim(); if (!text) return; const isDm = state.chatChannel === "dm", rec = isDm ? (state.dmTargetId || document.getElementById("dmRecipientSelect").value) : ""; try { await addDoc(collection(db, "messages"), { channel: isDm ? "dm" : "group", threadId: isDm ? getDmThreadId(currentAuthUser.uid, rec) : "group_all", senderUid: currentAuthUser.uid, recipientUid: isDm ? rec : "", sender: state.profile.name || currentAuthUser.email || "User", role: currentRole, text, time: formatTimeEn(), readBy: [currentAuthUser.uid], createdAt: serverTimestamp() }); inp.value = ""; } catch (err) { showToast(err.message || "فشل الإرسال"); } };
+    window.deleteMessageSilent = async (id) => { if (!id) return; state.messages = state.messages.filter((m) => m.id !== id); renderMessages(); renderUnreadBadges(); try { await deleteDoc(doc(db, "messages", id)); } catch {} };
+
     window.handleAvatarUpload = async (file) => { if (file) { state.profile.avatar = await uploadToCloudinary(file, "neris/avatars"); renderProfile(); } };
     window.updateAgeDisplay = () => { const age = calculateAge(document.getElementById("profDob").value), label = age === null ? "—" : `${formatNum(age)} ${state.lang === "en" ? "yrs" : "سنة"}`; document.getElementById("profAgeField").value = label; document.getElementById("profileAgeBadge").textContent = `${t("age_label")}: ${label}`; };
-    window.saveProfile = async (e) => { e.preventDefault(); try { await setDoc(doc(db, "employees", currentAuthUser.uid), { systemName: document.getElementById("profName").value.trim(), phone: document.getElementById("profPhone").value.trim(), dob: document.getElementById("profDob").value, avatar: state.profile.avatar || "" }, { merge: true }); showToast("تم حفظ الملف الشخصي"); } catch (err) { showToast(err.message || "فشل الحفظ"); } };
+    window.saveProfile = async (e) => { e.preventDefault(); try { await setDoc(doc(db, "employees", currentAuthUser.uid), { systemName: document.getElementById("profName").value.trim(), phone: toEnDigits(document.getElementById("profPhone").value.trim()), dob: document.getElementById("profDob").value, avatar: state.profile.avatar || "" }, { merge: true }); showToast("تم حفظ الملف الشخصي"); } catch (err) { showToast(err.message || "فشل الحفظ"); } };
     async function executeAiCommand(rawCmd) {
       const trimmed = String(rawCmd || "").trim(), cmd = toEnDigits(trimmed).toLowerCase(), active = state.products.filter((p) => !p.deleted);
       const addMatch = trimmed.match(/^(?:أضف|اضف|add)\s+(?:منتج\s+)?(.+?)\s+(?:تكلفة|cost)\s*(\d+(?:\.\d+)?)\s+(?:كمية|qty)\s*(\d+)/i);
-      if (addMatch) { if (!hasPerm("stock")) return "لا تملك صلاحية."; const [, name, c, q] = addMatch, costPrice = Number(c), qty = Number(q), calc = computeProductPricing({ costPrice, qty }); await addDoc(collection(db, "products"), { name: name.trim(), color: "Silver", size: "One Size", qty, minStock: 2, costPrice, price: calc.finalPrice, image: "", deleted: false, deletedAt: null, createdAt: serverTimestamp() }); return `✓ تمت إضافة «${name.trim()}»`; }
+      if (addMatch) { if (!hasPerm("stock")) return "لا تملك صلاحية."; const [, name, c, q] = addMatch, costPrice = Number(toEnDigits(c)), qty = Number(toEnDigits(q)), calc = computeProductPricing({ costPrice, qty }); await addDoc(collection(db, "products"), { name: name.trim(), color: "Silver", size: "One Size", qty, minStock: 2, costPrice, price: calc.finalPrice, image: "", deleted: false, deletedAt: null, createdAt: serverTimestamp() }); return `✓ تمت إضافة «${name.trim()}»`; }
       if (cmd.includes("صدّر") || cmd.includes("export")) { exportStocktakeCsv(); return "✓ تم تصدير CSV."; }
       if (cmd.includes("ربح") || cmd.includes("جرد")) return active.map((p) => `${p.name}: ${formatNum(p.qty)} | ربح ${formatNum(computeProductPricing(p).totalProfit, 2)}`).join("\n") || "—";
       return `${t("kpi_stock")}: ${formatNum(active.length)} | ${t("kpi_expenses")}: ${formatNum(state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0), 2)}`;
@@ -1349,22 +1516,39 @@
     window.resetDemoData = () => { if (!currentAuthUser) return; const { lang, dark, aiHidden, aiPos, profile } = state; state = { ...structuredClone(DEFAULT_STATE), lang, dark, aiHidden, aiPos, profile: { ...profile } }; navigateTo("home"); };
 
     function renderAll() {
-      const unread = getUnreadCount(); document.getElementById("navUnreadBadge").classList.toggle("hidden", !unread); document.getElementById("menuUnreadDot").classList.toggle("hidden", !unread); document.getElementById("navUnreadBadge").textContent = formatNum(unread);
-      document.getElementById("setGlobalMarkup").value = state.settings?.globalMarkupPct ?? 35; document.getElementById("setGlobalDiscount").value = state.settings?.globalDiscountPct ?? 0; document.getElementById("setDiscountEnabled").checked = Boolean(state.settings?.globalDiscountEnabled); document.getElementById("setSoundEnabled").checked = state.settings?.soundEnabled !== false; document.getElementById("setAuditMonths").value = String(state.settings?.auditIntervalMonths ?? 6); document.getElementById("setLastAuditDate").value = state.settings?.lastAuditDate || ""; updatePricingPreview();
+      renderUnreadBadges();
+      const globalMarkup = Number(state.settings?.globalMarkupPct ?? 35);
+      document.getElementById("setGlobalMarkup").value = toEnDigits(globalMarkup);
+      document.getElementById("setGlobalDiscount").value = toEnDigits(state.settings?.globalDiscountPct ?? 0);
+      document.getElementById("setDiscountEnabled").checked = Boolean(state.settings?.globalDiscountEnabled);
+      document.getElementById("setSoundEnabled").checked = state.settings?.soundEnabled !== false;
+      document.getElementById("setAuditMonths").value = String(state.settings?.auditIntervalMonths ?? 6);
+      document.getElementById("setLastAuditDate").value = state.settings?.lastAuditDate || "";
+      document.getElementById("homePricingBadge").textContent = state.lang === "en" ? `Global Markup: ${formatNum(globalMarkup)}%` : `هامش عام: ${formatNum(globalMarkup)}%`;
+      updatePricingPreview();
+
       const initial = (state.profile.name || state.profile.email || "N").trim().charAt(0).toUpperCase(), av = state.profile.avatar ? `<img src="${escapeHtml(state.profile.avatar)}" class="w-full h-full object-cover" />` : `<span>${escapeHtml(initial)}</span>`;
       document.getElementById("avatarContent").innerHTML = av; document.getElementById("profileAvatarPreview").innerHTML = av; document.getElementById("menuUserName").textContent = state.profile.name || state.profile.email || "NERIS";
       document.getElementById("profName").value = state.profile.name || ""; document.getElementById("profEmail").value = state.profile.email || ""; document.getElementById("profPhone").value = toEnDigits(state.profile.phone || ""); document.getElementById("profDob").value = state.profile.dob || ""; updateAgeDisplay();
-      const active = state.products.filter((p) => !p.deleted), pending = state.orders.filter((o) => o.status === "pending").length, exp = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0), ret = active.reduce((s, p) => s + computeProductPricing(p).finalPrice * Number(p.qty || 0), 0);
-      document.getElementById("homeGreeting").textContent = `أهلاً بك${state.profile.name ? ` · ${state.profile.name}` : ""}`; document.getElementById("kpiPending").textContent = formatNum(pending); document.getElementById("kpiStock").textContent = formatNum(active.length); document.getElementById("kpiExpenses").textContent = formatNum(exp, 2); document.getElementById("kpiRetail").textContent = formatNum(ret, 2); document.getElementById("kpiStaff").textContent = `${formatNum(state.staff.filter((s) => s.active !== false).length)}/${formatNum(state.staff.length)}`;
+
+      const active = state.products.filter((p) => !p.deleted), pending = state.orders.filter((o) => o.status === "pending").length, exp = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0), ret = active.reduce((s, p) => s + computeProductPricing(p).finalPrice * Number(p.qty || 0), 0), profitTotal = active.reduce((s, p) => s + computeProductPricing(p).totalProfit, 0);
+      document.getElementById("homeGreeting").textContent = `أهلاً بك${state.profile.name ? ` · ${state.profile.name}` : ""}`;
+      document.getElementById("kpiPending").textContent = formatNum(pending);
+      document.getElementById("kpiStock").textContent = formatNum(active.length);
+      document.getElementById("kpiExpenses").textContent = formatNum(exp, 2);
+      document.getElementById("kpiRetail").textContent = formatNum(ret, 2);
+      document.getElementById("kpiStaff").textContent = `${formatNum(state.staff.filter((s) => s.active !== false).length)}/${formatNum(state.staff.length)}`;
+      renderHomeChart(exp, ret, profitTotal);
+
       const low = active.filter((p) => p.qty <= p.minStock); document.getElementById("lowStockCount").textContent = formatNum(low.length); document.getElementById("lowStockList").innerHTML = low.map((p) => `<div class="sub-box p-3 flex justify-between"><span class="text-sm font-bold">${escapeHtml(p.name)}</span><span class="badge-plum">${formatNum(p.qty)}</span></div>`).join("") || "—";
       renderStore();
       document.getElementById("inventoryList").innerHTML = active.map((p) => { const c = computeProductPricing(p); return `<div class="card-box p-4 flex justify-between items-center gap-3"><div class="font-extrabold">${escapeHtml(p.name)} (${formatNum(p.qty)}) · ${formatNum(c.finalPrice, 2)} SAR</div><div class="flex gap-2"><button type="button" onclick="openCustomPricingModal('${p.id}')" class="btn-sage px-3 py-1.5 text-xs">خاص</button><button type="button" onclick="openProductModal('${p.id}')" class="btn-soft px-3 py-1.5 text-xs">تعديل</button><button type="button" onclick="softDeleteProduct('${p.id}')" class="btn-danger px-3 py-1.5 text-xs">حذف</button></div></div>`; }).join("");
       const trashed = state.products.filter((p) => p.deleted && (p.deletedAt || 0) >= Date.now() - THIRTY_DAYS_MS), cancelled = state.orders.filter((o) => o.status === "cancelled");
-      document.getElementById("drawerTrashCount").textContent = formatNum(trashed.length + cancelled.length); document.getElementById("trashList").innerHTML = trashed.map((p) => `<div class="sub-box p-3 flex justify-between"><span>${escapeHtml(p.name)} (${formatNum(daysLeft(p.deletedAt))}d)</span><button type="button" onclick="restoreProduct('${p.id}')" class="btn-sage px-3 py-1 text-xs">استرجاع</button></div>`).join(""); document.getElementById("cancelledOrdersList").innerHTML = cancelled.map((o) => `<div class="sub-box p-3 text-xs">${escapeHtml(o.ref)} · ${formatNum(o.total || 0, 2)} SAR</div>`).join("");
-      document.getElementById("expTotalBadge").textContent = `${formatNum(exp, 2)} SAR`; document.getElementById("expensesList").innerHTML = state.expenses.map((e) => `<div class="sub-box p-3 flex justify-between"><span>${escapeHtml(e.title)} × ${formatNum(e.qty)}</span><button type="button" onclick="deleteExpense('${e.id}')" class="btn-danger px-2.5 py-1 text-xs">حذف</button></div>`).join("");
+      document.getElementById("drawerTrashCount").textContent = formatNum(trashed.length + cancelled.length); document.getElementById("trashList").innerHTML = trashed.map((p) => `<div class="sub-box p-3 flex justify-between"><span>${escapeHtml(p.name)} (${formatNum(daysLeft(p.deletedAt))}d)</span><button type="button" onclick="restoreProduct('${p.id}')" class="btn-sage px-3 py-1 text-xs">استرجاع</button></div>`).join(""); document.getElementById("cancelledOrdersList").innerHTML = cancelled.map((o) => `<div class="sub-box p-3 text-xs">${escapeHtml(toEnDigits(o.ref))} · ${formatNum(o.total || 0, 2)} SAR</div>`).join("");
+      document.getElementById("expTotalBadge").textContent = `${formatNum(exp, 2)} SAR`; document.getElementById("expensesList").innerHTML = state.expenses.map((e) => `<div class="sub-box p-3 flex justify-between"><span>${escapeHtml(toEnDigits(e.title))} × ${formatNum(e.qty)}</span><button type="button" onclick="deleteExpense('${e.id}')" class="btn-danger px-2.5 py-1 text-xs">حذف</button></div>`).join("");
       document.getElementById("staffList").innerHTML = state.staff.map((s) => `<div class="card-box p-4 flex justify-between items-center"><div><div class="font-extrabold text-sm">${escapeHtml(s.systemName || s.email)}</div><div class="text-xs" style="color: var(--muted);">${escapeHtml(normalizeRole(s.role))}</div></div><button type="button" onclick="toggleStaffActive('${s.id}')" class="btn-soft px-3 py-1.5 text-xs">${s.active !== false ? "تعطيل" : "تفعيل"}</button></div>`).join("");
       renderMessages();
-      document.getElementById("activityCountBadge").textContent = formatNum(state.activity.length); document.getElementById("activityList").innerHTML = state.activity.map((a) => `<div class="sub-box p-3 text-xs">${escapeHtml(a.action)} · ${escapeHtml(a.details || "")}</div>`).join("");
+      document.getElementById("activityCountBadge").textContent = formatNum(state.activity.length); document.getElementById("activityList").innerHTML = state.activity.map((a) => `<div class="sub-box p-3 text-xs">${escapeHtml(toEnDigits(a.action))} · ${escapeHtml(toEnDigits(a.details || ""))}</div>`).join("");
       renderAiHistory();
     }
     function renderStore() {
@@ -1372,14 +1556,17 @@
       document.getElementById("storeGrid").innerHTML = active.map((p) => { const c = computeProductPricing(p); return `<div class="card-box p-4 space-y-2">${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full h-36 object-cover rounded-xl" />` : ""}<div class="font-extrabold">${escapeHtml(p.name)} (${formatNum(p.qty)})</div><div class="text-sm font-bold" style="color: var(--plum);">${formatNum(c.finalPrice, 2)} SAR</div><button type="button" onclick="addToCart('${p.id}')" class="btn-plum w-full py-2 text-xs">+</button></div>`; }).join("");
       document.getElementById("cartBadge").textContent = formatNum(state.cart.reduce((s, c) => s + c.qty, 0));
       document.getElementById("cartItems").innerHTML = state.cart.map((c) => `<div class="sub-box px-3 py-2 flex justify-between"><span>${escapeHtml(c.name)} × ${formatNum(c.qty)}</span><span>${formatNum(c.price * c.qty, 2)} SAR</span></div>`).join("");
-      document.getElementById("orderAssignee").innerHTML = state.staff.filter((s) => s.active !== false).map((s) => `<option value="${escapeHtml(s.systemName || s.email || s.id)}">${escapeHtml(s.systemName || s.email || s.id)}</option>`).join("") || `<option value="—">—</option>`;
+      document.getElementById("orderAssignee").innerHTML = state.staff.filter((s) => s.active !== false).map((s) => `<option value="${escapeHtml(s.systemName || s.email || s.id)}">${escapeHtml(toEnDigits(s.systemName || s.email || s.id))}</option>`).join("") || `<option value="—">—</option>`;
       document.getElementById("ordersList").innerHTML = state.orders.map((o) => `<div class="sub-box p-3 space-y-1.5"><div class="flex justify-between text-xs font-bold"><span>${escapeHtml(toEnDigits(o.ref))}</span><span>${escapeHtml(o.status)}</span></div>${o.status !== "cancelled" ? `<div class="flex gap-2"><button type="button" onclick="toggleOrderStatus('${o.id}')" class="btn-soft px-2 py-1 text-[11px]">✓</button><button type="button" onclick="cancelOrder('${o.id}')" class="btn-danger px-2 py-1 text-[11px]">✕</button></div>` : ""}</div>`).join("");
     }
     function renderMessages() {
       const sel = document.getElementById("dmRecipientSelect"), others = state.staff.filter((s) => (s.uid || s.id) !== currentAuthUser?.uid);
       if (!state.dmTargetId && others.length) state.dmTargetId = others[0].uid || others[0].id;
-      sel.innerHTML = others.map((s) => `<option value="${escapeHtml(s.uid || s.id)}">${escapeHtml(s.systemName || s.email || s.id)}</option>`).join("");
-      document.getElementById("messagesList").innerHTML = getFilteredMessages().map((m) => `<div class="sub-box p-3"><div class="text-xs font-extrabold" style="color: var(--plum);">${escapeHtml(m.sender)}</div><div class="text-sm">${escapeHtml(toEnDigits(m.text))}</div></div>`).join("") || `<div class="text-sm" style="color: var(--muted);">${t("no_msgs")}</div>`;
+      sel.innerHTML = others.map((s) => `<option value="${escapeHtml(s.uid || s.id)}">${escapeHtml(toEnDigits(s.systemName || s.email || s.id))}</option>`).join("");
+      document.getElementById("messagesList").innerHTML = getFilteredMessages().map((m) => {
+        const canDelete = m.senderUid === currentAuthUser?.uid || isOwnerRole() || normalizeRole(currentRole) === "Admin";
+        return `<div class="sub-box p-3 flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-2 text-xs"><span class="font-extrabold" style="color: var(--plum);">${escapeHtml(m.sender)}</span><span style="color: var(--muted);">${escapeHtml(toEnDigits(m.time || ""))}</span></div><div class="text-sm mt-1 break-words">${escapeHtml(toEnDigits(m.text))}</div></div>${canDelete ? `<button type="button" onclick="deleteMessageSilent('${m.id}')" class="btn-danger px-2.5 py-1 text-[11px] shrink-0">حذف</button>` : ""}</div>`;
+      }).join("") || `<div class="text-sm" style="color: var(--muted);">${t("no_msgs")}</div>`;
     }
     function renderAiHistory() { document.getElementById("aiMessages").innerHTML = state.aiHistory.map((m) => `<div class="p-3 rounded-2xl text-xs whitespace-pre-line" style="background: ${m.sender === "user" ? "var(--plum-soft)" : "var(--sage-soft)"};">${escapeHtml(toEnDigits(m.text))}</div>`).join(""); }
 
