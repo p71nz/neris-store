@@ -9,7 +9,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>NERIS CLOUD | نيريس</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -80,6 +79,72 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .view-enter { animation: viewFadeIn 0.22s ease both; }
+
+    /* Clean 2D Showcase + Star Morph & Particle Burst */
+    .showcase-stage {
+      position: relative;
+      width: 100%;
+      height: 275px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, rgba(229, 174, 82, 0.16), rgba(24, 15, 20, 0.96) 76%);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .piece-frame {
+      position: relative;
+      width: 220px;
+      height: 225px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(252, 229, 166, 0.45);
+      background: #1a1216;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, filter 0.3s ease;
+    }
+    .piece-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .piece-frame.to-star {
+      transform: scale(0.22) rotate(135deg);
+      opacity: 0;
+      filter: brightness(2.1);
+    }
+    .piece-frame.from-burst {
+      transform: scale(1.08);
+      opacity: 0;
+    }
+    .star-morph-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.25) rotate(-25deg);
+      transition: opacity 0.22s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 10;
+    }
+    .star-morph-overlay.active {
+      opacity: 1;
+      transform: scale(1.25) rotate(22deg);
+    }
+    .burst-particle {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 11;
+    }
 
     .surface { background: var(--sand-surface); border-color: var(--border); }
     .card-box { background: var(--sand-card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); }
@@ -245,25 +310,40 @@
     </div>
   </aside>
 
-  <!-- 3D Welcome Gate (Ring, Ruby Necklace, Bracelet, Flower Necklace -> Star Morph & Burst) -->
-  <section id="welcomeGate" class="max-w-lg mx-auto px-4 py-10 view-enter">
-    <div class="card-box p-7 text-center space-y-5 relative overflow-hidden">
-      <div id="welcome3dHost" class="relative mx-auto w-full h-64 rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing" style="touch-action: none; background: radial-gradient(circle at 50% 42%, rgba(255, 59, 92, 0.2), rgba(18, 13, 16, 0.96) 72%);"></div>
-
-      <div class="flex items-center justify-center gap-1.5 flex-wrap">
-        <button type="button" onclick="morphToPiece(0)" class="btn-soft px-2.5 py-1 text-xs">خاتم 3D</button>
-        <button type="button" onclick="morphToPiece(1)" class="btn-soft px-2.5 py-1 text-xs">قلادة ياقوت 3D</button>
-        <button type="button" onclick="morphToPiece(2)" class="btn-soft px-2.5 py-1 text-xs">إسوارة 3D</button>
-        <button type="button" onclick="morphToPiece(3)" class="btn-soft px-2.5 py-1 text-xs">قلادة وردة 3D</button>
-        <button type="button" onclick="triggerStarBurst(true)" class="btn-plum px-2.5 py-1 text-xs">✦ نجمة وانفجار</button>
+  <!-- 2D Clear Product Welcome Gate (Necklace-first + Star Morph & Burst) -->
+  <section id="welcomeGate" class="max-w-lg mx-auto px-4 py-8 view-enter">
+    <div class="card-box p-6 sm:p-7 text-center space-y-4 relative overflow-hidden">
+      <div id="welcomeStage" class="showcase-stage">
+        <div id="pieceFrame" class="piece-frame">
+          <img id="pieceImg" src="" alt="منتج نيريس" />
+        </div>
+        <div id="starOverlay" class="star-morph-overlay">
+          <svg width="86" height="86" viewBox="0 0 100 100">
+            <polygon points="50,5 63,35 95,38 70,59 78,91 50,74 22,91 30,59 5,38 37,35" fill="#FCE5A6" stroke="#FF3B5C" stroke-width="4" />
+          </svg>
+        </div>
+        <div id="burstLayer" class="absolute inset-0 pointer-events-none"></div>
       </div>
 
-      <div id="showcasePieceCaption" class="text-xs font-extrabold" style="color: var(--amber);">القطعة 1/4: خاتم الياقوت الذهبي 3D</div>
+      <div class="space-y-1">
+        <div id="showcasePieceType" class="badge-amber">قلادة · NECKLACE</div>
+        <div id="showcasePieceCaption" class="text-sm font-extrabold">1/4 · قلادة الياقوت الحمراء</div>
+      </div>
 
-      <div class="space-y-2">
+      <div class="flex items-center justify-center gap-1.5 flex-wrap">
+        <button type="button" onclick="selectShowcasePiece(0)" class="btn-soft px-2.5 py-1 text-xs">قلادة ياقوت</button>
+        <button type="button" onclick="selectShowcasePiece(1)" class="btn-soft px-2.5 py-1 text-xs">قلادة وردة</button>
+        <button type="button" onclick="selectShowcasePiece(2)" class="btn-soft px-2.5 py-1 text-xs">إسوارة</button>
+        <button type="button" onclick="selectShowcasePiece(3)" class="btn-soft px-2.5 py-1 text-xs">خاتم</button>
+        <button type="button" onclick="triggerStarBurst(true)" class="btn-plum px-2.5 py-1 text-xs">✦ نجمة وانفجار</button>
+        <button type="button" onclick="showcaseFileInput.click()" class="btn-sage px-2.5 py-1 text-xs">تغيير الصورة</button>
+        <input id="showcaseFileInput" type="file" accept="image/*" class="hidden" onchange="replaceCurrentShowcaseImage(this.files[0])" />
+      </div>
+
+      <div class="space-y-1.5 pt-1">
         <span data-i18n="welcome_badge" class="badge-plum">NERIS CLOUD · بوابة المجوهرات</span>
         <h1 data-i18n="welcome_title" class="text-2xl sm:text-3xl font-extrabold">أهلاً بك في نيريس</h1>
-        <p data-i18n="welcome_desc" class="text-sm" style="color: var(--muted);">مجسمات 3D لمنتجاتك (خاتم، قلادة ياقوت، إسوارة، قلادة وردة) تتحول إلى نجمة وتنفجر للقطعة التالية.</p>
+        <p data-i18n="welcome_desc" class="text-sm" style="color: var(--muted);">عرض واضح لمنتجاتك الحقيقية (قلادة، إسوارة، خاتم) يتحول إلى نجمة ثم ينفجر للقطعة التالية.</p>
       </div>
       <button type="button" data-i18n="welcome_cta" onclick="showLoginForm()" class="btn-plum w-full py-3.5 text-sm">تسجيل الدخول إلى النظام</button>
     </div>
@@ -781,7 +861,7 @@
     import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp, arrayUnion, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "neris_cloud_os_v11";
+    const STORAGE_KEY = "neris_cloud_os_v12";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const CLOUD_NAME = "tmt7liiv";
     const UPLOAD_PRESET = "neris_products_upload";
@@ -799,7 +879,7 @@
         nav_trash: "سلة المحذوفات", hide_ai: "إخفاء AI", show_ai: "إظهار AI",
         reset_demo: "إعادة ضبط العرض المحلي", logout: "تسجيل الخروج",
         welcome_badge: "NERIS CLOUD · بوابة المجوهرات", welcome_title: "أهلاً بك في نيريس",
-        welcome_desc: "مجسمات 3D لمنتجاتك (خاتم، قلادة ياقوت، إسوارة، قلادة وردة) تتحول إلى نجمة وتنفجر للقطعة التالية.",
+        welcome_desc: "عرض واضح لمنتجاتك الحقيقية (قلادة، إسوارة، خاتم) يتحول إلى نجمة ثم ينفجر للقطعة التالية.",
         welcome_cta: "تسجيل الدخول إلى النظام", login_title: "مرحباً بك في NERIS CLOUD",
         login_desc: "سجّل الدخول لمتابعة المخزون، التجهيز، والمصروفات",
         email_label: "البريد الإلكتروني", pass_label: "كلمة المرور", login_btn: "دخول إلى النظام",
@@ -857,7 +937,7 @@
         nav_trash: "Trash", hide_ai: "Hide AI", show_ai: "Show AI",
         reset_demo: "Reset Local View", logout: "Sign Out",
         welcome_badge: "NERIS CLOUD · Jewelry Portal", welcome_title: "Welcome to Neris",
-        welcome_desc: "3D models of your pieces (ring, ruby necklace, bracelet, flower necklace) morph into a star & burst to the next piece.",
+        welcome_desc: "Clear 2D view of your actual pieces (necklace, bracelet, ring) morphing into a star and bursting to the next piece.",
         welcome_cta: "Sign In to System", login_title: "Welcome to NERIS CLOUD",
         login_desc: "Sign in to manage inventory, dispatch orders, and expenses",
         email_label: "Email Address", pass_label: "Password", login_btn: "Sign In",
@@ -970,6 +1050,100 @@
     const hasPerm = (key) => (isOwnerRole() ? true : Boolean(currentPerms?.[key]));
     const canManageTargetStaff = (target) => target && (isOwnerRole() || (normalizeRole(currentRole) === "Admin" && normalizeRole(target.role) === "Staff" && target.uid !== currentAuthUser?.uid));
 
+    /* Clean 2D Jewelry Showcase (Necklace-first + Star Morph & Burst) */
+    const DEFAULT_SHOWCASE = [
+      {
+        type: "قلادة · NECKLACE",
+        title: "1/4 · قلادة الياقوت الحمراء",
+        src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="440" height="450" viewBox="0 0 440 450"><rect width="440" height="450" fill="#2c0d14"/><path d="M90 30 C120 210 180 285 220 285 C260 285 320 210 350 30" fill="none" stroke="#e4b55c" stroke-width="6"/><circle cx="220" cy="332" r="56" fill="#e4b55c"/><ellipse cx="220" cy="332" rx="33" ry="42" fill="#b91c3c"/><ellipse cx="209" cy="318" rx="9" ry="13" fill="#ff8fa3" opacity="0.65"/></svg>`)
+      },
+      {
+        type: "قلادة · NECKLACE",
+        title: "2/4 · قلادة الوردة الذهبية",
+        src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="440" height="450" viewBox="0 0 440 450"><rect width="440" height="450" fill="#2a2118"/><path d="M95 30 C125 205 180 270 220 270 C260 270 315 205 345 30" fill="none" stroke="#e4b55c" stroke-width="6"/><g transform="translate(220,320)" fill="#f3d286" stroke="#b3822c" stroke-width="3"><ellipse cx="0" cy="-36" rx="14" ry="26"/><ellipse cx="0" cy="36" rx="14" ry="26"/><ellipse cx="-36" cy="0" rx="26" ry="14"/><ellipse cx="36" cy="0" rx="26" ry="14"/><circle cx="0" cy="0" r="14" fill="#fff8e7"/></g></svg>`)
+      },
+      {
+        type: "إسوارة · BRACELET",
+        title: "3/4 · إسوارة الياقوت والزمرد",
+        src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="440" height="450" viewBox="0 0 440 450"><rect width="440" height="450" fill="#241a14"/><ellipse cx="220" cy="225" rx="145" ry="105" fill="none" stroke="#e4b55c" stroke-width="14"/><ellipse cx="220" cy="120" rx="22" ry="14" fill="#c8102e"/><ellipse cx="365" cy="225" rx="22" ry="14" fill="#c8102e"/><ellipse cx="220" cy="330" rx="22" ry="14" fill="#c8102e"/><ellipse cx="75" cy="225" rx="22" ry="14" fill="#c8102e"/><circle cx="298" cy="146" r="11" fill="#059669"/><circle cx="298" cy="304" r="11" fill="#059669"/><circle cx="142" cy="146" r="11" fill="#059669"/><circle cx="142" cy="304" r="11" fill="#059669"/></svg>`)
+      },
+      {
+        type: "خاتم · RING",
+        title: "4/4 · خاتم الياقوت الذهبي",
+        src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="440" height="450" viewBox="0 0 440 450"><rect width="440" height="450" fill="#261d17"/><circle cx="220" cy="255" r="112" fill="none" stroke="#e4b55c" stroke-width="20"/><polygon points="220,90 254,142 220,196 186,142" fill="#d92638" stroke="#f5d07a" stroke-width="5"/><polygon points="175,148 192,160 175,172 162,160" fill="#fff8e7"/><polygon points="265,148 278,160 265,172 248,160" fill="#fff8e7"/></svg>`)
+      }
+    ];
+
+    let showcaseItems = DEFAULT_SHOWCASE.map((x) => ({ ...x }));
+    let showcaseIdx = 0, showcaseBusy = false, showcaseTimer = null;
+
+    function renderShowcasePiece() {
+      const item = showcaseItems[showcaseIdx] || DEFAULT_SHOWCASE[0];
+      document.getElementById("pieceImg").src = item.src;
+      document.getElementById("showcasePieceType").textContent = item.type;
+      document.getElementById("showcasePieceCaption").textContent = item.title;
+    }
+
+    function spawnBurstParticles() {
+      const layer = document.getElementById("burstLayer");
+      if (!layer) return;
+      layer.innerHTML = "";
+      const colors = ["#FCE5A6", "#FF3B5C", "#10B981", "#FFFFFF"];
+      for (let i = 0; i < 22; i++) {
+        const p = document.createElement("div");
+        p.className = "burst-particle";
+        const angle = (i / 22) * Math.PI * 2;
+        const dist = 72 + Math.random() * 58;
+        p.style.left = "50%";
+        p.style.top = "50%";
+        p.style.background = colors[i % colors.length];
+        p.style.opacity = "1";
+        layer.appendChild(p);
+        p.animate([
+          { transform: "translate(-50%,-50%) scale(1) rotate(0deg)", opacity: 1 },
+          { transform: `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist}px)) scale(0.2) rotate(220deg)`, opacity: 0 }
+        ], { duration: 540, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" });
+      }
+    }
+
+    window.selectShowcasePiece = (idx) => {
+      if (showcaseBusy) return;
+      showcaseIdx = ((idx % showcaseItems.length) + showcaseItems.length) % showcaseItems.length;
+      renderShowcasePiece();
+    };
+
+    window.triggerStarBurst = (advance = true) => {
+      if (showcaseBusy) return;
+      showcaseBusy = true;
+      const frame = document.getElementById("pieceFrame");
+      const star = document.getElementById("starOverlay");
+      frame.classList.add("to-star");
+      setTimeout(() => {
+        star.classList.add("active");
+        showcaseIdx = advance ? (showcaseIdx + 1) % showcaseItems.length : (showcaseIdx - 1 + showcaseItems.length) % showcaseItems.length;
+        renderShowcasePiece();
+      }, 240);
+      setTimeout(() => {
+        star.classList.remove("active");
+        spawnBurstParticles();
+        frame.classList.remove("to-star");
+        frame.classList.add("from-burst");
+        requestAnimationFrame(() => requestAnimationFrame(() => frame.classList.remove("from-burst")));
+      }, 540);
+      setTimeout(() => { showcaseBusy = false; }, 920);
+    };
+
+    window.replaceCurrentShowcaseImage = (file) => {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        showcaseItems[showcaseIdx].src = reader.result;
+        renderShowcasePiece();
+        showToast("تم تحديث صورة العرض بنجاح");
+      };
+      reader.readAsDataURL(file);
+    };
+
     function playMessageSound() {
       if (!state.settings?.soundEnabled) return;
       try {
@@ -1076,189 +1250,6 @@
     }
     function daysLeft(deletedAt) { return deletedAt ? Math.max(0, Math.ceil((Number(deletedAt) + THIRTY_DAYS_MS - Date.now()) / 86400000)) : 30; }
 
-    /* Three.js 3D Jewelry System (Ring, Ruby Pendant Necklace, Ruby/Emerald Bracelet, Flower Pendant Necklace -> Star Morph & Burst) */
-    const PIECE_CAPTIONS = [
-      "القطعة 1/4: خاتم الياقوت الذهبي 3D",
-      "القطعة 2/4: قلادة الياقوت المرصعة 3D",
-      "القطعة 3/4: إسوارة الياقوت والزمرد 3D",
-      "القطعة 4/4: قلادة الوردة الذهبية 3D"
-    ];
-
-    let scene, camera, renderer, rootGroup, pieceGroups = [], starCore, burstGroup, burstVel = [];
-    let currentPieceIdx = 0, morphPhase = "idle", morphT = 0, autoCycleTimer = null;
-
-    function buildStarGeometry() {
-      const shape = new THREE.Shape();
-      const pts = 5, outerR = 1.45, innerR = 0.56;
-      for (let i = 0; i < pts * 2; i++) {
-        const r = i % 2 === 0 ? outerR : innerR;
-        const a = (i * Math.PI) / pts - Math.PI / 2;
-        const x = Math.cos(a) * r, y = Math.sin(a) * r;
-        if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
-      }
-      shape.closePath();
-      return new THREE.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 2 });
-    }
-
-    function init3DShowcase() {
-      const host = document.getElementById("welcome3dHost");
-      if (!host || !window.THREE) return;
-      scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(42, host.clientWidth / Math.max(1, host.clientHeight), 0.1, 100);
-      camera.position.set(0, 0.25, 5.4);
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(host.clientWidth, host.clientHeight);
-      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-      host.innerHTML = ""; host.appendChild(renderer.domElement);
-
-      scene.add(new THREE.AmbientLight(0xffffff, 1.25));
-      const key = new THREE.DirectionalLight(0xffe6b8, 2.5); key.position.set(3, 5, 4); scene.add(key);
-      const rubyLight = new THREE.PointLight(0xff3b5c, 3.6, 12); rubyLight.position.set(-2.2, 1.2, 3); scene.add(rubyLight);
-      const emeraldLight = new THREE.PointLight(0x10b981, 1.8, 10); emeraldLight.position.set(2.5, -1, 2.5); scene.add(emeraldLight);
-
-      rootGroup = new THREE.Group(); scene.add(rootGroup);
-
-      const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9ad58, metalness: 0.9, roughness: 0.2 });
-      const rubyMat = new THREE.MeshStandardMaterial({ color: 0xc8102e, metalness: 0.35, roughness: 0.12, emissive: 0x3b040f });
-      const emeraldMat = new THREE.MeshStandardMaterial({ color: 0x059669, metalness: 0.4, roughness: 0.16 });
-      const diamondMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.15, roughness: 0.05, emissive: 0x333333 });
-
-      // 0: Marquise Ruby Ring with side diamonds
-      const ringGroup = new THREE.Group();
-      const band = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.17, 24, 64), goldMat);
-      const marquise = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), rubyMat);
-      marquise.scale.set(0.75, 1.25, 0.65); marquise.position.set(0, 1.32, 0);
-      const dL = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), diamondMat); dL.position.set(-0.42, 1.22, 0);
-      const dR = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), diamondMat); dR.position.set(0.42, 1.22, 0);
-      ringGroup.add(band, marquise, dL, dR);
-
-      // 1: Ruby Halo Pendant Necklace
-      const rubyNecklace = new THREE.Group();
-      const chain1 = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.045, 14, 64, Math.PI * 1.55), goldMat);
-      chain1.rotation.z = Math.PI * 0.72; chain1.position.y = 0.35;
-      const centerRuby = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 24), rubyMat);
-      centerRuby.scale.set(0.85, 1.15, 0.65); centerRuby.position.set(0, -0.95, 0.1);
-      rubyNecklace.add(chain1, centerRuby);
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        const halo = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), diamondMat);
-        halo.position.set(Math.cos(a) * 0.48, -0.95 + Math.sin(a) * 0.56, 0.1);
-        rubyNecklace.add(halo);
-      }
-
-      // 2: Ruby & Emerald Link Bracelet
-      const braceletGroup = new THREE.Group();
-      const linkCount = 8;
-      for (let i = 0; i < linkCount; i++) {
-        const a = (i / linkCount) * Math.PI * 2;
-        const x = Math.cos(a) * 1.25, y = Math.sin(a) * 0.92, z = Math.sin(a) * 0.35;
-        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), rubyMat); gem.position.set(x, y, z);
-        const leaf = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), emeraldMat);
-        leaf.scale.set(1.5, 0.5, 0.6); leaf.position.set(Math.cos(a + 0.38) * 1.25, Math.sin(a + 0.38) * 0.92, z);
-        braceletGroup.add(gem, leaf);
-      }
-      const brRing = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.06, 14, 64), goldMat);
-      brRing.scale.set(1.12, 0.82, 1); braceletGroup.add(brRing);
-
-      // 3: Flower Pendant Necklace
-      const flowerNecklace = new THREE.Group();
-      const chain2 = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.045, 14, 64, Math.PI * 1.55), goldMat);
-      chain2.rotation.z = Math.PI * 0.72; chain2.position.y = 0.35;
-      flowerNecklace.add(chain2);
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        const petal = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), i % 2 ? diamondMat : goldMat);
-        petal.scale.set(0.65, 1.35, 0.45);
-        petal.position.set(Math.cos(a) * 0.34, -0.95 + Math.sin(a) * 0.34, 0.12);
-        petal.rotation.z = a - Math.PI / 2;
-        flowerNecklace.add(petal);
-      }
-
-      pieceGroups = [ringGroup, rubyNecklace, braceletGroup, flowerNecklace];
-      pieceGroups.forEach((g, idx) => { g.visible = idx === 0; rootGroup.add(g); });
-
-      const starGeo = buildStarGeometry(); starGeo.center();
-      const starMat = new THREE.MeshStandardMaterial({ color: 0xff3b5c, emissive: 0xffe5a6, emissiveIntensity: 0.9, metalness: 0.75, roughness: 0.15 });
-      starCore = new THREE.Mesh(starGeo, starMat);
-      starCore.visible = false;
-      rootGroup.add(starCore);
-
-      burstGroup = new THREE.Group();
-      for (let i = 0; i < 42; i++) {
-        const p = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), i % 3 === 0 ? rubyMat : (i % 3 === 1 ? emeraldMat : goldMat));
-        burstGroup.add(p);
-        burstVel.push(new THREE.Vector3());
-      }
-      burstGroup.visible = false;
-      rootGroup.add(burstGroup);
-
-      let dragging = false, px = 0, py = 0, vx = 0.01, vy = 0.003;
-      host.addEventListener("pointerdown", (e) => { dragging = true; px = e.clientX; py = e.clientY; host.setPointerCapture(e.pointerId); });
-      host.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        vx = (e.clientX - px) * 0.022; vy = (e.clientY - py) * 0.022;
-        px = e.clientX; py = e.clientY;
-        rootGroup.rotation.y += vx; rootGroup.rotation.x += vy;
-      });
-      host.addEventListener("pointerup", () => { dragging = false; });
-
-      clearInterval(autoCycleTimer);
-      autoCycleTimer = setInterval(() => { if (!dragging && morphPhase === "idle") triggerStarBurst(true); }, 6200);
-
-      (function animate() {
-        requestAnimationFrame(animate);
-        if (!dragging) { rootGroup.rotation.y += vx; rootGroup.rotation.x += vy; vx = vx * 0.985 + 0.004 * 0.015; vy *= 0.96; }
-
-        if (morphPhase === "toStar") {
-          morphT += 0.06;
-          const s = Math.max(0.01, 1 - morphT);
-          pieceGroups[currentPieceIdx].scale.setScalar(s);
-          starCore.visible = true;
-          starCore.scale.setScalar(Math.min(1.25, morphT * 1.35));
-          starCore.rotation.z += 0.14;
-          if (morphT >= 1) {
-            pieceGroups[currentPieceIdx].visible = false;
-            pieceGroups[currentPieceIdx].scale.setScalar(1);
-            currentPieceIdx = (currentPieceIdx + 1) % pieceGroups.length;
-            document.getElementById("showcasePieceCaption").textContent = PIECE_CAPTIONS[currentPieceIdx];
-            starCore.visible = false;
-            burstGroup.visible = true;
-            burstGroup.children.forEach((m, i) => {
-              m.position.set(0, 0, 0); m.scale.setScalar(1.2);
-              burstVel[i].set((Math.random() - 0.5) * 0.28, (Math.random() - 0.5) * 0.28, (Math.random() - 0.5) * 0.28);
-            });
-            morphPhase = "burst"; morphT = 0;
-          }
-        } else if (morphPhase === "burst") {
-          morphT += 0.045;
-          burstGroup.children.forEach((m, i) => { m.position.add(burstVel[i]); m.scale.multiplyScalar(0.95); });
-          if (morphT >= 0.45) {
-            pieceGroups[currentPieceIdx].visible = true;
-            pieceGroups[currentPieceIdx].scale.setScalar(0.35 + morphT * 1.4);
-          }
-          if (morphT >= 1) {
-            pieceGroups[currentPieceIdx].scale.setScalar(1);
-            burstGroup.visible = false;
-            morphPhase = "idle"; morphT = 0;
-          }
-        }
-        renderer.render(scene, camera);
-      })();
-    }
-
-    window.morphToPiece = (idx) => {
-      if (!pieceGroups.length || morphPhase !== "idle") return;
-      currentPieceIdx = ((idx % pieceGroups.length) + pieceGroups.length) % pieceGroups.length;
-      pieceGroups.forEach((g, i) => { g.visible = i === currentPieceIdx; g.scale.setScalar(1); });
-      document.getElementById("showcasePieceCaption").textContent = PIECE_CAPTIONS[currentPieceIdx];
-    };
-    window.triggerStarBurst = (advance = false) => {
-      if (!starCore || morphPhase !== "idle") return;
-      if (!advance) currentPieceIdx = (currentPieceIdx + pieceGroups.length - 1) % pieceGroups.length;
-      morphPhase = "toStar"; morphT = 0;
-    };
-
-    /* Omni-directional Drag for AI Ring Trigger & Panel */
     function applyAiPosition() {
       const fab = document.getElementById("aiFab"), drawer = document.getElementById("aiDrawer");
       const x = Math.max(8, Math.min(window.innerWidth - 82, state.aiPos.x));
@@ -1570,7 +1561,13 @@
     }
     function renderAiHistory() { document.getElementById("aiMessages").innerHTML = state.aiHistory.map((m) => `<div class="p-3 rounded-2xl text-xs whitespace-pre-line" style="background: ${m.sender === "user" ? "var(--plum-soft)" : "var(--sage-soft)"};">${escapeHtml(toEnDigits(m.text))}</div>`).join(""); }
 
-    loadSavedPrefs(); setExpenseType("packaging"); applyI18n(); init3DShowcase(); syncAuthGate();
+    loadSavedPrefs();
+    setExpenseType("packaging");
+    applyI18n();
+    renderShowcasePiece();
+    clearInterval(showcaseTimer);
+    showcaseTimer = setInterval(() => { if (!currentAuthUser && !showLoginCard) triggerStarBurst(true); }, 5600);
+    syncAuthGate();
   </script>
 </body>
 </html>
