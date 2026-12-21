@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#5E3A4C" />
+  <meta name="theme-color" content="#2A1620" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>NERIS CLOUD | نيريس</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,26 +29,28 @@
       --muted: #6C5E65;
       --danger: #A63D40;
       --danger-soft: rgba(166, 61, 64, 0.12);
+      --ruby: #C92A42;
       --shadow: 0 12px 32px rgba(37, 25, 32, 0.07);
     }
 
     body.dark {
-      --sand-bg: #171215;
-      --sand-surface: #21191D;
-      --sand-card: #2A2025;
-      --plum: #9C6B82;
-      --plum-hover: #B07E95;
-      --plum-soft: rgba(156, 107, 130, 0.18);
-      --sage: #879E8A;
-      --sage-soft: rgba(135, 158, 138, 0.18);
-      --amber: #E2A84B;
-      --amber-soft: rgba(226, 168, 75, 0.18);
-      --border: rgba(214, 194, 203, 0.16);
-      --text: #F5EFEA;
-      --muted: #B8A9B0;
-      --danger: #E06B70;
-      --danger-soft: rgba(224, 107, 112, 0.16);
-      --shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+      --sand-bg: #120D10;
+      --sand-surface: #1B1317;
+      --sand-card: #24191F;
+      --plum: #B87B97;
+      --plum-hover: #CE91AD;
+      --plum-soft: rgba(184, 123, 151, 0.18);
+      --sage: #7FA08A;
+      --sage-soft: rgba(127, 160, 138, 0.18);
+      --amber: #E5AE52;
+      --amber-soft: rgba(229, 174, 82, 0.18);
+      --border: rgba(226, 198, 210, 0.15);
+      --text: #F7F1EE;
+      --muted: #B9A7B0;
+      --danger: #E66A73;
+      --danger-soft: rgba(230, 106, 115, 0.18);
+      --ruby: #FF3B5C;
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
     }
 
     * { box-sizing: border-box; }
@@ -72,6 +74,22 @@
     }
     .view-enter { animation: viewFadeIn 0.22s ease both; }
 
+    @keyframes ringFloat {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
+    }
+    @keyframes rubyPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 59, 92, 0.55)); }
+      50% { filter: drop-shadow(0 0 18px rgba(255, 59, 92, 0.95)); }
+    }
+    @keyframes haloSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .ring-float { animation: ringFloat 4.2s ease-in-out infinite; transform-origin: center; }
+    .ruby-pulse { animation: rubyPulse 2.6s ease-in-out infinite; }
+    .halo-spin { animation: haloSpin 18s linear infinite; transform-origin: 100px 100px; }
+
     .surface { background: var(--sand-surface); border-color: var(--border); }
     .card-box { background: var(--sand-card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); }
     .sub-box { background: var(--sand-surface); border: 1px solid var(--border); border-radius: 16px; }
@@ -86,40 +104,40 @@
     .btn-soft { background: var(--sand-surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; font-weight: 600; transition: background-color 0.15s ease, border-color 0.15s ease; }
     .btn-soft:hover:not(:disabled) { background: var(--plum-soft); border-color: var(--plum); }
 
-    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(166, 61, 64, 0.35); border-radius: 12px; font-weight: 700; transition: transform 0.15s ease, opacity 0.15s ease; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(230, 106, 115, 0.38); border-radius: 12px; font-weight: 700; transition: transform 0.15s ease, opacity 0.15s ease; }
     .btn-danger:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
 
-    .badge-sage { background: var(--sage-soft); color: var(--sage); border: 1px solid rgba(107, 127, 110, 0.3); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 3px 10px; display: inline-flex; align-items: center; gap: 4px; }
+    .badge-sage { background: var(--sage-soft); color: var(--sage); border: 1px solid rgba(127, 160, 138, 0.32); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 3px 10px; display: inline-flex; align-items: center; gap: 4px; }
     .badge-plum { background: var(--plum-soft); color: var(--plum); border: 1px solid var(--border); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 3px 10px; display: inline-flex; align-items: center; gap: 4px; }
-    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(183, 121, 31, 0.35); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 3px 10px; display: inline-flex; align-items: center; gap: 4px; }
-    .badge-unread { background: #D64545; color: #FFFFFF; border-radius: 999px; font-size: 11px; font-weight: 800; min-width: 20px; height: 20px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(229, 174, 82, 0.35); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 3px 10px; display: inline-flex; align-items: center; gap: 4px; }
+    .badge-unread { background: var(--ruby); color: #FFFFFF; border-radius: 999px; font-size: 11px; font-weight: 800; min-width: 20px; height: 20px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; }
 
     .input-field { width: 100%; min-width: 0; background: var(--sand-surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 13px; font-size: 14px; outline: none; transition: border-color 0.15s ease; }
     .input-field:focus { border-color: var(--plum); }
 
-    .drawer { position: fixed; top: 0; inset-inline-end: 0; width: min(320px, 88vw); height: 100vh; z-index: 80; transition: transform 0.24s ease, visibility 0.24s ease; }
+    .drawer { position: fixed; top: 0; inset-inline-end: 0; width: min(325px, 88vw); height: 100vh; z-index: 80; transition: transform 0.24s ease, visibility 0.24s ease; }
     html[dir="rtl"] .drawer.closed { transform: translateX(100%); visibility: hidden; pointer-events: none; }
     html[dir="ltr"] .drawer.closed { transform: translateX(-100%); visibility: hidden; pointer-events: none; }
 
-    .modal-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(23, 18, 21, 0.58); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(12, 8, 11, 0.72); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px; }
 
-    .ai-fab { position: fixed; inset-inline-start: 20px; bottom: 20px; z-index: 70; width: 58px; height: 58px; border-radius: 999px; background: var(--sage); color: #FFFFFF; border: 2px solid var(--sand-card); box-shadow: 0 14px 30px rgba(37, 25, 32, 0.28); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s ease; }
+    .ai-fab { position: fixed; inset-inline-start: 20px; bottom: 20px; z-index: 70; width: 58px; height: 58px; border-radius: 999px; background: linear-gradient(135deg, var(--ruby), var(--plum)); color: #FFFFFF; border: 2px solid var(--sand-card); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s ease; }
     .ai-fab:hover { transform: scale(1.06); }
 
-    .ai-drawer { position: fixed; inset-inline-start: 20px; bottom: 90px; z-index: 75; width: min(380px, calc(100vw - 40px)); max-height: 74vh; display: flex; flex-direction: column; overflow: hidden; }
+    .ai-drawer { position: fixed; inset-inline-start: 20px; bottom: 90px; z-index: 75; width: min(410px, calc(100vw - 40px)); max-height: 76vh; display: flex; flex-direction: column; overflow: hidden; }
 
-    .toast { position: fixed; top: 76px; inset-inline-start: 50%; transform: translateX(-50%); z-index: 140; background: var(--plum); color: #FFFFFF; padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25); max-width: calc(100vw - 32px); text-align: center; }
+    .toast { position: fixed; top: 76px; inset-inline-start: 50%; transform: translateX(-50%); z-index: 140; background: var(--plum); color: #FFFFFF; padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); max-width: calc(100vw - 32px); text-align: center; }
 
     .hidden { display: none !important; }
   </style>
 </head>
-<body>
+<body class="dark">
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <header class="sticky top-0 z-40 border-b surface backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2 min-w-0">
       <div class="flex items-center gap-1.5 sm:gap-2 relative shrink-0">
-        <button id="avatarBtn" type="button" onclick="toggleAccountMenu(event)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full font-extrabold text-sm flex items-center justify-center overflow-hidden border-2 transition shrink-0" style="background: var(--plum); color: #fff; border-color: var(--sage);" aria-label="Account menu">
+        <button id="avatarBtn" type="button" onclick="toggleAccountMenu(event)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full font-extrabold text-sm flex items-center justify-center overflow-hidden border-2 transition shrink-0" style="background: var(--plum); color: #fff; border-color: var(--ruby);" aria-label="Account menu">
           <span id="avatarContent">N</span>
         </button>
 
@@ -134,7 +152,7 @@
         </div>
 
         <button type="button" onclick="toggleLang()" id="langBtn" class="btn-soft px-2.5 sm:px-3 py-2 text-xs font-bold">EN</button>
-        <button type="button" onclick="toggleTheme()" id="themeBtn" class="btn-soft px-2.5 sm:px-3 py-2 text-xs font-bold" title="Theme">☾</button>
+        <button type="button" onclick="toggleTheme()" id="themeBtn" class="btn-soft px-2.5 sm:px-3 py-2 text-xs font-bold" title="Theme">☀</button>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -148,13 +166,13 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
           </svg>
-          <span id="menuUnreadDot" class="hidden absolute -top-1 -end-1 w-3 h-3 rounded-full" style="background: #D64545;"></span>
+          <span id="menuUnreadDot" class="hidden absolute -top-1 -end-1 w-3 h-3 rounded-full" style="background: var(--ruby);"></span>
         </button>
       </div>
     </div>
   </header>
 
-  <div id="backdrop" onclick="closeAllOverlays()" class="hidden fixed inset-0 z-50 bg-black/45"></div>
+  <div id="backdrop" onclick="closeAllOverlays()" class="hidden fixed inset-0 z-50 bg-black/60"></div>
 
   <aside id="drawer" class="drawer closed surface border-s p-5 flex flex-col gap-2">
     <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border);">
@@ -175,34 +193,78 @@
         <span data-i18n="nav_messages">المحادثات</span>
         <span id="navUnreadBadge" class="badge-unread hidden">0</span>
       </button>
-      <button type="button" data-nav="settings" data-perm="settings" data-i18n="nav_settings" onclick="navigateTo('settings')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">إعدادات المتجر والأسعار</button>
       <button type="button" data-nav="activity" data-perm="activity" data-i18n="nav_activity" onclick="navigateTo('activity')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">سجل النشاط والتصدير</button>
       <button type="button" data-nav="profile" data-perm="home" data-i18n="nav_profile" onclick="navigateTo('profile')" class="nav-btn btn-soft px-4 py-3 text-start text-sm">الملف الشخصي</button>
     </nav>
 
     <div class="pt-3 border-t flex flex-col gap-2" style="border-color: var(--border);">
+      <button type="button" data-nav="trash" data-perm="stock" onclick="navigateTo('trash')" class="nav-btn btn-soft w-full py-2.5 px-4 text-xs flex items-center justify-between">
+        <span data-i18n="nav_trash">سلة المحذوفات</span>
+        <span id="drawerTrashCount" class="badge-plum">0</span>
+      </button>
+      <button type="button" data-nav="settings" data-perm="settings" data-i18n="nav_settings" onclick="navigateTo('settings')" class="nav-btn btn-soft w-full py-2.5 px-4 text-xs text-start">إعدادات المتجر والأسعار</button>
       <button type="button" data-i18n="reset_demo" onclick="resetDemoData()" class="btn-soft w-full py-2.5 text-xs">إعادة ضبط العرض المحلي</button>
       <button type="button" data-i18n="logout" onclick="openLogoutModal()" class="btn-danger w-full py-2.5 text-xs">تسجيل الخروج</button>
     </div>
   </aside>
 
-  <!-- Welcome Gate -->
-  <section id="welcomeGate" class="max-w-md mx-auto px-4 py-16">
-    <div class="card-box p-8 text-center space-y-5">
-      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl mx-auto font-extrabold text-2xl" style="background: var(--plum-soft); color: var(--plum);">✦</div>
+  <!-- Animated Ruby Ring Welcome Gate -->
+  <section id="welcomeGate" class="max-w-lg mx-auto px-4 py-12 view-enter">
+    <div class="card-box p-8 text-center space-y-6 relative overflow-hidden">
+      <div class="relative mx-auto w-52 h-52 flex items-center justify-center">
+        <svg viewBox="0 0 200 200" class="w-full h-full overflow-visible">
+          <defs>
+            <radialGradient id="rubyGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FF4D6D" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#FF4D6D" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="goldBand" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F7DC9C" />
+              <stop offset="45%" stop-color="#C89B4B" />
+              <stop offset="100%" stop-color="#7B5620" />
+            </linearGradient>
+            <linearGradient id="rubyGem" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF8FA3" />
+              <stop offset="45%" stop-color="#E11D48" />
+              <stop offset="100%" stop-color="#7F0A23" />
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="92" fill="url(#rubyGlow)" />
+          <g class="halo-spin">
+            <circle cx="100" cy="100" r="82" fill="none" stroke="rgba(255,59,92,0.28)" stroke-width="1.2" stroke-dasharray="6 9" />
+            <circle cx="100" cy="18" r="4.5" fill="#FF3B5C" />
+            <circle cx="182" cy="100" r="3.5" fill="#F2D08A" />
+            <circle cx="100" cy="182" r="4.5" fill="#FF3B5C" />
+            <circle cx="18" cy="100" r="3.5" fill="#F2D08A" />
+          </g>
+          <g class="ring-float">
+            <circle cx="100" cy="118" r="46" fill="none" stroke="url(#goldBand)" stroke-width="12" />
+            <circle cx="100" cy="118" r="40" fill="none" stroke="rgba(255,245,214,0.35)" stroke-width="1.5" />
+            <!-- Side Rubies -->
+            <polygon class="ruby-pulse" points="56,94 64,84 72,94 64,104" fill="url(#rubyGem)" stroke="#FFE2E8" stroke-width="1" />
+            <polygon class="ruby-pulse" points="128,94 136,84 144,94 136,104" fill="url(#rubyGem)" stroke="#FFE2E8" stroke-width="1" />
+            <!-- Center Crown Ruby -->
+            <g class="ruby-pulse">
+              <polygon points="100,32 122,56 100,82 78,56" fill="url(#rubyGem)" stroke="#FFD6DF" stroke-width="1.6" />
+              <polygon points="100,38 113,56 100,74 87,56" fill="rgba(255,255,255,0.22)" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
       <div class="space-y-2">
-        <span data-i18n="welcome_badge" class="badge-sage">NERIS CLOUD · بوابة الموظفين</span>
-        <h1 data-i18n="welcome_title" class="text-2xl sm:text-3xl font-extrabold">أهلاً بك يا موظف نيريس</h1>
-        <p data-i18n="welcome_desc" class="text-sm" style="color: var(--muted);">لحماية البيانات، لا يتم تسجيل الدخول التلقائي. اضغط بالأسفل للدخول بحسابك.</p>
+        <span data-i18n="welcome_badge" class="badge-plum">NERIS CLOUD · بوابة المجوهرات</span>
+        <h1 data-i18n="welcome_title" class="text-2xl sm:text-3xl font-extrabold">أهلاً بك في نيريس</h1>
+        <p data-i18n="welcome_desc" class="text-sm" style="color: var(--muted);">إدارة المخزون، الجرد الدوري، التسعير، والمحادثات الداخلية في مكان واحد.</p>
       </div>
       <button type="button" data-i18n="welcome_cta" onclick="showLoginForm()" class="btn-plum w-full py-3.5 text-sm">تسجيل الدخول إلى النظام</button>
     </div>
   </section>
 
   <!-- Login Gate -->
-  <section id="loginGate" class="hidden max-w-md mx-auto px-4 py-16">
+  <section id="loginGate" class="hidden max-w-md mx-auto px-4 py-16 view-enter">
     <div class="card-box p-7 text-center">
-      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 font-extrabold text-xl" style="background: var(--plum-soft); color: var(--plum);">✦</div>
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 font-extrabold text-xl" style="background: var(--plum-soft); color: var(--ruby);">♦</div>
       <h1 data-i18n="login_title" class="text-2xl font-extrabold mb-1">مرحباً بك في NERIS CLOUD</h1>
       <p data-i18n="login_desc" class="text-sm mb-6" style="color: var(--muted);">سجّل الدخول لمتابعة المخزون، التجهيز، والمصروفات</p>
       <form onsubmit="handleLogin(event)" autocomplete="off" class="space-y-4 text-start">
@@ -225,6 +287,10 @@
     <!-- HOME -->
     <section id="view-home" class="space-y-6">
       <div id="globalDiscountBanner" class="hidden sub-box px-4 py-2.5 text-center text-xs sm:text-sm font-extrabold" style="background: var(--plum); color: #fff;"></div>
+      <div id="auditDueBanner" class="hidden sub-box px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold" style="background: var(--amber-soft); color: var(--amber); border-color: var(--amber);">
+        <span id="auditDueText">حان موعد الجرد الدوري للمتجر</span>
+        <button type="button" onclick="exportStocktakeCsv()" class="btn-plum px-3.5 py-1.5 text-xs">تصدير جرد الربح والخسارة CSV</button>
+      </div>
 
       <div class="card-box p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="min-w-0">
@@ -246,7 +312,6 @@
         <div class="card-box p-4 col-span-2 lg:col-span-1">
           <div data-i18n="kpi_staff" class="text-xs font-bold" style="color: var(--muted);">الفريق النشط</div>
           <div id="kpiStaff" class="text-2xl font-extrabold mt-2">0/0</div>
-          <div id="ownerOnlineSummary" class="text-xs mt-1 hidden" style="color: var(--sage);"></div>
         </div>
       </div>
 
@@ -325,30 +390,62 @@
       <div class="card-box p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 data-i18n="stock_title" class="text-xl font-extrabold">إدارة المخزون</h2>
-          <p data-i18n="stock_sub" class="text-xs" style="color: var(--muted);">اضغط «نسبة/خصم خاص» على أي منتج لتخصيصه بعيداً عن الإعداد العام</p>
+          <p data-i18n="stock_sub" class="text-xs" style="color: var(--muted);">اضغط «تسعير وخصم خاص» على أي منتج لتخصيصه بعيداً عن الإعداد العام</p>
         </div>
         <button type="button" data-i18n="add_product_btn" onclick="openProductModal()" class="btn-plum px-5 py-2.5 text-sm">+ إضافة منتج جديد</button>
       </div>
       <div id="inventoryList" class="space-y-3"></div>
-      <div class="card-box p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h3 data-i18n="trash_title" class="text-base font-extrabold">سلة المحذوفات (عد تنازلي 30 يوماً)</h3>
+    </section>
+
+    <!-- TRASH (Products Trash + Cancelled Orders Archive) -->
+    <section id="view-trash" class="hidden space-y-6">
+      <div class="card-box p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="nav_trash" class="text-xl font-extrabold">سلة المحذوفات</h2>
+          <p data-i18n="trash_sub" class="text-xs" style="color: var(--muted);">سلة محذوفات المنتجات (30 يوماً) وأرشيف الطلبات الملغاة</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="trashTabProducts" onclick="switchTrashTab('products')" class="btn-plum px-4 py-2 text-xs">المنتجات المحذوفة</button>
+          <button type="button" id="trashTabOrders" onclick="switchTrashTab('orders')" class="btn-soft px-4 py-2 text-xs">الطلبات الملغاة</button>
+        </div>
+      </div>
+
+      <div id="trashProductsBox" class="card-box p-5 space-y-2.5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 data-i18n="trash_title" class="text-base font-extrabold">سلة محذوفات المنتجات (عد تنازلي 30 يوماً)</h3>
           <span id="trashBadge" class="badge-plum">0</span>
         </div>
         <div id="trashList" class="space-y-2.5"></div>
       </div>
+
+      <div id="trashOrdersBox" class="card-box p-5 space-y-2.5 hidden">
+        <div class="flex items-center justify-between mb-2">
+          <h3 data-i18n="cancelled_orders_title" class="text-base font-extrabold">سجل الطلبات الملغاة</h3>
+          <span id="cancelledOrdersBadge" class="badge-amber">0</span>
+        </div>
+        <div id="cancelledOrdersList" class="space-y-2.5"></div>
+      </div>
     </section>
 
-    <!-- EXPENSES -->
+    <!-- EXPENSES (Choice-driven Packaging vs Cash) -->
     <section id="view-expenses" class="hidden space-y-6">
-      <div class="card-box p-5">
-        <h2 data-i18n="exp_title" class="text-xl font-extrabold mb-1">التغليف والمصروفات النقدية</h2>
-        <p data-i18n="exp_sub" class="text-xs mb-4" style="color: var(--muted);">سجّل مصروفات البكجات، الأكياس، أو أي دفع نقدي مباشر</p>
+      <div class="card-box p-5 space-y-4">
+        <div>
+          <h2 data-i18n="exp_title" class="text-xl font-extrabold mb-1">التغليف والمصروفات النقدية</h2>
+          <p data-i18n="exp_sub" class="text-xs" style="color: var(--muted);">اختر نوع المصروف أولاً ثم حدد البند الجاهز أو أدخل بنداً مخصصاً</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="expTypePackaging" onclick="setExpenseType('packaging')" class="btn-plum py-3 text-sm">📦 إضافة تغليف (Packaging)</button>
+          <button type="button" id="expTypeCash" onclick="setExpenseType('cash')" class="btn-soft py-3 text-sm">💵 مصروفات نقدية (Cash)</button>
+        </div>
+
         <form onsubmit="addExpense(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <input id="expTitle" type="text" required placeholder="البند (مثال: بكجات مخمل)" class="input-field sm:col-span-2" />
+          <select id="expPreset" onchange="syncExpensePreset()" class="input-field sm:col-span-2"></select>
+          <input id="expTitle" type="text" required placeholder="اسم البند (أو اكتب بنداً مخصصاً)" class="input-field sm:col-span-2" />
           <input id="expQty" type="number" min="1" required value="10" placeholder="الكمية" class="input-field" />
           <input id="expAmount" type="number" min="0.01" step="0.01" required value="100" placeholder="المبلغ SAR" class="input-field" />
-          <button type="submit" data-i18n="exp_submit" class="btn-plum py-2.5 text-sm sm:col-span-4">تسجيل المصروف</button>
+          <button type="submit" data-i18n="exp_submit" class="btn-plum py-2.5 text-sm sm:col-span-2">تسجيل المصروف</button>
         </form>
       </div>
       <div class="card-box p-5">
@@ -417,16 +514,23 @@
       <div class="card-box p-6 space-y-5">
         <div class="border-b pb-3" style="border-color: var(--border);">
           <h2 data-i18n="set_title" class="text-xl font-extrabold">إعدادات المتجر والأسعار العامة</h2>
-          <p data-i18n="set_sub" class="text-xs mt-1" style="color: var(--muted);">من هنا تتحكم في نسبة الربح العامة أو خصم المحل بالكامل بدون ما تدخل منتج منتج</p>
+          <p data-i18n="set_sub" class="text-xs mt-1" style="color: var(--muted);">تحكم في نسبة الربح العامة، الخصم الشامل، وجدولة الجرد الدوري</p>
         </div>
 
         <form onsubmit="saveStoreSettings(event)" class="space-y-5">
           <div class="sub-box p-4 space-y-3">
-            <h3 data-i18n="set_markup" class="text-sm font-extrabold" style="color: var(--plum);">هامش الربح العام (Global Markup %)</h3>
-            <p data-i18n="set_markup_sub" class="text-xs" style="color: var(--muted);">يُطبّق تلقائياً على كل منتج ما له نسبة ربح خاصة (مثال: 35 يعني التكلفة × 1.35).</p>
-            <div class="flex items-center gap-3">
-              <input id="setGlobalMarkup" type="number" min="0" max="500" step="0.5" required class="input-field max-w-[160px]" />
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 data-i18n="set_markup" class="text-sm font-extrabold" style="color: var(--plum);">هامش الربح العام (Global Markup %)</h3>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="applyMarkupPreset(25)" class="btn-soft px-2.5 py-1 text-xs">25%</button>
+                <button type="button" onclick="applyMarkupPreset(35)" class="btn-soft px-2.5 py-1 text-xs">35%</button>
+                <button type="button" onclick="applyMarkupPreset(50)" class="btn-soft px-2.5 py-1 text-xs">50%</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <input id="setGlobalMarkup" type="number" min="0" max="500" step="0.5" required oninput="updatePricingPreview()" class="input-field max-w-[160px]" />
               <span class="text-sm font-bold">%</span>
+              <span id="pricingPreviewText" class="badge-sage">مثال: تكلفة 100 → بيع 135.00 SAR</span>
             </div>
           </div>
 
@@ -437,14 +541,34 @@
                 <p data-i18n="set_disc_sub" class="text-xs" style="color: var(--muted);">يخصم هذه النسبة من جميع المنتجات في المتجر دفعة واحدة.</p>
               </div>
               <label class="flex items-center gap-2 text-xs font-extrabold cursor-pointer">
-                <input id="setDiscountEnabled" type="checkbox" class="w-4 h-4" />
+                <input id="setDiscountEnabled" type="checkbox" onchange="updatePricingPreview()" class="w-4 h-4" />
                 <span data-i18n="set_disc_enable">تفعيل الخصم العام</span>
               </label>
             </div>
             <div class="flex items-center gap-3">
-              <input id="setGlobalDiscount" type="number" min="0" max="90" step="0.5" class="input-field max-w-[160px]" />
+              <input id="setGlobalDiscount" type="number" min="0" max="90" step="0.5" oninput="updatePricingPreview()" class="input-field max-w-[160px]" />
               <span class="text-sm font-bold">%</span>
             </div>
+          </div>
+
+          <div class="sub-box p-4 space-y-3">
+            <h3 data-i18n="set_audit" class="text-sm font-extrabold" style="color: var(--amber);">جدولة الجرد والتصدير الدوري</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1" style="color: var(--muted);">فترة الجرد (أشهر)</label>
+                <select id="setAuditMonths" onchange="updatePricingPreview()" class="input-field">
+                  <option value="1">كل شهر (1)</option>
+                  <option value="3">كل 3 أشهر (3)</option>
+                  <option value="6" selected>كل 6 أشهر (6)</option>
+                  <option value="12">كل سنة (12)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1" style="color: var(--muted);">تاريخ آخر جرد معتمد</label>
+                <input id="setLastAuditDate" type="date" onchange="updatePricingPreview()" class="input-field" />
+              </div>
+            </div>
+            <div id="nextAuditLabel" class="text-xs font-bold" style="color: var(--muted);"></div>
           </div>
 
           <div class="sub-box p-4 flex items-center justify-between gap-3">
@@ -460,20 +584,23 @@
       </div>
     </section>
 
-    <!-- ACTIVITY LOG & EXPORT -->
+    <!-- ACTIVITY LOG & STOCKTAKE EXPORT -->
     <section id="view-activity" class="hidden space-y-6">
       <div class="card-box p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 data-i18n="export_title" class="text-xl font-extrabold">تصدير بيانات المتجر (Excel / CSV)</h2>
-            <p data-i18n="export_sub" class="text-xs" style="color: var(--muted);">حمّل جداول المتجر بصيغة CSV تدعم اللغة العربية وتفتح مباشرة في Excel</p>
+            <h2 data-i18n="export_title" class="text-xl font-extrabold">تصدير بيانات المتجر وجرد الربح والخسارة</h2>
+            <p id="exportScheduleInfo" class="text-xs" style="color: var(--muted);">الفترة الافتراضية للجرد: كل 6 أشهر</p>
           </div>
+          <button type="button" onclick="markAuditCompletedNow()" class="btn-soft px-3.5 py-2 text-xs">تسجيل إتمام الجرد اليوم</button>
         </div>
         <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="exportStocktakeCsv()" class="btn-plum px-4 py-2.5 text-xs">📊 تصدير جرد الربح والخسارة CSV</button>
           <button type="button" data-i18n="export_products" onclick="exportProductsCsv()" class="btn-sage px-4 py-2.5 text-xs">تصدير المنتجات CSV</button>
-          <button type="button" data-i18n="export_orders" onclick="exportOrdersCsv()" class="btn-plum px-4 py-2.5 text-xs">تصدير الطلبات CSV</button>
+          <button type="button" data-i18n="export_orders" onclick="exportOrdersCsv()" class="btn-soft px-4 py-2.5 text-xs">تصدير الطلبات CSV</button>
           <button type="button" data-i18n="export_expenses" onclick="exportExpensesCsv()" class="btn-soft px-4 py-2.5 text-xs">تصدير المصروفات CSV</button>
         </div>
+        <div id="stocktakePreview" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
       </div>
 
       <div class="card-box p-5 space-y-3">
@@ -489,7 +616,7 @@
     <section id="view-profile" class="hidden max-w-2xl mx-auto">
       <div class="card-box p-6 space-y-5">
         <div class="flex items-center gap-4 border-b pb-4" style="border-color: var(--border);">
-          <div id="profileAvatarPreview" class="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-extrabold overflow-hidden border-2 shrink-0" style="background: var(--plum); color: #fff; border-color: var(--sage);">N</div>
+          <div id="profileAvatarPreview" class="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-extrabold overflow-hidden border-2 shrink-0" style="background: var(--plum); color: #fff; border-color: var(--ruby);">N</div>
           <div class="min-w-0">
             <h2 data-i18n="prof_title" class="text-xl font-extrabold">الملف الشخصي</h2>
             <p data-i18n="prof_sub" class="text-xs" style="color: var(--muted);">يُحسب العمر تلقائياً من تاريخ الميلاد</p>
@@ -619,20 +746,20 @@
 
   <div id="aiDrawer" class="ai-drawer card-box hidden">
     <div class="px-4 py-3 border-b flex items-center justify-between" style="border-color: var(--border); background: var(--sand-surface);">
-      <div class="flex items-center gap-2"><span class="badge-sage">Neris AI</span><span data-i18n="ai_sub" class="text-xs font-bold">مساعد العمليات الذكي</span></div>
+      <div class="flex items-center gap-2"><span class="badge-plum">Neris AI</span><span data-i18n="ai_sub" class="text-xs font-bold">مساعد العمليات والتنفيذ</span></div>
       <button type="button" onclick="toggleAiDrawer()" class="btn-soft px-2.5 py-1 text-xs">✕</button>
     </div>
     <div class="px-3 pt-2.5 flex gap-1.5 flex-wrap">
-      <button type="button" onclick="runAiCommand('who')" class="btn-soft px-2.5 py-1 text-xs">أنا مين؟</button>
-      <button type="button" onclick="runAiCommand('summary')" class="btn-soft px-2.5 py-1 text-xs">ملخص</button>
-      <button type="button" onclick="runAiCommand('staff')" class="btn-soft px-2.5 py-1 text-xs">الموظفين</button>
-      <button type="button" onclick="runAiCommand('low')" class="btn-soft px-2.5 py-1 text-xs">نواقص</button>
-      <button type="button" onclick="runAiCommand('expenses')" class="btn-soft px-2.5 py-1 text-xs">مصروفات</button>
+      <button type="button" onclick="runAiCommand('جرد')" class="btn-soft px-2.5 py-1 text-xs">جرد كامل</button>
+      <button type="button" onclick="runAiCommand('ربح وخسارة')" class="btn-soft px-2.5 py-1 text-xs">ربح/خسارة</button>
+      <button type="button" onclick="runAiCommand('شنو عندي وشنو ما عندي')" class="btn-soft px-2.5 py-1 text-xs">متوفر/نافد</button>
+      <button type="button" onclick="runAiCommand('صدّر جرد')" class="btn-soft px-2.5 py-1 text-xs">تصدير جرد</button>
+      <button type="button" onclick="runAiCommand('مصروفات')" class="btn-soft px-2.5 py-1 text-xs">مصروفات</button>
     </div>
     <div id="aiMessages" class="p-3 space-y-2.5 overflow-y-auto flex-1 text-sm"></div>
     <form onsubmit="submitAiForm(event)" class="p-3 border-t flex gap-2" style="border-color: var(--border);">
-      <input id="aiInput" type="text" placeholder="اسألني: أنا مين؟ ملخص؟ نواقص؟..." class="input-field flex-1 text-sm" />
-      <button type="submit" data-i18n="send_btn" class="btn-sage px-4 text-xs">إرسال</button>
+      <input id="aiInput" type="text" placeholder="مثال: أضف منتج خاتم ياقوت تكلفة 120 كمية 5" class="input-field flex-1 text-sm" />
+      <button type="submit" data-i18n="send_btn" class="btn-plum px-4 text-xs">إرسال</button>
     </form>
   </div>
 
@@ -641,10 +768,15 @@
     import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, serverTimestamp, arrayUnion, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const STORAGE_KEY = "neris_cloud_os_v8";
+    const STORAGE_KEY = "neris_cloud_os_v9";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const CLOUD_NAME = "tmt7liiv";
     const UPLOAD_PRESET = "neris_products_upload";
+
+    const EXPENSE_PRESETS = {
+      packaging: ["بكجات مخمل", "أكياس هدايا", "ملصقات شعار نيريس", "شرائط وأختام", "بند مخصص"],
+      cash: ["شحن وتوصيل كاش", "ضيافة ومستلزمات", "صيانة سريعة", "عمولة يدوية", "بند مخصص"]
+    };
 
     const I18N = {
       ar: {
@@ -652,9 +784,10 @@
         nav_home: "الرئيسية", nav_store: "المتجر والطلبات", nav_stock: "المخزون",
         nav_expenses: "التغليف والمصروفات", nav_staff: "فريق العمل", nav_messages: "المحادثات",
         nav_settings: "إعدادات المتجر والأسعار", nav_activity: "سجل النشاط والتصدير", nav_profile: "الملف الشخصي",
+        nav_trash: "سلة المحذوفات",
         reset_demo: "إعادة ضبط العرض المحلي", logout: "تسجيل الخروج",
-        welcome_badge: "NERIS CLOUD · بوابة الموظفين", welcome_title: "أهلاً بك يا موظف نيريس",
-        welcome_desc: "لحماية البيانات، لا يتم تسجيل الدخول التلقائي. اضغط بالأسفل للدخول بحسابك.",
+        welcome_badge: "NERIS CLOUD · بوابة المجوهرات", welcome_title: "أهلاً بك في نيريس",
+        welcome_desc: "إدارة المخزون، الجرد الدوري، التسعير، والمحادثات الداخلية في مكان واحد.",
         welcome_cta: "تسجيل الدخول إلى النظام", login_title: "مرحباً بك في NERIS CLOUD",
         login_desc: "سجّل الدخول لمتابعة المخزون، التجهيز، والمصروفات",
         email_label: "البريد الإلكتروني", pass_label: "كلمة المرور", login_btn: "دخول إلى النظام",
@@ -668,21 +801,22 @@
         catalog_sub: "تُحسب الأسعار تلقائياً من الإعدادات العامة أو النسبة الخاصة للمنتج",
         cart_title: "سلة الطلب", checkout_btn: "اعتماد وخصم المخزون", orders_title: "طلبات التجهيز",
         filter_all: "الكل", filter_pending: "قيد التجهيز", filter_completed: "مكتمل", filter_cancelled: "ملغى",
-        stock_title: "إدارة المخزون", stock_sub: "اضغط «نسبة/خصم خاص» على أي منتج لتخصيصه بعيداً عن الإعداد العام",
-        add_product_btn: "+ إضافة منتج جديد", trash_title: "سلة المحذوفات (عد تنازلي 30 يوماً)",
-        exp_title: "التغليف والمصروفات النقدية", exp_sub: "سجّل مصروفات البكجات، الأكياس، أو أي دفع نقدي مباشر",
+        stock_title: "إدارة المخزون", stock_sub: "اضغط «تسعير وخصم خاص» على أي منتج لتخصيصه بعيداً عن الإعداد العام",
+        add_product_btn: "+ إضافة منتج جديد", trash_sub: "سلة محذوفات المنتجات (30 يوماً) وأرشيف الطلبات الملغاة",
+        trash_title: "سلة محذوفات المنتجات (عد تنازلي 30 يوماً)", cancelled_orders_title: "سجل الطلبات الملغاة",
+        exp_title: "التغليف والمصروفات النقدية", exp_sub: "اختر نوع المصروف أولاً ثم حدد البند الجاهز أو أدخل بنداً مخصصاً",
         exp_submit: "تسجيل المصروف", exp_log_title: "سجل المصروفات",
         staff_title: "فريق العمل والصلاحيات", staff_sub: "إدارة الحسابات والرتب والصلاحيات",
         staff_add: "+ إضافة", refresh_list: "تحديث القائمة",
         msg_title: "المحادثات الداخلية", msg_sub: "جروب تلقائي لكل الموظفين + رسائل خاصة مع مؤشر القراءة وتنبيه صوتي",
         chat_group: "الجروب العام", chat_dm: "رسائل خاصة", dm_choose: "اختر الموظف:", send_btn: "إرسال",
         seen_by: "قرأها", not_seen_by: "لم يقرأها", no_msgs: "لا توجد رسائل في هذه القناة بعد",
-        set_title: "إعدادات المتجر والأسعار العامة", set_sub: "من هنا تتحكم في نسبة الربح العامة أو خصم المحل بالكامل بدون ما تدخل منتج منتج",
-        set_markup: "هامش الربح العام (Global Markup %)", set_markup_sub: "يُطبّق تلقائياً على كل منتج ما له نسبة ربح خاصة (مثال: 35 يعني التكلفة × 1.35).",
-        set_disc: "خصم عام على المحل كله (Store-wide Discount %)", set_disc_sub: "يخصم هذه النسبة من جميع المنتجات في المتجر دفعة واحدة.",
-        set_disc_enable: "تفعيل الخصم العام", set_sound: "التنبيه الصوتي للرسائل الجديدة",
+        set_title: "إعدادات المتجر والأسعار العامة", set_sub: "تحكم في نسبة الربح العامة، الخصم الشامل، وجدولة الجرد الدوري",
+        set_markup: "هامش الربح العام (Global Markup %)", set_disc: "خصم عام على المحل كله (Store-wide Discount %)",
+        set_disc_sub: "يخصم هذه النسبة من جميع المنتجات في المتجر دفعة واحدة.", set_disc_enable: "تفعيل الخصم العام",
+        set_audit: "جدولة الجرد والتصدير الدوري", set_sound: "التنبيه الصوتي للرسائل الجديدة",
         set_sound_sub: "يُشغّل نغمة خفيفة عند وصول رسالة جديدة في الجروب أو الخاص.", set_save: "حفظ إعدادات المتجر وتطبيقها فوراً",
-        export_title: "تصدير بيانات المتجر (Excel / CSV)", export_sub: "حمّل جداول المتجر بصيغة CSV تدعم اللغة العربية وتفتح مباشرة في Excel",
+        export_title: "تصدير بيانات المتجر وجرد الربح والخسارة",
         export_products: "تصدير المنتجات CSV", export_orders: "تصدير الطلبات CSV", export_expenses: "تصدير المصروفات CSV",
         activity_title: "سجل النشاط (Activity Log)", prof_title: "الملف الشخصي", prof_sub: "يُحسب العمر تلقائياً من تاريخ الميلاد",
         upload_photo: "رفع صورة", full_name: "الاسم الكامل", phone_label: "رقم الجوال", dob_label: "تاريخ الميلاد",
@@ -693,14 +827,15 @@
         custom_pricing_title: "تسعير وخصم خاص للمنتج", custom_markup: "نسبة ربح خاصة %", custom_discount: "خصم خاص على هذا المنتج %",
         reset_global: "رجوع للعام", edit_staff_title: "تعديل بيانات الموظف", sys_name: "الاسم في النظام",
         role_label: "الرتبة", job_label: "المسمى الوظيفي", perms_title: "صلاحيات الموظف", save_perms: "حفظ الصلاحيات",
-        logout_confirm: "هل أنت متأكد من تسجيل الخروج؟", yes: "نعم", ai_sub: "مساعد العمليات الذكي",
+        logout_confirm: "هل أنت متأكد من تسجيل الخروج؟", yes: "نعم", ai_sub: "مساعد العمليات والتنفيذ",
         offline: "غير متصل", live: "Firebase Live", local: "محلي",
         cancel_order: "إلغاء الطلبية", complete_order: "إكمال", reopen_order: "إعادة فتح",
         status_pending: "قيد التجهيز", status_completed: "مكتمل", status_cancelled: "ملغى",
         no_perm: "لا تملك صلاحية الدخول لهذا القسم", order_cancelled_toast: "تم إلغاء الطلبية وإرجاع المخزون",
         labels: {
-          home: "الرئيسية", store: "المتجر والطلبات", stock: "المخزون", expenses: "التغليف والمصروفات",
-          staff: "فريق العمل", messages: "المحادثات", settings: "إعدادات المتجر", activity: "سجل النشاط", profile: "الملف الشخصي"
+          home: "الرئيسية", store: "المتجر والطلبات", stock: "المخزون", trash: "سلة المحذوفات",
+          expenses: "التغليف والمصروفات", staff: "فريق العمل", messages: "المحادثات",
+          settings: "إعدادات المتجر", activity: "سجل النشاط", profile: "الملف الشخصي"
         }
       },
       en: {
@@ -708,9 +843,10 @@
         nav_home: "Home", nav_store: "Store & Orders", nav_stock: "Inventory",
         nav_expenses: "Packaging & Expenses", nav_staff: "Staff", nav_messages: "Messages",
         nav_settings: "Store & Pricing Settings", nav_activity: "Activity & Export", nav_profile: "Profile",
+        nav_trash: "Trash",
         reset_demo: "Reset Local View", logout: "Sign Out",
-        welcome_badge: "NERIS CLOUD · Staff Portal", welcome_title: "Welcome, Neris Team",
-        welcome_desc: "Auto-login is disabled for security. Sign in below to continue.",
+        welcome_badge: "NERIS CLOUD · Jewelry Portal", welcome_title: "Welcome to Neris",
+        welcome_desc: "Inventory, periodic stocktake, pricing, and internal chat in one place.",
         welcome_cta: "Sign In to System", login_title: "Welcome to NERIS CLOUD",
         login_desc: "Sign in to manage inventory, dispatch orders, and expenses",
         email_label: "Email Address", pass_label: "Password", login_btn: "Sign In",
@@ -725,20 +861,21 @@
         cart_title: "Order Cart", checkout_btn: "Confirm & Deduct Stock", orders_title: "Dispatch Orders",
         filter_all: "All", filter_pending: "Pending", filter_completed: "Completed", filter_cancelled: "Cancelled",
         stock_title: "Inventory Management", stock_sub: "Use Custom Pricing on any item to override global markup/discount",
-        add_product_btn: "+ Add Product", trash_title: "Trash (30-Day Countdown)",
-        exp_title: "Packaging & Cash Expenses", exp_sub: "Log boxes, bags, or direct cash disbursements",
+        add_product_btn: "+ Add Product", trash_sub: "Deleted products (30 days) and cancelled orders archive",
+        trash_title: "Deleted Products Trash (30-Day Countdown)", cancelled_orders_title: "Cancelled Orders Archive",
+        exp_title: "Packaging & Cash Expenses", exp_sub: "Choose expense type first, then pick a preset or enter a custom item",
         exp_submit: "Record Expense", exp_log_title: "Expenses Log",
         staff_title: "Staff & Permissions", staff_sub: "Manage accounts, roles, and access permissions",
         staff_add: "+ Add", refresh_list: "Refresh List",
         msg_title: "Internal Messages", msg_sub: "Team group + direct messages with read receipts and sound alert",
         chat_group: "Team Group", chat_dm: "Direct Messages", dm_choose: "Choose member:", send_btn: "Send",
         seen_by: "Seen by", not_seen_by: "Not seen by", no_msgs: "No messages in this channel yet",
-        set_title: "Store & Global Pricing Settings", set_sub: "Control global markup or store-wide discount without editing each item",
-        set_markup: "Global Markup %", set_markup_sub: "Applied to items without a custom markup (e.g., 35 = cost × 1.35).",
-        set_disc: "Store-wide Discount %", set_disc_sub: "Applies a discount across all catalog items at once.",
-        set_disc_enable: "Enable Store Discount", set_sound: "New Message Sound Alert",
+        set_title: "Store & Global Pricing Settings", set_sub: "Control global markup, store-wide discount, and periodic audit schedule",
+        set_markup: "Global Markup %", set_disc: "Store-wide Discount %",
+        set_disc_sub: "Applies a discount across all catalog items at once.", set_disc_enable: "Enable Store Discount",
+        set_audit: "Periodic Stocktake & Export Schedule", set_sound: "New Message Sound Alert",
         set_sound_sub: "Plays a subtle chime when a new group or direct message arrives.", set_save: "Save & Apply Store Settings",
-        export_title: "Export Store Data (Excel / CSV)", export_sub: "Download UTF-8 CSV files compatible with Excel",
+        export_title: "Export Store Data & Profit/Loss Stocktake",
         export_products: "Export Products CSV", export_orders: "Export Orders CSV", export_expenses: "Export Expenses CSV",
         activity_title: "Activity Log", prof_title: "Profile", prof_sub: "Age is calculated automatically from date of birth",
         upload_photo: "Upload Photo", full_name: "Full Name", phone_label: "Phone Number", dob_label: "Date of Birth",
@@ -749,27 +886,23 @@
         custom_pricing_title: "Custom Item Pricing", custom_markup: "Custom Markup %", custom_discount: "Custom Discount %",
         reset_global: "Use Global", edit_staff_title: "Edit Staff Member", sys_name: "System Name",
         role_label: "Role", job_label: "Job Title", perms_title: "Staff Permissions", save_perms: "Save Permissions",
-        logout_confirm: "Are you sure you want to sign out?", yes: "Yes", ai_sub: "Operations Assistant",
+        logout_confirm: "Are you sure you want to sign out?", yes: "Yes", ai_sub: "Operations & Action AI",
         offline: "Offline", live: "Firebase Live", local: "Local",
         cancel_order: "Cancel Order", complete_order: "Complete", reopen_order: "Reopen",
         status_pending: "Pending", status_completed: "Completed", status_cancelled: "Cancelled",
         no_perm: "You do not have permission to access this section", order_cancelled_toast: "Order cancelled and stock restored",
         labels: {
-          home: "Home", store: "Store & Orders", stock: "Inventory", expenses: "Packaging & Expenses",
-          staff: "Staff", messages: "Messages", settings: "Settings", activity: "Activity Log", profile: "Profile"
+          home: "Home", store: "Store & Orders", stock: "Inventory", trash: "Trash",
+          expenses: "Packaging & Expenses", staff: "Staff", messages: "Messages",
+          settings: "Settings", activity: "Activity Log", profile: "Profile"
         }
       }
     };
 
     const PERM_LIST = [
-      ["home", "الرئيسية / Home"],
-      ["store", "المتجر / Store"],
-      ["stock", "المخزون / Stock"],
-      ["expenses", "المصروفات / Expenses"],
-      ["staff", "الفريق / Staff"],
-      ["messages", "المحادثات / Messages"],
-      ["settings", "الإعدادات / Settings"],
-      ["activity", "السجل والتصدير / Activity"]
+      ["home", "الرئيسية / Home"], ["store", "المتجر / Store"], ["stock", "المخزون / Stock"],
+      ["expenses", "المصروفات / Expenses"], ["staff", "الفريق / Staff"], ["messages", "المحادثات / Messages"],
+      ["settings", "الإعدادات / Settings"], ["activity", "السجل والتصدير / Activity"]
     ];
     const ROLE_DEFAULT_PERMS = {
       Owner: { home: true, store: true, stock: true, expenses: true, staff: true, messages: true, settings: true, activity: true },
@@ -792,13 +925,17 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const DEFAULT_SETTINGS = { globalMarkupPct: 35, globalDiscountPct: 0, globalDiscountEnabled: false, soundEnabled: true };
+    const DEFAULT_SETTINGS = {
+      globalMarkupPct: 35, globalDiscountPct: 0, globalDiscountEnabled: false,
+      soundEnabled: true, auditIntervalMonths: 6, lastAuditDate: ""
+    };
     const DEFAULT_STATE = {
-      lang: "ar", dark: false, activeView: "home", orderFilter: "all", chatChannel: "group", dmTargetId: "",
+      lang: "ar", dark: true, activeView: "home", trashTab: "products", expenseType: "packaging",
+      orderFilter: "all", chatChannel: "group", dmTargetId: "",
       settings: { ...DEFAULT_SETTINGS },
       profile: { name: "", email: "", phone: "", dob: "", avatar: "", jobTitle: "" },
       products: [], cart: [], orders: [], expenses: [], staff: [], messages: [], activity: [],
-      aiHistory: [{ sender: "ai", text: "أهلاً بك! اسألني: أنا مين؟، ملخص، نواقص، مصروفات، ربح، أو طلبات." }]
+      aiHistory: [{ sender: "ai", text: "أهلاً يا فهد! أقدر أجرد لك المنتجات، أحسب الربح والخسارة، أصدّر CSV، أو أضيف/أحدّث منتج مباشرة في Firestore." }]
     };
 
     let state = structuredClone(DEFAULT_STATE);
@@ -860,7 +997,20 @@
         ? Number(p.customDiscountPct)
         : (state.settings?.globalDiscountEnabled ? Number(state.settings?.globalDiscountPct || 0) : 0);
       const finalPrice = Number((basePrice * (1 - Math.min(95, Math.max(0, discountPct)) / 100)).toFixed(2));
-      return { cost, markupPct, basePrice, discountPct, finalPrice, hasCustomMarkup, hasCustomDiscount };
+      const unitProfit = Number((finalPrice - cost).toFixed(2));
+      const totalProfit = Number((unitProfit * Number(p?.qty || 0)).toFixed(2));
+      return { cost, markupPct, basePrice, discountPct, finalPrice, unitProfit, totalProfit, hasCustomMarkup, hasCustomDiscount };
+    }
+
+    function getNextAuditInfo() {
+      const months = Number(state.settings?.auditIntervalMonths || 6);
+      const baseStr = state.settings?.lastAuditDate || new Date().toISOString().slice(0, 10);
+      const d = new Date(`${baseStr}T00:00:00`);
+      if (Number.isNaN(d.getTime())) return { months, nextDate: "—", isDue: false };
+      d.setMonth(d.getMonth() + months);
+      const nextDate = d.toISOString().slice(0, 10);
+      const isDue = Boolean(state.settings?.lastAuditDate) && new Date() >= d;
+      return { months, nextDate: toEnDigits(nextDate), isDue };
     }
 
     async function logActivity(action, details = "") {
@@ -868,8 +1018,7 @@
       try {
         await addDoc(collection(db, "activity_logs"), {
           actor: state.profile.name || currentAuthUser.email || "User",
-          actorUid: currentAuthUser.uid,
-          role: currentRole,
+          actorUid: currentAuthUser.uid, role: currentRole,
           action, details, time: formatTimeEn(), createdAt: serverTimestamp()
         });
       } catch {}
@@ -880,7 +1029,7 @@
       el.textContent = toEnDigits(msg);
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2900);
     }
 
     function saveState() {
@@ -923,9 +1072,7 @@
       document.getElementById("themeBtn").textContent = state.dark ? "☀" : "☾";
       document.getElementById("breadcrumbLabel").textContent = I18N[state.lang].labels[state.activeView] || t("nav_home");
 
-      for (const el of document.querySelectorAll("[data-i18n]")) {
-        el.textContent = t(el.dataset.i18n);
-      }
+      for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
       document.getElementById("chatTabGroup").textContent = t("chat_group");
       document.getElementById("chatTabDm").textContent = t("chat_dm");
       document.getElementById("filterOrdAll").textContent = t("filter_all");
@@ -947,15 +1094,15 @@
     async function refreshCollectionOnce(colName, stateKey, sortAsc = false, maxDocs = 200) {
       if (!currentAuthUser) return;
       try {
-        const qRef = query(collection(db, colName), orderBy("createdAt", sortAsc ? "asc" : "desc"), limit(maxDocs));
-        const snap = await getDocs(qRef);
+        const snap = await getDocs(query(collection(db, colName), orderBy("createdAt", sortAsc ? "asc" : "desc"), limit(maxDocs)));
         state[stateKey] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       } catch {}
     }
 
     window.navigateTo = async (view) => {
       if (!currentAuthUser) return syncAuthGate();
-      if (view !== "profile" && !hasPerm(view)) return showToast(t("no_perm"));
+      const permKey = view === "trash" ? "stock" : view;
+      if (view !== "profile" && !hasPerm(permKey)) return showToast(t("no_perm"));
       state.activeView = view;
       closeAllOverlays();
       for (const sec of document.querySelectorAll("main section[id^='view-']")) {
@@ -970,9 +1117,9 @@
       }
 
       if (view === "messages") await refreshCollectionOnce("messages", "messages", true, 300);
-      if (view === "store" || view === "stock") await refreshCollectionOnce("products", "products", false);
-      if (view === "store") await refreshCollectionOnce("dispatch_orders", "orders", false);
-      if (view === "expenses") await refreshCollectionOnce("expenses", "expenses", false);
+      if (view === "store" || view === "stock" || view === "trash" || view === "activity") await refreshCollectionOnce("products", "products", false);
+      if (view === "store" || view === "trash" || view === "activity") await refreshCollectionOnce("dispatch_orders", "orders", false);
+      if (view === "expenses" || view === "activity") await refreshCollectionOnce("expenses", "expenses", false);
       if (view === "activity") await refreshCollectionOnce("activity_logs", "activity", false, 150);
 
       applyI18n();
@@ -1037,29 +1184,20 @@
       if (!currentAuthUser) return;
 
       const uSet = onSnapshot(doc(db, "settings", "store_config"), (snap) => {
-        if (snap.exists()) {
-          state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
-          renderAll();
-        }
+        if (snap.exists()) { state.settings = { ...DEFAULT_SETTINGS, ...snap.data() }; renderAll(); }
       }, () => {});
       unsubs.push(uSet);
 
       const bindCol = (colName, key, sortAsc = false, maxDocs = 200) => {
-        const qRef = query(collection(db, colName), orderBy("createdAt", sortAsc ? "asc" : "desc"), limit(maxDocs));
-        const u = onSnapshot(qRef, (snap) => {
+        const u = onSnapshot(query(collection(db, colName), orderBy("createdAt", sortAsc ? "asc" : "desc"), limit(maxDocs)), (snap) => {
           cloudConnected = true;
           document.getElementById("cloudStatusBadge").textContent = t("live");
           const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-
           if (key === "messages") {
-            if (messagesInitialized) {
-              const hasNewFromOther = docs.some((m) => !seenMsgIds.has(m.id) && m.senderUid !== currentAuthUser?.uid);
-              if (hasNewFromOther) playMessageSound();
-            }
+            if (messagesInitialized && docs.some((m) => !seenMsgIds.has(m.id) && m.senderUid !== currentAuthUser?.uid)) playMessageSound();
             docs.forEach((m) => seenMsgIds.add(m.id));
             messagesInitialized = true;
           }
-
           state[key] = docs;
           renderAll();
           if (key === "messages" && state.activeView === "messages") markVisibleMessagesRead();
@@ -1081,15 +1219,13 @@
         const me = state.staff.find((s) => s.uid === currentAuthUser?.uid || s.id === currentAuthUser?.uid);
         if (me) {
           currentRole = normalizeRole(me.role || currentRole);
-          currentPerms = isOwnerRole()
-            ? { ...ROLE_DEFAULT_PERMS.Owner }
-            : { ...(ROLE_DEFAULT_PERMS[currentRole] || ROLE_DEFAULT_PERMS.Staff), ...(me.permissions || {}) };
+          currentPerms = isOwnerRole() ? { ...ROLE_DEFAULT_PERMS.Owner } : { ...(ROLE_DEFAULT_PERMS[currentRole] || ROLE_DEFAULT_PERMS.Staff), ...(me.permissions || {}) };
           state.profile.jobTitle = me.jobTitle || currentRole;
           document.getElementById("menuUserRole").textContent = state.profile.jobTitle || currentRole;
           applyNavPermissions();
         }
         renderStaff(); renderStore(); renderHome(); renderMessages();
-      }, (err) => { showToast(`تنبيه الموظفين: ${err.message}`); });
+      }, () => {});
       unsubs.push(uStaff);
     }
 
@@ -1101,11 +1237,8 @@
         const savedLang = state.lang, savedDark = state.dark;
         state = structuredClone(DEFAULT_STATE);
         state.lang = savedLang; state.dark = savedDark;
-        syncAuthGate();
-        applyI18n();
-        return;
+        syncAuthGate(); applyI18n(); return;
       }
-
       let empData = null;
       try {
         const snap = await getDoc(doc(db, "employees", user.uid));
@@ -1114,32 +1247,20 @@
       } catch (err) { showToast(err.message || "خطأ قراءة ملف الموظف"); }
 
       if (empData && empData.active === false) {
-        currentAuthUser = null;
-        await signOut(auth).catch(() => {});
-        syncAuthGate();
-        showToast("الحساب معطّل من الإدارة");
-        return;
+        currentAuthUser = null; await signOut(auth).catch(() => {}); syncAuthGate(); showToast("الحساب معطّل من الإدارة"); return;
       }
 
       currentAuthUser = user;
       currentRole = normalizeRole(empData?.role || "Owner");
-      currentPerms = isOwnerRole()
-        ? { ...ROLE_DEFAULT_PERMS.Owner }
-        : { ...(ROLE_DEFAULT_PERMS[currentRole] || ROLE_DEFAULT_PERMS.Staff), ...(empData?.permissions || {}) };
+      currentPerms = isOwnerRole() ? { ...ROLE_DEFAULT_PERMS.Owner } : { ...(ROLE_DEFAULT_PERMS[currentRole] || ROLE_DEFAULT_PERMS.Staff), ...(empData?.permissions || {}) };
       state.activeView = "home";
       state.profile = {
         name: empData?.systemName || empData?.name || user.email || "",
-        email: user.email || "",
-        phone: empData?.phone || "",
-        dob: empData?.dob || "",
-        avatar: empData?.avatar || "",
-        jobTitle: empData?.jobTitle || currentRole
+        email: user.email || "", phone: empData?.phone || "", dob: empData?.dob || "",
+        avatar: empData?.avatar || "", jobTitle: empData?.jobTitle || currentRole
       };
       document.getElementById("menuUserRole").textContent = state.profile.jobTitle || currentRole;
-      syncAuthGate();
-      applyNavPermissions();
-      bindFirestoreListeners();
-      navigateTo("home");
+      syncAuthGate(); applyNavPermissions(); bindFirestoreListeners(); navigateTo("home");
     });
 
     async function uploadToCloudinary(file, folder) {
@@ -1150,14 +1271,26 @@
         const d = await r.json();
         if (r.ok && d.secure_url) return d.secure_url;
       } catch {}
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(file);
-      });
+      return new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.readAsDataURL(file); });
     }
 
-    /* Store Settings */
+    /* Settings & Audit */
+    window.applyMarkupPreset = (pct) => { document.getElementById("setGlobalMarkup").value = pct; updatePricingPreview(); };
+    window.updatePricingPreview = () => {
+      const markup = Math.max(0, Number(document.getElementById("setGlobalMarkup").value || 0));
+      const disc = Math.min(90, Math.max(0, Number(document.getElementById("setGlobalDiscount").value || 0)));
+      const discOn = document.getElementById("setDiscountEnabled").checked;
+      const base = 100 * (1 + markup / 100);
+      const finalPrice = base * (1 - (discOn ? disc : 0) / 100);
+      document.getElementById("pricingPreviewText").textContent = `مثال: تكلفة 100 → بيع ${formatNum(finalPrice, 2)} SAR`;
+
+      const months = Number(document.getElementById("setAuditMonths").value || 6);
+      const lastDate = document.getElementById("setLastAuditDate").value;
+      const baseDate = lastDate ? new Date(`${lastDate}T00:00:00`) : new Date();
+      baseDate.setMonth(baseDate.getMonth() + months);
+      document.getElementById("nextAuditLabel").textContent = `موعد الجرد القادم المتوقع: ${toEnDigits(baseDate.toISOString().slice(0, 10))}`;
+    };
+
     window.saveStoreSettings = async (e) => {
       e.preventDefault();
       if (!hasPerm("settings")) return showToast(t("no_perm"));
@@ -1165,22 +1298,43 @@
         globalMarkupPct: Math.max(0, Number(document.getElementById("setGlobalMarkup").value || 0)),
         globalDiscountPct: Math.min(90, Math.max(0, Number(document.getElementById("setGlobalDiscount").value || 0))),
         globalDiscountEnabled: document.getElementById("setDiscountEnabled").checked,
-        soundEnabled: document.getElementById("setSoundEnabled").checked
+        soundEnabled: document.getElementById("setSoundEnabled").checked,
+        auditIntervalMonths: Number(document.getElementById("setAuditMonths").value || 6),
+        lastAuditDate: document.getElementById("setLastAuditDate").value || ""
       };
       try {
         await setDoc(doc(db, "settings", "store_config"), next, { merge: true });
         state.settings = { ...next };
         renderAll();
-        await logActivity("تحديث إعدادات المتجر", `هامش عام: ${next.globalMarkupPct}% | خصم عام: ${next.globalDiscountEnabled ? next.globalDiscountPct + "%" : "موقوف"}`);
-        showToast("تم حفظ وتطبيق الإعدادات على المتجر");
+        await logActivity("تحديث إعدادات المتجر", `هامش: ${next.globalMarkupPct}% | جرد كل ${next.auditIntervalMonths} أشهر`);
+        showToast("تم حفظ وتطبيق الإعدادات");
       } catch (err) { showToast(err.message || "فشل حفظ الإعدادات"); }
+    };
+
+    window.markAuditCompletedNow = async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      try {
+        await setDoc(doc(db, "settings", "store_config"), { lastAuditDate: today }, { merge: true });
+        state.settings.lastAuditDate = today;
+        renderAll();
+        await logActivity("اعتماد جرد دوري", today);
+        showToast(`تم تسجيل الجرد بتاريخ ${toEnDigits(today)}`);
+      } catch (err) { showToast(err.message || "فشل التسجيل"); }
+    };
+
+    /* Trash Tabs */
+    window.switchTrashTab = (tab) => {
+      state.trashTab = tab;
+      document.getElementById("trashTabProducts").className = tab === "products" ? "btn-plum px-4 py-2 text-xs" : "btn-soft px-4 py-2 text-xs";
+      document.getElementById("trashTabOrders").className = tab === "orders" ? "btn-plum px-4 py-2 text-xs" : "btn-soft px-4 py-2 text-xs";
+      document.getElementById("trashProductsBox").classList.toggle("hidden", tab !== "products");
+      document.getElementById("trashOrdersBox").classList.toggle("hidden", tab !== "orders");
     };
 
     /* Products */
     window.syncAiSuggestedPrice = () => {
       const cost = Number(document.getElementById("prodCost").value || 0);
-      const res = computeProductPricing({ costPrice: cost });
-      document.getElementById("prodAiPrice").value = `${formatNum(res.finalPrice, 2)} SAR`;
+      document.getElementById("prodAiPrice").value = `${formatNum(computeProductPricing({ costPrice: cost }).finalPrice, 2)} SAR`;
     };
     window.openProductModal = (id = "") => {
       if (!hasPerm("stock")) return showToast(t("no_perm"));
@@ -1221,15 +1375,9 @@
         deleted: false, deletedAt: null
       };
       try {
-        if (id) {
-          await updateDoc(doc(db, "products", id), payload);
-          await logActivity("تعديل منتج", `${payload.name} (${payload.qty})`);
-        } else {
-          await addDoc(collection(db, "products"), { ...payload, createdAt: serverTimestamp() });
-          await logActivity("إضافة منتج", `${payload.name} (${costPrice} SAR)`);
-        }
-        closeProductModal();
-        showToast("تم الحفظ فوراً");
+        if (id) { await updateDoc(doc(db, "products", id), payload); await logActivity("تعديل منتج", `${payload.name} (${payload.qty})`); }
+        else { await addDoc(collection(db, "products"), { ...payload, createdAt: serverTimestamp() }); await logActivity("إضافة منتج", `${payload.name} (${costPrice} SAR)`); }
+        closeProductModal(); showToast("تم الحفظ فوراً");
       } catch (err) { showToast(err.message || "فشل حفظ المنتج"); }
     };
 
@@ -1249,13 +1397,13 @@
       const p = state.products.find((x) => x.id === id); if (!p) return;
       const mVal = document.getElementById("customMarkupInput").value.trim();
       const dVal = document.getElementById("customDiscountInput").value.trim();
-      const customMarkupPct = mVal === "" ? null : Math.max(0, Number(mVal));
-      const customDiscountPct = dVal === "" ? null : Math.min(90, Math.max(0, Number(dVal)));
       try {
-        await updateDoc(doc(db, "products", id), { customMarkupPct, customDiscountPct });
+        await updateDoc(doc(db, "products", id), {
+          customMarkupPct: mVal === "" ? null : Math.max(0, Number(mVal)),
+          customDiscountPct: dVal === "" ? null : Math.min(90, Math.max(0, Number(dVal)))
+        });
         await logActivity("تخصيص سعر/خصم منتج", p.name);
-        closeCustomPricingModal();
-        showToast("تم حفظ التسعير الخاص للمنتج");
+        closeCustomPricingModal(); showToast("تم حفظ التسعير الخاص للمنتج");
       } catch (err) { showToast(err.message || "فشل الحفظ"); }
     };
     window.clearCustomPricing = async () => {
@@ -1264,19 +1412,14 @@
       try {
         await updateDoc(doc(db, "products", id), { customMarkupPct: null, customDiscountPct: null });
         await logActivity("إرجاع المنتج للتسعير العام", p.name);
-        closeCustomPricingModal();
-        showToast("عاد المنتج للإعدادات العامة");
+        closeCustomPricingModal(); showToast("عاد المنتج للإعدادات العامة");
       } catch (err) { showToast(err.message || "فشل التحديث"); }
     };
 
     window.softDeleteProduct = async (id) => {
       const p = state.products.find((x) => x.id === id);
-      try {
-        await updateDoc(doc(db, "products", id), { deleted: true, deletedAt: Date.now() });
-        state.cart = state.cart.filter((c) => c.productId !== id);
-        await logActivity("حذف منتج (للسلة)", p?.name || id);
-        showToast("نُقل إلى سلة المحذوفات");
-      } catch (err) { showToast(err.message || "فشل الحذف"); }
+      try { await updateDoc(doc(db, "products", id), { deleted: true, deletedAt: Date.now() }); state.cart = state.cart.filter((c) => c.productId !== id); await logActivity("حذف منتج (للسلة)", p?.name || id); showToast("نُقل إلى سلة المحذوفات"); }
+      catch (err) { showToast(err.message || "فشل الحذف"); }
     };
     window.restoreProduct = async (id) => {
       try { await updateDoc(doc(db, "products", id), { deleted: false, deletedAt: null }); await logActivity("استرجاع منتج", id); showToast("تم الاسترجاع"); }
@@ -1291,9 +1434,7 @@
     window.setOrderFilter = (f) => {
       state.orderFilter = f;
       const map = { all: "filterOrdAll", pending: "filterOrdPending", completed: "filterOrdDone", cancelled: "filterOrdCancelled" };
-      for (const [key, id] of Object.entries(map)) {
-        document.getElementById(id).className = key === f ? "btn-plum px-2.5 py-1 text-xs" : "btn-soft px-2.5 py-1 text-xs";
-      }
+      for (const [key, id] of Object.entries(map)) document.getElementById(id).className = key === f ? "btn-plum px-2.5 py-1 text-xs" : "btn-soft px-2.5 py-1 text-xs";
       renderStore();
     };
     window.addToCart = (id) => {
@@ -1302,8 +1443,7 @@
       const calc = computeProductPricing(p);
       const ex = state.cart.find((c) => c.productId === id);
       if (ex && ex.qty >= p.qty) return showToast("وصلت للحد المتوفر");
-      if (ex) { ex.qty += 1; ex.price = calc.finalPrice; }
-      else state.cart.push({ productId: p.id, name: p.name, qty: 1, price: calc.finalPrice });
+      if (ex) { ex.qty += 1; ex.price = calc.finalPrice; } else state.cart.push({ productId: p.id, name: p.name, qty: 1, price: calc.finalPrice });
       renderStore();
     };
     window.checkoutCart = async () => {
@@ -1323,37 +1463,26 @@
         const ref = document.getElementById("orderCustomer").value.trim() || `ORD-${toEnDigits(Date.now()).slice(-3)}`;
         const assignee = document.getElementById("orderAssignee").value || "—";
         const note = document.getElementById("orderNote").value.trim();
-        await addDoc(collection(db, "dispatch_orders"), {
-          ref, customer: ref, assignee, note, discountPct, total, status: "pending", items: structuredClone(state.cart), createdAt: serverTimestamp()
-        });
+        await addDoc(collection(db, "dispatch_orders"), { ref, customer: ref, assignee, note, discountPct, total, status: "pending", items: structuredClone(state.cart), createdAt: serverTimestamp() });
         await logActivity("اعتماد طلب", `${ref} | ${formatNum(total, 2)} SAR`);
         state.cart = [];
-        document.getElementById("orderCustomer").value = "";
-        document.getElementById("orderDiscount").value = "";
-        document.getElementById("orderNote").value = "";
-        renderStore();
-        showToast("تم اعتماد الطلب وخصم المخزون");
+        document.getElementById("orderCustomer").value = ""; document.getElementById("orderDiscount").value = ""; document.getElementById("orderNote").value = "";
+        renderStore(); showToast("تم اعتماد الطلب وخصم المخزون");
       } catch (err) { showToast(err.message || "فشل اعتماد الطلب"); }
     };
     window.toggleOrderStatus = async (id) => {
-      const ord = state.orders.find((o) => o.id === id); if (!ord) return;
-      if (ord.status === "cancelled" || ord.status === "ملغى") return;
+      const ord = state.orders.find((o) => o.id === id); if (!ord || ord.status === "cancelled" || ord.status === "ملغى") return;
       const next = (ord.status === "completed" || ord.status === "مكتمل") ? "pending" : "completed";
-      try {
-        await updateDoc(doc(db, "dispatch_orders", id), { status: next });
-        await logActivity("تحديث حالة طلب", `${ord.ref} → ${next}`);
-      } catch (err) { showToast(err.message || "فشل تحديث الطلب"); }
+      try { await updateDoc(doc(db, "dispatch_orders", id), { status: next }); await logActivity("تحديث حالة طلب", `${ord.ref} → ${next}`); }
+      catch (err) { showToast(err.message || "فشل تحديث الطلب"); }
     };
     window.cancelOrder = async (id) => {
-      const ord = state.orders.find((o) => o.id === id);
-      if (!ord || ord.status === "cancelled" || ord.status === "ملغى") return;
+      const ord = state.orders.find((o) => o.id === id); if (!ord || ord.status === "cancelled" || ord.status === "ملغى") return;
       try {
         if (Array.isArray(ord.items)) {
           for (const item of ord.items) {
             const prod = state.products.find((p) => p.id === item.productId);
-            if (prod) {
-              await updateDoc(doc(db, "products", prod.id), { qty: Number(prod.qty || 0) + Number(item.qty || 0) });
-            }
+            if (prod) await updateDoc(doc(db, "products", prod.id), { qty: Number(prod.qty || 0) + Number(item.qty || 0) });
           }
         }
         await updateDoc(doc(db, "dispatch_orders", id), { status: "cancelled" });
@@ -1363,15 +1492,30 @@
     };
 
     /* Expenses */
+    window.setExpenseType = (type) => {
+      state.expenseType = type;
+      document.getElementById("expTypePackaging").className = type === "packaging" ? "btn-plum py-3 text-sm" : "btn-soft py-3 text-sm";
+      document.getElementById("expTypeCash").className = type === "cash" ? "btn-plum py-3 text-sm" : "btn-soft py-3 text-sm";
+      const list = EXPENSE_PRESETS[type] || EXPENSE_PRESETS.packaging;
+      document.getElementById("expPreset").innerHTML = list.map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join("");
+      syncExpensePreset();
+    };
+    window.syncExpensePreset = () => {
+      const val = document.getElementById("expPreset").value;
+      const inp = document.getElementById("expTitle");
+      if (val === "بند مخصص") { inp.value = ""; inp.focus(); }
+      else inp.value = val;
+    };
     window.addExpense = async (e) => {
       e.preventDefault();
+      const category = state.expenseType === "cash" ? "cash" : "packaging";
       const title = document.getElementById("expTitle").value.trim();
       const qty = Math.max(1, Number(document.getElementById("expQty").value || 1));
       const amount = Math.max(0.01, Number(document.getElementById("expAmount").value || 0));
       try {
-        await addDoc(collection(db, "expenses"), { title, qty, amount, date: formatTimeEn(), createdAt: serverTimestamp() });
-        await logActivity("تسجيل مصروف", `${title} (${formatNum(amount, 2)} SAR)`);
-        e.target.reset();
+        await addDoc(collection(db, "expenses"), { category, title, qty, amount, date: formatTimeEn(), createdAt: serverTimestamp() });
+        await logActivity("تسجيل مصروف", `[${category}] ${title} (${formatNum(amount, 2)} SAR)`);
+        document.getElementById("expAmount").value = "100";
         showToast("تم تسجيل المصروف");
       } catch (err) { showToast(err.message || "فشل تسجيل المصروف"); }
     };
@@ -1380,16 +1524,24 @@
       catch (err) { showToast(err.message || "فشل الحذف"); }
     };
 
-    /* CSV Exports */
+    /* CSV Exports & Stocktake */
     function downloadCsv(filename, headers, rows) {
       const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
       const content = "\uFEFF" + [headers.map(csvEscape).join(","), ...rows.map((r) => r.map(csvEscape).join(","))].join("\n");
       const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
+      const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
     }
+    window.exportStocktakeCsv = () => {
+      const rows = state.products.filter((p) => !p.deleted).map((p) => {
+        const c = computeProductPricing(p);
+        const stockStatus = p.qty <= 0 ? "OUT_OF_STOCK" : (p.qty <= p.minStock ? "LOW_STOCK" : "IN_STOCK");
+        const verdict = c.unitProfit > 0 ? "PROFIT" : (c.unitProfit < 0 ? "LOSS" : "BREAK_EVEN");
+        return [p.name, stockStatus, p.qty, c.cost, c.finalPrice, c.unitProfit, c.totalProfit, verdict];
+      });
+      downloadCsv(`neris_stocktake_${toEnDigits(new Date().toISOString().slice(0, 10))}.csv`, ["Product", "Status", "Qty", "Cost SAR", "Sell SAR", "Unit Profit", "Total Profit", "Result"], rows);
+      showToast("تم تصدير جرد الربح والخسارة CSV");
+    };
     window.exportProductsCsv = () => {
       const rows = state.products.filter((p) => !p.deleted).map((p) => {
         const c = computeProductPricing(p);
@@ -1402,8 +1554,8 @@
       downloadCsv("neris_orders.csv", ["Order Ref", "Assignee", "Status", "Discount %", "Total", "Note"], rows);
     };
     window.exportExpensesCsv = () => {
-      const rows = state.expenses.map((e) => [e.title, e.qty, e.amount, e.date || ""]);
-      downloadCsv("neris_expenses.csv", ["Item", "Qty", "Amount", "Time"], rows);
+      const rows = state.expenses.map((e) => [e.category || "packaging", e.title, e.qty, e.amount, e.date || ""]);
+      downloadCsv("neris_expenses.csv", ["Type", "Item", "Qty", "Amount", "Time"], rows);
     };
 
     /* Staff */
@@ -1415,81 +1567,53 @@
       if (!systemName) return;
       const id = `s_${Date.now()}`;
       try {
-        await setDoc(doc(db, "employees", id), {
-          id, uid: "", systemName, email, phone: "", dob: "", role, jobTitle: role, active: true,
-          permissions: { ...ROLE_DEFAULT_PERMS[role] }, createdAt: serverTimestamp()
-        }, { merge: true });
+        await setDoc(doc(db, "employees", id), { id, uid: "", systemName, email, phone: "", dob: "", role, jobTitle: role, active: true, permissions: { ...ROLE_DEFAULT_PERMS[role] }, createdAt: serverTimestamp() }, { merge: true });
         await logActivity("إضافة موظف", `${systemName} (${role})`);
-        document.getElementById("newStaffName").value = "";
-        document.getElementById("newStaffEmail").value = "";
-        showToast("تمت إضافة الموظف");
+        document.getElementById("newStaffName").value = ""; document.getElementById("newStaffEmail").value = ""; showToast("تمت إضافة الموظف");
       } catch (err) { showToast(err.message || "فشل الإضافة"); }
     };
     window.openStaffEditModal = (id) => {
       const s = state.staff.find((x) => x.id === id); if (!s || !canManageTargetStaff(s)) return;
-      document.getElementById("editStaffId").value = s.id;
-      document.getElementById("editStaffName").value = s.systemName || "";
-      document.getElementById("editStaffPhone").value = s.phone || "";
-      document.getElementById("editStaffDob").value = s.dob || "";
+      document.getElementById("editStaffId").value = s.id; document.getElementById("editStaffName").value = s.systemName || "";
+      document.getElementById("editStaffPhone").value = s.phone || ""; document.getElementById("editStaffDob").value = s.dob || "";
       const sel = document.getElementById("editStaffRole"); sel.value = normalizeRole(s.role || "Staff"); sel.disabled = !isOwnerRole();
-      document.getElementById("editStaffJobTitle").value = s.jobTitle || "";
-      document.getElementById("staffEditModal").classList.remove("hidden");
+      document.getElementById("editStaffJobTitle").value = s.jobTitle || ""; document.getElementById("staffEditModal").classList.remove("hidden");
     };
     window.closeStaffEditModal = () => document.getElementById("staffEditModal").classList.add("hidden");
     window.saveStaffEdit = async (e) => {
       e.preventDefault();
-      const id = document.getElementById("editStaffId").value;
-      const target = state.staff.find((s) => s.id === id); if (!target || !canManageTargetStaff(target)) return;
+      const id = document.getElementById("editStaffId").value; const target = state.staff.find((s) => s.id === id); if (!target || !canManageTargetStaff(target)) return;
       const nextRole = isOwnerRole() ? normalizeRole(document.getElementById("editStaffRole").value) : normalizeRole(target.role);
       try {
-        await updateDoc(doc(db, "employees", id), {
-          systemName: document.getElementById("editStaffName").value.trim(),
-          phone: document.getElementById("editStaffPhone").value.trim(),
-          dob: document.getElementById("editStaffDob").value,
-          role: nextRole,
-          jobTitle: document.getElementById("editStaffJobTitle").value.trim(),
-          permissions: nextRole !== normalizeRole(target.role) ? { ...ROLE_DEFAULT_PERMS[nextRole] } : (target.permissions || { ...ROLE_DEFAULT_PERMS[nextRole] })
-        });
-        await logActivity("تعديل بيانات موظف", document.getElementById("editStaffName").value.trim());
-        closeStaffEditModal(); showToast("تم الحفظ");
+        await updateDoc(doc(db, "employees", id), { systemName: document.getElementById("editStaffName").value.trim(), phone: document.getElementById("editStaffPhone").value.trim(), dob: document.getElementById("editStaffDob").value, role: nextRole, jobTitle: document.getElementById("editStaffJobTitle").value.trim(), permissions: nextRole !== normalizeRole(target.role) ? { ...ROLE_DEFAULT_PERMS[nextRole] } : (target.permissions || { ...ROLE_DEFAULT_PERMS[nextRole] }) });
+        await logActivity("تعديل بيانات موظف", document.getElementById("editStaffName").value.trim()); closeStaffEditModal(); showToast("تم الحفظ");
       } catch (err) { showToast(err.message || "فشل التعديل"); }
     };
     window.openStaffPermsModal = (id) => {
       const s = state.staff.find((x) => x.id === id); if (!s || !canManageTargetStaff(s)) return;
-      const sRole = normalizeRole(s.role || "Staff");
-      document.getElementById("permsStaffId").value = s.id;
+      const sRole = normalizeRole(s.role || "Staff"); document.getElementById("permsStaffId").value = s.id;
       document.getElementById("permsMemberName").textContent = `${s.systemName || s.id} (${sRole})`;
       const perms = s.permissions || ROLE_DEFAULT_PERMS[sRole] || {};
-      document.getElementById("permsCheckboxes").innerHTML = PERM_LIST.map(([key, label]) => `
-        <label class="sub-box p-2.5 flex items-center gap-2 text-xs font-bold cursor-pointer">
-          <input type="checkbox" data-perm="${key}" ${sRole === "Owner" ? "checked disabled" : (perms[key] ? "checked" : "")} /><span>${label}</span>
-        </label>`).join("");
+      document.getElementById("permsCheckboxes").innerHTML = PERM_LIST.map(([key, label]) => `<label class="sub-box p-2.5 flex items-center gap-2 text-xs font-bold cursor-pointer"><input type="checkbox" data-perm="${key}" ${sRole === "Owner" ? "checked disabled" : (perms[key] ? "checked" : "")} /><span>${label}</span></label>`).join("");
       document.getElementById("staffPermsModal").classList.remove("hidden");
     };
     window.closeStaffPermsModal = () => document.getElementById("staffPermsModal").classList.add("hidden");
     window.saveStaffPerms = async () => {
-      const id = document.getElementById("permsStaffId").value;
-      const target = state.staff.find((s) => s.id === id); if (!target || !canManageTargetStaff(target)) return;
-      const permissions = {};
-      for (const cb of document.querySelectorAll("#permsCheckboxes input[type='checkbox']")) permissions[cb.dataset.perm] = cb.checked;
+      const id = document.getElementById("permsStaffId").value; const target = state.staff.find((s) => s.id === id); if (!target || !canManageTargetStaff(target)) return;
+      const permissions = {}; for (const cb of document.querySelectorAll("#permsCheckboxes input[type='checkbox']")) permissions[cb.dataset.perm] = cb.checked;
       if (normalizeRole(target.role) === "Owner") Object.assign(permissions, ROLE_DEFAULT_PERMS.Owner);
       try { await updateDoc(doc(db, "employees", id), { permissions }); await logActivity("تعديل صلاحيات", target.systemName || id); closeStaffPermsModal(); showToast("تم حفظ الصلاحيات"); }
       catch (err) { showToast(err.message || "فشل الحفظ"); }
     };
-    window.sendStaffResetEmail = async (email) => {
-      if (!email) return;
-      try { await sendPasswordResetEmail(auth, email); showToast("تم إرسال رابط إعادة التعيين"); }
-      catch (err) { showToast(err.message || "فشل الإرسال"); }
-    };
+    window.sendStaffResetEmail = async (email) => { if (!email) return; try { await sendPasswordResetEmail(auth, email); showToast("تم إرسال رابط إعادة التعيين"); } catch (err) { showToast(err.message || "فشل الإرسال"); } };
     window.toggleStaffActive = async (id) => {
       const m = state.staff.find((s) => s.id === id); if (!m) return;
       const isSelf = (m.uid && m.uid === currentAuthUser?.uid) || m.id === currentAuthUser?.uid;
       if ((isSelf && normalizeRole(m.role) === "Owner") || !canManageTargetStaff(m)) return;
-      try { await updateDoc(doc(db, "employees", id), { active: m.active === false ? true : false }); }
-      catch (err) { showToast(err.message || "فشل التحديث"); }
+      try { await updateDoc(doc(db, "employees", id), { active: m.active === false ? true : false }); } catch (err) { showToast(err.message || "فشل التحديث"); }
     };
 
-    /* Messages + Read Receipts */
+    /* Messages */
     function getDmThreadId(uidA, uidB) { return ["dm", ...[uidA, uidB].sort()].join("__"); }
     function getUnreadCount() {
       if (!currentAuthUser) return 0;
@@ -1497,161 +1621,169 @@
       return state.messages.filter((m) => {
         if (m.senderUid === myUid) return false;
         const isForMe = (!m.channel || m.channel === "group") || (m.channel === "dm" && m.recipientUid === myUid);
-        if (!isForMe) return false;
-        return !(Array.isArray(m.readBy) && m.readBy.includes(myUid));
+        return isForMe && !(Array.isArray(m.readBy) && m.readBy.includes(myUid));
       }).length;
     }
-
     window.switchChatChannel = async (ch) => {
       state.chatChannel = ch;
       document.getElementById("chatTabGroup").className = ch === "group" ? "btn-plum px-3.5 py-1.5 text-xs" : "btn-soft px-3.5 py-1.5 text-xs";
       document.getElementById("chatTabDm").className = ch === "dm" ? "btn-plum px-3.5 py-1.5 text-xs" : "btn-soft px-3.5 py-1.5 text-xs";
       document.getElementById("dmRecipientRow").classList.toggle("hidden", ch !== "dm");
-      renderMessages();
-      await markVisibleMessagesRead();
+      renderMessages(); await markVisibleMessagesRead();
     };
     window.selectDmRecipient = async (val) => { state.dmTargetId = val; renderMessages(); await markVisibleMessagesRead(); };
-
     function getFilteredMessages() {
       if (!currentAuthUser) return [];
       if (state.chatChannel === "group") return state.messages.filter((m) => !m.channel || m.channel === "group");
-      const target = state.dmTargetId || "";
-      if (!target) return [];
-      const threadId = getDmThreadId(currentAuthUser.uid, target);
-      return state.messages.filter((m) => m.channel === "dm" && m.threadId === threadId);
+      const target = state.dmTargetId || ""; if (!target) return [];
+      return state.messages.filter((m) => m.channel === "dm" && m.threadId === getDmThreadId(currentAuthUser.uid, target));
     }
-
     async function markVisibleMessagesRead() {
       if (!currentAuthUser || !cloudConnected) return;
       const myUid = currentAuthUser.uid;
       const msgs = getFilteredMessages().filter((m) => !(Array.isArray(m.readBy) && m.readBy.includes(myUid)));
       if (!msgs.length) return;
-      for (const m of msgs) {
-        m.readBy = Array.from(new Set([...(m.readBy || []), myUid]));
-        try { await updateDoc(doc(db, "messages", m.id), { readBy: arrayUnion(myUid) }); } catch {}
-      }
-      renderMessages();
-      renderUnreadBadges();
+      for (const m of msgs) { m.readBy = Array.from(new Set([...(m.readBy || []), myUid])); try { await updateDoc(doc(db, "messages", m.id), { readBy: arrayUnion(myUid) }); } catch {} }
+      renderMessages(); renderUnreadBadges();
     }
-
     window.sendMessage = async (e) => {
-      e.preventDefault();
-      if (!currentAuthUser) return;
-      const input = document.getElementById("messageInput");
-      const text = input.value.trim(); if (!text) return;
-      const isDm = state.chatChannel === "dm";
-      const recipientId = isDm ? (state.dmTargetId || document.getElementById("dmRecipientSelect").value) : "";
+      e.preventDefault(); if (!currentAuthUser) return;
+      const input = document.getElementById("messageInput"); const text = input.value.trim(); if (!text) return;
+      const isDm = state.chatChannel === "dm"; const recipientId = isDm ? (state.dmTargetId || document.getElementById("dmRecipientSelect").value) : "";
       if (isDm && !recipientId) return showToast("اختر موظفاً للرسالة الخاصة");
-
       try {
-        await addDoc(collection(db, "messages"), {
-          channel: isDm ? "dm" : "group",
-          threadId: isDm ? getDmThreadId(currentAuthUser.uid, recipientId) : "group_all",
-          senderUid: currentAuthUser.uid,
-          recipientUid: isDm ? recipientId : "",
-          sender: state.profile.name || currentAuthUser.email || "User",
-          role: currentRole, text, time: formatTimeEn(), readBy: [currentAuthUser.uid], createdAt: serverTimestamp()
-        });
+        await addDoc(collection(db, "messages"), { channel: isDm ? "dm" : "group", threadId: isDm ? getDmThreadId(currentAuthUser.uid, recipientId) : "group_all", senderUid: currentAuthUser.uid, recipientUid: isDm ? recipientId : "", sender: state.profile.name || currentAuthUser.email || "User", role: currentRole, text, time: formatTimeEn(), readBy: [currentAuthUser.uid], createdAt: serverTimestamp() });
         input.value = "";
       } catch (err) { showToast(err.message || "فشل إرسال الرسالة"); }
     };
 
     /* Profile */
-    window.handleAvatarUpload = async (file) => {
-      if (!file) return;
-      state.profile.avatar = await uploadToCloudinary(file, "neris/avatars");
-      renderProfile();
-    };
+    window.handleAvatarUpload = async (file) => { if (!file) return; state.profile.avatar = await uploadToCloudinary(file, "neris/avatars"); renderProfile(); };
     window.updateAgeDisplay = () => {
       const age = calculateAge(document.getElementById("profDob").value);
       const label = age === null ? "—" : (state.lang === "en" ? `${formatNum(age)} yrs` : `${formatNum(age)} سنة`);
-      document.getElementById("profAgeField").value = label;
-      document.getElementById("profileAgeBadge").textContent = `${t("age_label")}: ${label}`;
+      document.getElementById("profAgeField").value = label; document.getElementById("profileAgeBadge").textContent = `${t("age_label")}: ${label}`;
     };
     window.saveProfile = async (e) => {
-      e.preventDefault();
-      if (!currentAuthUser) return;
-      const patch = {
-        systemName: document.getElementById("profName").value.trim(),
-        phone: document.getElementById("profPhone").value.trim(),
-        dob: document.getElementById("profDob").value,
-        avatar: state.profile.avatar || ""
-      };
-      try {
-        await setDoc(doc(db, "employees", currentAuthUser.uid), patch, { merge: true });
-        state.profile = { ...state.profile, name: patch.systemName, phone: patch.phone, dob: patch.dob };
-        renderAll(); showToast("تم حفظ الملف الشخصي");
-      } catch (err) { showToast(err.message || "فشل الحفظ"); }
+      e.preventDefault(); if (!currentAuthUser) return;
+      const patch = { systemName: document.getElementById("profName").value.trim(), phone: document.getElementById("profPhone").value.trim(), dob: document.getElementById("profDob").value, avatar: state.profile.avatar || "" };
+      try { await setDoc(doc(db, "employees", currentAuthUser.uid), patch, { merge: true }); state.profile = { ...state.profile, name: patch.systemName, phone: patch.phone, dob: patch.dob }; renderAll(); showToast("تم حفظ الملف الشخصي"); }
+      catch (err) { showToast(err.message || "فشل الحفظ"); }
     };
 
-    /* Smart AI */
+    /* Upgraded Neris AI (Analysis + Real Firestore Commands) */
     window.toggleAiDrawer = () => { if (!currentAuthUser) return; document.getElementById("aiDrawer").classList.toggle("hidden"); renderAiHistory(); };
-    function buildAiAnswer(rawCmd) {
-      const cmd = String(rawCmd || "").trim().toLowerCase();
+    async function executeAiCommand(rawCmd) {
+      const trimmed = String(rawCmd || "").trim();
+      const cmd = toEnDigits(trimmed).toLowerCase();
       const active = state.products.filter((p) => !p.deleted);
-      const low = active.filter((p) => Number(p.qty || 0) <= Number(p.minStock || 0));
-      const exp = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const costTotal = active.reduce((s, p) => s + Number(p.costPrice || 0) * Number(p.qty || 0), 0);
-      const ret = active.reduce((s, p) => s + computeProductPricing(p).finalPrice * Number(p.qty || 0), 0);
-      const pending = state.orders.filter((o) => o.status === "pending" || o.status === "قيد التجهيز").length;
 
-      if (cmd.includes("who") || cmd.includes("مين") || cmd.includes("رتب")) {
-        return `${state.profile.name || currentAuthUser?.email || "User"} (${currentRole})`;
+      // Command 1: Add product to Firestore
+      const addMatch = trimmed.match(/^(?:أضف|اضف|add)\s+(?:منتج\s+)?(.+?)\s+(?:تكلفة|cost)\s*(\d+(?:\.\d+)?)\s+(?:كمية|qty)\s*(\d+)/i);
+      if (addMatch) {
+        if (!hasPerm("stock")) return "لا تملك صلاحية إضافة منتجات.";
+        const [, name, costStr, qtyStr] = addMatch;
+        const costPrice = Number(costStr); const qty = Number(qtyStr);
+        const calc = computeProductPricing({ costPrice, qty });
+        try {
+          await addDoc(collection(db, "products"), { name: name.trim(), color: "Silver", size: "One Size", qty, minStock: 2, costPrice, price: calc.finalPrice, image: "", deleted: false, deletedAt: null, createdAt: serverTimestamp() });
+          await logActivity("إضافة منتج عبر AI", `${name.trim()} (${costPrice} SAR × ${qty})`);
+          return `✓ تمت إضافة «${name.trim()}» إلى Firebase (التكلفة: ${formatNum(costPrice, 2)} | البيع: ${formatNum(calc.finalPrice, 2)} | الكمية: ${formatNum(qty)})`;
+        } catch (err) { return `تعذر الإضافة: ${err.message}`; }
       }
-      if (cmd.includes("staff") || cmd.includes("موظف") || cmd.includes("فريق")) {
-        return state.staff.map((s) => `• ${s.systemName || s.email || s.id} (${normalizeRole(s.role || "Staff")})`).join("\n") || "—";
+
+      // Command 2: Update stock qty in Firestore
+      const updMatch = trimmed.match(/^(?:حدث|عدل|update)\s+(?:مخزون|كمية|stock)\s+(.+?)\s+(?:إلى|الى|to)\s*(\d+)/i);
+      if (updMatch) {
+        if (!hasPerm("stock")) return "لا تملك صلاحية تعديل المخزون.";
+        const [, queryName, qtyStr] = updMatch;
+        const target = active.find((p) => p.name.toLowerCase().includes(queryName.trim().toLowerCase()));
+        if (!target) return `لم أجد منتجاً باسم «${queryName.trim()}».`;
+        const qty = Number(qtyStr);
+        try {
+          await updateDoc(doc(db, "products", target.id), { qty });
+          await logActivity("تحديث مخزون عبر AI", `${target.name} → ${qty}`);
+          return `✓ تم تحديث كمية «${target.name}» إلى ${formatNum(qty)}`;
+        } catch (err) { return `تعذر التحديث: ${err.message}`; }
       }
-      if (cmd.includes("low") || cmd.includes("نواقص")) {
-        return low.length ? low.map((p) => `• ${p.name}: ${formatNum(p.qty)}`).join("\n") : "—";
+
+      if (cmd.includes("صدّر") || cmd.includes("تصدير") || cmd.includes("export")) {
+        exportStocktakeCsv();
+        return "✓ تم تجهيز وتنزيل ملف جرد الربح والخسارة CSV.";
       }
-      if (cmd.includes("exp") || cmd.includes("مصروف")) return `${formatNum(exp, 2)} SAR`;
-      if (cmd.includes("profit") || cmd.includes("ربح")) return `${formatNum(ret - costTotal, 2)} SAR`;
-      return `${t("kpi_stock")}: ${formatNum(active.length)} | ${t("kpi_pending")}: ${formatNum(pending)} | ${t("kpi_expenses")}: ${formatNum(exp, 2)}`;
+
+      if (cmd.includes("شنو عندي") || cmd.includes("متوفر") || cmd.includes("نافد") || cmd.includes("ما عندي")) {
+        const inStock = active.filter((p) => Number(p.qty || 0) > 0);
+        const outStock = active.filter((p) => Number(p.qty || 0) <= 0);
+        return [
+          `متوفر (${formatNum(inStock.length)}): ${inStock.map((p) => `${p.name} (${formatNum(p.qty)})`).join("، ") || "لا يوجد"}`,
+          `نافد (${formatNum(outStock.length)}): ${outStock.map((p) => p.name).join("، ") || "لا يوجد"}`
+        ].join("\n");
+      }
+
+      if (cmd.includes("ربح") || cmd.includes("خسران") || cmd.includes("جرد") || cmd.includes("profit") || cmd.includes("audit")) {
+        if (!active.length) return "لا توجد منتجات نشطة للجرد حالياً.";
+        const lines = active.map((p) => {
+          const c = computeProductPricing(p);
+          const tag = c.unitProfit > 0 ? "ربحان" : (c.unitProfit < 0 ? "خسران" : "تعادل");
+          return `• ${p.name} | مخزون: ${formatNum(p.qty)} | تكلفة: ${formatNum(c.cost, 2)} | بيع: ${formatNum(c.finalPrice, 2)} | ربح إجمالي: ${formatNum(c.totalProfit, 2)} (${tag})`;
+        });
+        const totalProfit = active.reduce((s, p) => s + computeProductPricing(p).totalProfit, 0);
+        return `${lines.join("\n")}\n—\nصافي ربح المخزون المتوقع: ${formatNum(totalProfit, 2)} SAR`;
+      }
+
+      const exp = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const pending = state.orders.filter((o) => o.status === "pending" || o.status === "قيد التجهيز").length;
+      const ret = active.reduce((s, p) => s + computeProductPricing(p).finalPrice * Number(p.qty || 0), 0);
+      return `${t("kpi_stock")}: ${formatNum(active.length)} | ${t("kpi_pending")}: ${formatNum(pending)} | ${t("kpi_expenses")}: ${formatNum(exp, 2)} | ${t("kpi_retail")}: ${formatNum(ret, 2)}`;
     }
-    window.runAiCommand = (cmd) => { state.aiHistory.push({ sender: "user", text: cmd }, { sender: "ai", text: buildAiAnswer(cmd) }); renderAiHistory(); };
+
+    window.runAiCommand = async (cmd) => {
+      state.aiHistory.push({ sender: "user", text: cmd });
+      renderAiHistory();
+      const reply = await executeAiCommand(cmd);
+      state.aiHistory.push({ sender: "ai", text: reply });
+      renderAiHistory();
+    };
     window.submitAiForm = (e) => { e.preventDefault(); const i = document.getElementById("aiInput"); if (!i.value.trim()) return; const txt = i.value.trim(); i.value = ""; runAiCommand(txt); };
     window.resetDemoData = () => { if (!currentAuthUser) return; state = { ...structuredClone(DEFAULT_STATE), lang: state.lang, dark: state.dark, profile: { ...state.profile } }; navigateTo("home"); };
 
     /* Renders */
     function renderAll() {
       renderProfile(); renderUnreadBadges(); renderSettings(); renderHome(); renderStore();
-      renderInventory(); renderExpenses(); renderStaff(); renderMessages(); renderActivity(); renderAiHistory();
+      renderInventory(); renderTrash(); renderExpenses(); renderStaff(); renderMessages(); renderActivity(); renderAiHistory();
     }
     function renderUnreadBadges() {
       const unread = getUnreadCount();
-      const navBadge = document.getElementById("navUnreadBadge");
-      const menuDot = document.getElementById("menuUnreadDot");
-      if (unread > 0) {
-        navBadge.textContent = formatNum(unread); navBadge.classList.remove("hidden"); menuDot.classList.remove("hidden");
-      } else {
-        navBadge.classList.add("hidden"); menuDot.classList.add("hidden");
-      }
+      const navBadge = document.getElementById("navUnreadBadge"); const menuDot = document.getElementById("menuUnreadDot");
+      if (unread > 0) { navBadge.textContent = formatNum(unread); navBadge.classList.remove("hidden"); menuDot.classList.remove("hidden"); }
+      else { navBadge.classList.add("hidden"); menuDot.classList.add("hidden"); }
     }
     function renderSettings() {
       document.getElementById("setGlobalMarkup").value = state.settings?.globalMarkupPct ?? 35;
       document.getElementById("setGlobalDiscount").value = state.settings?.globalDiscountPct ?? 0;
       document.getElementById("setDiscountEnabled").checked = Boolean(state.settings?.globalDiscountEnabled);
       document.getElementById("setSoundEnabled").checked = state.settings?.soundEnabled !== false;
+      document.getElementById("setAuditMonths").value = String(state.settings?.auditIntervalMonths ?? 6);
+      document.getElementById("setLastAuditDate").value = state.settings?.lastAuditDate || "";
+      updatePricingPreview();
+
       const showBanner = Boolean(state.settings?.globalDiscountEnabled && Number(state.settings?.globalDiscountPct || 0) > 0);
-      const text = state.lang === "en"
-        ? `Store-wide discount active: ${formatNum(state.settings?.globalDiscountPct || 0)}%`
-        : `خصم عام فعّال على جميع منتجات المتجر: ${formatNum(state.settings?.globalDiscountPct || 0)}%`;
+      const text = state.lang === "en" ? `Store-wide discount active: ${formatNum(state.settings?.globalDiscountPct || 0)}%` : `خصم عام فعّال على جميع منتجات المتجر: ${formatNum(state.settings?.globalDiscountPct || 0)}%`;
       for (const id of ["globalDiscountBanner", "storeDiscountBanner"]) {
-        const el = document.getElementById(id);
-        el.textContent = text;
-        el.classList.toggle("hidden", !showBanner);
+        const el = document.getElementById(id); el.textContent = text; el.classList.toggle("hidden", !showBanner);
       }
+      const audit = getNextAuditInfo();
+      document.getElementById("auditDueBanner").classList.toggle("hidden", !audit.isDue);
+      document.getElementById("auditDueText").textContent = `حان موعد الجرد الدوري (كل ${formatNum(audit.months)} أشهر) — الموعد: ${audit.nextDate}`;
     }
     function renderProfile() {
       const initial = (state.profile.name || state.profile.email || "N").trim().charAt(0).toUpperCase();
       const html = state.profile.avatar ? `<img src="${escapeHtml(state.profile.avatar)}" alt="Avatar" class="w-full h-full object-cover" />` : `<span>${escapeHtml(initial)}</span>`;
-      document.getElementById("avatarContent").innerHTML = html;
-      document.getElementById("profileAvatarPreview").innerHTML = html;
+      document.getElementById("avatarContent").innerHTML = html; document.getElementById("profileAvatarPreview").innerHTML = html;
       document.getElementById("menuUserName").textContent = state.profile.name || state.profile.email || "NERIS";
-      document.getElementById("profName").value = state.profile.name || "";
-      document.getElementById("profEmail").value = state.profile.email || "";
-      document.getElementById("profPhone").value = toEnDigits(state.profile.phone || "");
-      document.getElementById("profDob").value = state.profile.dob || "";
+      document.getElementById("profName").value = state.profile.name || ""; document.getElementById("profEmail").value = state.profile.email || "";
+      document.getElementById("profPhone").value = toEnDigits(state.profile.phone || ""); document.getElementById("profDob").value = state.profile.dob || "";
       updateAgeDisplay();
     }
     function renderHome() {
@@ -1662,21 +1794,11 @@
       const activeStaff = state.staff.filter((s) => s.active !== false).length;
       const low = active.filter((p) => p.qty <= p.minStock);
 
-      document.getElementById("homeGreeting").textContent = state.lang === "en"
-        ? `Welcome${state.profile.name ? ` · ${state.profile.name}` : ""}`
-        : `أهلاً بك${state.profile.name ? ` · ${state.profile.name}` : ""}`;
-      document.getElementById("kpiPending").textContent = formatNum(pending);
-      document.getElementById("kpiStock").textContent = formatNum(active.length);
-      document.getElementById("kpiExpenses").textContent = formatNum(exp, 2);
-      document.getElementById("kpiRetail").textContent = formatNum(ret, 2);
+      document.getElementById("homeGreeting").textContent = state.lang === "en" ? `Welcome${state.profile.name ? ` · ${state.profile.name}` : ""}` : `أهلاً بك${state.profile.name ? ` · ${state.profile.name}` : ""}`;
+      document.getElementById("kpiPending").textContent = formatNum(pending); document.getElementById("kpiStock").textContent = formatNum(active.length);
+      document.getElementById("kpiExpenses").textContent = formatNum(exp, 2); document.getElementById("kpiRetail").textContent = formatNum(ret, 2);
       document.getElementById("kpiStaff").textContent = `${formatNum(activeStaff)}/${formatNum(state.staff.length)}`;
       document.getElementById("homePricingBadge").textContent = `${state.lang === "en" ? "Markup" : "هامش عام"}: ${formatNum(state.settings?.globalMarkupPct ?? 35)}%`;
-
-      const onlineEl = document.getElementById("ownerOnlineSummary");
-      if (isOwnerRole()) {
-        onlineEl.classList.remove("hidden");
-        onlineEl.textContent = state.lang === "en" ? `Active: ${formatNum(activeStaff)}` : `مفعّل: ${formatNum(activeStaff)}`;
-      } else onlineEl.classList.add("hidden");
 
       const maxVal = Math.max(1, exp, ret);
       document.getElementById("homeChartContainer").innerHTML = `
@@ -1691,24 +1813,7 @@
       const active = state.products.filter((p) => !p.deleted && p.name.toLowerCase().includes(q));
       document.getElementById("storeGrid").innerHTML = active.map((p) => {
         const c = computeProductPricing(p);
-        return `
-          <div class="card-box overflow-hidden flex flex-col">
-            ${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-full h-40 object-cover" />` : `<div class="w-full h-40 flex items-center justify-center text-xs" style="background: var(--sand-surface); color: var(--muted);">NERIS</div>`}
-            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-              <div>
-                <div class="flex flex-wrap gap-1.5 items-center">
-                  <span class="badge-sage">${p.qty > 0 ? `${formatNum(p.qty)}` : "0"}</span>
-                  ${c.discountPct > 0 ? `<span class="badge-plum">-${formatNum(c.discountPct)}%</span>` : ""}
-                </div>
-                <h3 class="font-extrabold text-base mt-2">${escapeHtml(p.name)}</h3>
-                <div class="text-sm font-bold mt-1 flex items-center gap-2">
-                  <span style="color: var(--plum);">${formatNum(c.finalPrice, 2)} SAR</span>
-                  ${c.discountPct > 0 ? `<span class="text-xs line-through" style="color: var(--muted);">${formatNum(c.basePrice, 2)}</span>` : ""}
-                </div>
-              </div>
-              <button type="button" onclick="addToCart('${p.id}')" ${p.qty <= 0 ? "disabled" : ""} class="btn-plum w-full py-2.5 text-sm">${state.lang === "en" ? "Add to Order" : "إضافة للطلب"}</button>
-            </div>
-          </div>`;
+        return `<div class="card-box overflow-hidden flex flex-col">${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-full h-40 object-cover" />` : `<div class="w-full h-40 flex items-center justify-center text-xs" style="background: var(--sand-surface); color: var(--muted);">NERIS</div>`}<div class="p-4 flex-1 flex flex-col justify-between gap-3"><div><div class="flex flex-wrap gap-1.5 items-center"><span class="badge-sage">${formatNum(p.qty)}</span>${c.discountPct > 0 ? `<span class="badge-plum">-${formatNum(c.discountPct)}%</span>` : ""}</div><h3 class="font-extrabold text-base mt-2">${escapeHtml(p.name)}</h3><div class="text-sm font-bold mt-1 flex items-center gap-2"><span style="color: var(--plum);">${formatNum(c.finalPrice, 2)} SAR</span>${c.discountPct > 0 ? `<span class="text-xs line-through" style="color: var(--muted);">${formatNum(c.basePrice, 2)}</span>` : ""}</div></div><button type="button" onclick="addToCart('${p.id}')" ${p.qty <= 0 ? "disabled" : ""} class="btn-plum w-full py-2.5 text-sm">${state.lang === "en" ? "Add to Order" : "إضافة للطلب"}</button></div></div>`;
       }).join("") || `<div class="card-box p-6 text-sm col-span-2" style="color: var(--muted);">—</div>`;
 
       const cartCount = state.cart.reduce((s, c) => s + c.qty, 0);
@@ -1718,13 +1823,11 @@
       document.getElementById("cartBadge").textContent = formatNum(cartCount);
       document.getElementById("cartItems").innerHTML = state.cart.length ? state.cart.map((c) => `<div class="sub-box px-3 py-2 flex justify-between"><span>${escapeHtml(c.name)} × ${formatNum(c.qty)}</span><span class="font-bold">${formatNum(c.price * c.qty, 2)} SAR</span></div>`).join("") : `<div style="color: var(--muted);">—</div>`;
       document.getElementById("cartTotalBox").innerHTML = state.cart.length ? `<span>${state.lang === "en" ? "Total" : "الإجمالي"}</span><span>${formatNum(total, 2)} SAR</span>` : "";
-
       document.getElementById("orderAssignee").innerHTML = state.staff.filter((s) => s.active !== false).map((s) => `<option value="${escapeHtml(s.systemName || s.email || s.id)}">${escapeHtml(s.systemName || s.email || s.id)}</option>`).join("") || `<option value="—">—</option>`;
 
       const oq = (document.getElementById("orderSearch").value || "").trim().toLowerCase();
       const filteredOrders = state.orders.filter((o) => {
-        const isCancelled = o.status === "cancelled" || o.status === "ملغى";
-        const isDone = o.status === "completed" || o.status === "مكتمل";
+        const isCancelled = o.status === "cancelled" || o.status === "ملغى"; const isDone = o.status === "completed" || o.status === "مكتمل";
         if (state.orderFilter === "pending" && (isDone || isCancelled)) return false;
         if (state.orderFilter === "completed" && !isDone) return false;
         if (state.orderFilter === "cancelled" && !isCancelled) return false;
@@ -1732,144 +1835,79 @@
         return String(o.ref || "").toLowerCase().includes(oq) || String(o.assignee || "").toLowerCase().includes(oq);
       });
       document.getElementById("ordersList").innerHTML = filteredOrders.map((o) => {
-        const isCancelled = o.status === "cancelled" || o.status === "ملغى";
-        const isDone = o.status === "completed" || o.status === "مكتمل";
-        const badgeClass = isCancelled ? "badge-amber" : (isDone ? "badge-sage" : "badge-plum");
-        const statusLabel = isCancelled ? t("status_cancelled") : (isDone ? t("status_completed") : t("status_pending"));
-        return `
-          <div class="sub-box p-3 space-y-2">
-            <div class="flex justify-between gap-2 items-center">
-              <strong class="text-sm">${escapeHtml(toEnDigits(o.ref))}</strong>
-              <span class="${badgeClass}">${statusLabel}</span>
-            </div>
-            <div class="text-xs flex justify-between" style="color: var(--muted);">
-              <span>${escapeHtml(o.assignee)}</span>
-              ${o.total ? `<span>${formatNum(o.total, 2)} SAR</span>` : ""}
-            </div>
-            ${o.note ? `<div class="text-xs" style="color: var(--plum);">${escapeHtml(o.note)}</div>` : ""}
-            ${!isCancelled ? `
-              <div class="flex gap-2 pt-1">
-                <button type="button" onclick="toggleOrderStatus('${o.id}')" class="btn-soft px-2.5 py-1 text-[11px]">${isDone ? t("reopen_order") : t("complete_order")}</button>
-                <button type="button" onclick="cancelOrder('${o.id}')" class="btn-danger px-2.5 py-1 text-[11px]">${t("cancel_order")}</button>
-              </div>` : ""}
-          </div>`;
+        const isCancelled = o.status === "cancelled" || o.status === "ملغى"; const isDone = o.status === "completed" || o.status === "مكتمل";
+        return `<div class="sub-box p-3 space-y-2"><div class="flex justify-between gap-2 items-center"><strong class="text-sm">${escapeHtml(toEnDigits(o.ref))}</strong><span class="${isCancelled ? "badge-amber" : (isDone ? "badge-sage" : "badge-plum")}">${isCancelled ? t("status_cancelled") : (isDone ? t("status_completed") : t("status_pending"))}</span></div><div class="text-xs flex justify-between" style="color: var(--muted);"><span>${escapeHtml(o.assignee)}</span>${o.total ? `<span>${formatNum(o.total, 2)} SAR</span>` : ""}</div>${o.note ? `<div class="text-xs" style="color: var(--plum);">${escapeHtml(o.note)}</div>` : ""}${!isCancelled ? `<div class="flex gap-2 pt-1"><button type="button" onclick="toggleOrderStatus('${o.id}')" class="btn-soft px-2.5 py-1 text-[11px]">${isDone ? t("reopen_order") : t("complete_order")}</button><button type="button" onclick="cancelOrder('${o.id}')" class="btn-danger px-2.5 py-1 text-[11px]">${t("cancel_order")}</button></div>` : ""}</div>`;
       }).join("") || `<div class="text-sm" style="color: var(--muted);">—</div>`;
     }
     function renderInventory() {
       const active = state.products.filter((p) => !p.deleted);
       document.getElementById("inventoryList").innerHTML = active.map((p) => {
         const c = computeProductPricing(p);
-        return `
-          <div class="card-box p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5 min-w-0">
-              ${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-16 h-16 rounded-2xl object-cover border shrink-0" style="border-color: var(--border);" />` : `<div class="w-16 h-16 rounded-2xl shrink-0" style="background: var(--sand-surface);"></div>`}
-              <div class="min-w-0">
-                <div class="font-extrabold text-base truncate">${escapeHtml(p.name)}</div>
-                <div class="text-xs mt-1 flex flex-wrap gap-2" style="color: var(--muted);">
-                  <span class="badge-sage">${formatNum(p.qty)}</span>
-                  <span>${formatNum(c.cost, 2)} SAR</span>
-                  <span class="font-bold" style="color: var(--plum);">${formatNum(c.finalPrice, 2)} SAR</span>
-                  ${(c.hasCustomMarkup || c.hasCustomDiscount) ? `<span class="badge-amber">★</span>` : ""}
-                </div>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-2 shrink-0">
-              <button type="button" onclick="openCustomPricingModal('${p.id}')" class="btn-sage px-3 py-2 text-xs">${t("custom_pricing_title")}</button>
-              <button type="button" onclick="openProductModal('${p.id}')" class="btn-soft px-3.5 py-2 text-xs">${state.lang === "en" ? "Edit" : "تعديل"}</button>
-              <button type="button" onclick="softDeleteProduct('${p.id}')" class="btn-danger px-3.5 py-2 text-xs">${state.lang === "en" ? "Delete" : "حذف"}</button>
-            </div>
-          </div>`;
+        return `<div class="card-box p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div class="flex items-center gap-3.5 min-w-0">${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-16 h-16 rounded-2xl object-cover border shrink-0" style="border-color: var(--border);" />` : `<div class="w-16 h-16 rounded-2xl shrink-0" style="background: var(--sand-surface);"></div>`}<div class="min-w-0"><div class="font-extrabold text-base truncate">${escapeHtml(p.name)}</div><div class="text-xs mt-1 flex flex-wrap gap-2" style="color: var(--muted);"><span class="badge-sage">${formatNum(p.qty)}</span><span>${formatNum(c.cost, 2)} SAR</span><span class="font-bold" style="color: var(--plum);">${formatNum(c.finalPrice, 2)} SAR</span><span class="${c.unitProfit >= 0 ? "badge-sage" : "badge-amber"}">${c.unitProfit >= 0 ? "+" : ""}${formatNum(c.unitProfit, 2)}</span></div></div></div><div class="flex flex-wrap gap-2 shrink-0"><button type="button" onclick="openCustomPricingModal('${p.id}')" class="btn-sage px-3 py-2 text-xs">${t("custom_pricing_title")}</button><button type="button" onclick="openProductModal('${p.id}')" class="btn-soft px-3.5 py-2 text-xs">${state.lang === "en" ? "Edit" : "تعديل"}</button><button type="button" onclick="softDeleteProduct('${p.id}')" class="btn-danger px-3.5 py-2 text-xs">${state.lang === "en" ? "Delete" : "حذف"}</button></div></div>`;
       }).join("") || `<div class="card-box p-6 text-sm" style="color: var(--muted);">—</div>`;
+    }
+    function renderTrash() {
       const cutoff = Date.now() - THIRTY_DAYS_MS;
       const trashed = state.products.filter((p) => p.deleted && (p.deletedAt || 0) >= cutoff);
+      const cancelledOrders = state.orders.filter((o) => o.status === "cancelled" || o.status === "ملغى");
+      document.getElementById("drawerTrashCount").textContent = formatNum(trashed.length + cancelledOrders.length);
       document.getElementById("trashBadge").textContent = formatNum(trashed.length);
+      document.getElementById("cancelledOrdersBadge").textContent = formatNum(cancelledOrders.length);
       document.getElementById("trashList").innerHTML = trashed.length ? trashed.map((p) => `<div class="sub-box p-3 flex flex-wrap items-center justify-between gap-2"><span class="text-sm font-bold">${escapeHtml(p.name)} <span class="badge-plum ms-1">${formatNum(daysLeft(p.deletedAt))}d</span></span><div class="flex gap-2"><button type="button" onclick="restoreProduct('${p.id}')" class="btn-sage px-3 py-1.5 text-xs">${state.lang === "en" ? "Restore" : "استرجاع"}</button><button type="button" onclick="permanentDeleteProduct('${p.id}')" class="btn-danger px-3 py-1.5 text-xs">${state.lang === "en" ? "Delete" : "حذف نهائي"}</button></div></div>`).join("") : `<div class="text-sm" style="color: var(--muted);">—</div>`;
+      document.getElementById("cancelledOrdersList").innerHTML = cancelledOrders.length ? cancelledOrders.map((o) => `<div class="sub-box p-3 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-sm">${escapeHtml(toEnDigits(o.ref))}</strong><div class="text-xs" style="color: var(--muted);">${escapeHtml(o.assignee || "—")}</div></div><span class="badge-amber">${formatNum(o.total || 0, 2)} SAR</span></div>`).join("") : `<div class="text-sm" style="color: var(--muted);">—</div>`;
     }
     function renderExpenses() {
       const total = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
       document.getElementById("expTotalBadge").textContent = `${formatNum(total, 2)} SAR`;
-      document.getElementById("expensesList").innerHTML = state.expenses.length ? state.expenses.map((e) => `<div class="sub-box p-3.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-extrabold truncate">${escapeHtml(e.title)}</div><div class="text-xs" style="color: var(--muted);">× ${formatNum(e.qty)}</div></div><div class="flex items-center gap-3 shrink-0"><span class="text-sm font-extrabold" style="color: var(--danger);">${formatNum(e.amount, 2)} SAR</span><button type="button" onclick="deleteExpense('${e.id}')" class="btn-danger px-3 py-1.5 text-xs">${state.lang === "en" ? "Delete" : "حذف"}</button></div></div>`).join("") : `<div class="text-sm" style="color: var(--muted);">—</div>`;
+      document.getElementById("expensesList").innerHTML = state.expenses.length ? state.expenses.map((e) => `<div class="sub-box p-3.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-extrabold truncate"><span class="badge-plum me-1.5">${e.category === "cash" ? "كاش" : "تغليف"}</span>${escapeHtml(e.title)}</div><div class="text-xs" style="color: var(--muted);">× ${formatNum(e.qty)}</div></div><div class="flex items-center gap-3 shrink-0"><span class="text-sm font-extrabold" style="color: var(--danger);">${formatNum(e.amount, 2)} SAR</span><button type="button" onclick="deleteExpense('${e.id}')" class="btn-danger px-3 py-1.5 text-xs">${state.lang === "en" ? "Delete" : "حذف"}</button></div></div>`).join("") : `<div class="text-sm" style="color: var(--muted);">—</div>`;
     }
     function renderStaff() {
       const list = state.staff.length ? state.staff : (currentAuthUser ? [{ id: currentAuthUser.uid, uid: currentAuthUser.uid, systemName: state.profile.name || currentAuthUser.email || currentAuthUser.uid, email: currentAuthUser.email || "", role: currentRole, jobTitle: state.profile.jobTitle || currentRole, active: true }] : []);
       document.getElementById("staffList").innerHTML = list.map((s) => {
-        const isSelf = (s.uid && s.uid === currentAuthUser?.uid) || s.id === currentAuthUser?.uid;
-        const sRole = normalizeRole(s.role || "Staff");
-        const protectedOwner = sRole === "Owner" && isSelf;
-        const canManage = canManageTargetStaff(s);
-        const age = calculateAge(s.dob);
-        return `
-          <div class="card-box p-4 space-y-3">
-            <div class="flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="font-extrabold text-sm truncate">${escapeHtml(s.systemName || s.email || s.id)} ${isSelf ? `<span class="badge-plum ms-1">${state.lang === "en" ? "You" : "أنت"}</span>` : ""}</div>
-                <div class="text-xs mt-1 flex flex-wrap gap-2 items-center" style="color: var(--muted);">
-                  <span>${escapeHtml(sRole)}</span>
-                  ${s.jobTitle ? `<span>· ${escapeHtml(s.jobTitle)}</span>` : ""}
-                  ${s.phone ? `<span>${escapeHtml(toEnDigits(s.phone))}</span>` : ""}
-                  ${age !== null ? `<span>${formatNum(age)}</span>` : ""}
-                </div>
-              </div>
-              <button type="button" onclick="toggleStaffActive('${s.id}')" ${protectedOwner || !canManage ? "disabled" : ""} class="${s.active !== false ? "btn-danger" : "btn-sage"} px-3.5 py-2 text-xs shrink-0">${s.active !== false ? (state.lang === "en" ? "Disable" : "تعطيل") : (state.lang === "en" ? "Enable" : "تفعيل")}</button>
-            </div>
-            <div class="flex flex-wrap gap-2 pt-2 border-t" style="border-color: var(--border);">
-              <button type="button" onclick="openStaffEditModal('${s.id}')" ${!canManage ? "disabled" : ""} class="btn-soft px-3 py-1.5 text-xs">${state.lang === "en" ? "Edit" : "تعديل البيانات"}</button>
-              <button type="button" onclick="openStaffPermsModal('${s.id}')" ${!canManage ? "disabled" : ""} class="btn-soft px-3 py-1.5 text-xs">${state.lang === "en" ? "Permissions" : "الصلاحيات"}</button>
-              <button type="button" onclick="sendStaffResetEmail('${escapeHtml(s.email || "")}')" class="btn-soft px-3 py-1.5 text-xs">${state.lang === "en" ? "Reset Password" : "إعادة كلمة المرور"}</button>
-            </div>
-          </div>`;
+        const isSelf = (s.uid && s.uid === currentAuthUser?.uid) || s.id === currentAuthUser?.uid; const sRole = normalizeRole(s.role || "Staff");
+        const canManage = canManageTargetStaff(s); const age = calculateAge(s.dob);
+        return `<div class="card-box p-4 space-y-3"><div class="flex items-center justify-between gap-3"><div class="min-w-0"><div class="font-extrabold text-sm truncate">${escapeHtml(s.systemName || s.email || s.id)} ${isSelf ? `<span class="badge-plum ms-1">${state.lang === "en" ? "You" : "أنت"}</span>` : ""}</div><div class="text-xs mt-1 flex flex-wrap gap-2 items-center" style="color: var(--muted);"><span>${escapeHtml(sRole)}</span>${s.jobTitle ? `<span>· ${escapeHtml(s.jobTitle)}</span>` : ""}${s.phone ? `<span>${escapeHtml(toEnDigits(s.phone))}</span>` : ""}${age !== null ? `<span>${formatNum(age)}</span>` : ""}</div></div><button type="button" onclick="toggleStaffActive('${s.id}')" ${(sRole === "Owner" && isSelf) || !canManage ? "disabled" : ""} class="${s.active !== false ? "btn-danger" : "btn-sage"} px-3.5 py-2 text-xs shrink-0">${s.active !== false ? (state.lang === "en" ? "Disable" : "تعطيل") : (state.lang === "en" ? "Enable" : "تفعيل")}</button></div><div class="flex flex-wrap gap-2 pt-2 border-t" style="border-color: var(--border);"><button type="button" onclick="openStaffEditModal('${s.id}')" ${!canManage ? "disabled" : ""} class="btn-soft px-3 py-1.5 text-xs">${state.lang === "en" ? "Edit" : "تعديل البيانات"}</button><button type="button" onclick="openStaffPermsModal('${s.id}')" ${!canManage ? "disabled" : ""} class="btn-soft px-3 py-1.5 text-xs">${state.lang === "en" ? "Permissions" : "الصلاحيات"}</button><button type="button" onclick="sendStaffResetEmail('${escapeHtml(s.email || "")}')" class="btn-soft px-3 py-1.5 text-xs">${state.lang === "en" ? "Reset Password" : "إعادة كلمة المرور"}</button></div></div>`;
       }).join("");
     }
     function renderMessages() {
-      const sel = document.getElementById("dmRecipientSelect");
-      const others = state.staff.filter((s) => (s.uid || s.id) !== currentAuthUser?.uid);
+      const sel = document.getElementById("dmRecipientSelect"); const others = state.staff.filter((s) => (s.uid || s.id) !== currentAuthUser?.uid);
       if (!state.dmTargetId && others.length) state.dmTargetId = others[0].uid || others[0].id;
-      sel.innerHTML = others.length
-        ? others.map((s) => `<option value="${escapeHtml(s.uid || s.id)}" ${(s.uid || s.id) === state.dmTargetId ? "selected" : ""}>${escapeHtml(s.systemName || s.email || s.id)} (${escapeHtml(normalizeRole(s.role || "Staff"))})</option>`).join("")
-        : `<option value="">—</option>`;
-
-      const msgs = getFilteredMessages();
-      const staffByUid = new Map(state.staff.map((s) => [s.uid || s.id, s.systemName || s.email || s.id]));
+      sel.innerHTML = others.length ? others.map((s) => `<option value="${escapeHtml(s.uid || s.id)}" ${(s.uid || s.id) === state.dmTargetId ? "selected" : ""}>${escapeHtml(s.systemName || s.email || s.id)} (${escapeHtml(normalizeRole(s.role || "Staff"))})</option>`).join("") : `<option value="">—</option>`;
+      const msgs = getFilteredMessages(); const staffByUid = new Map(state.staff.map((s) => [s.uid || s.id, s.systemName || s.email || s.id]));
       const activeUids = state.staff.filter((s) => s.active !== false).map((s) => s.uid || s.id);
-
       document.getElementById("messagesList").innerHTML = msgs.length ? msgs.map((m) => {
         const readUids = Array.isArray(m.readBy) ? m.readBy : [];
         const readers = readUids.map((u) => staffByUid.get(u) || (u === currentAuthUser?.uid ? (state.profile.name || (state.lang === "en" ? "You" : "أنت")) : "")).filter(Boolean);
-        const unread = state.chatChannel === "group"
-          ? activeUids.filter((u) => !readUids.includes(u)).map((u) => staffByUid.get(u)).filter(Boolean)
-          : (m.recipientUid && !readUids.includes(m.recipientUid) ? [staffByUid.get(m.recipientUid) || "—"] : []);
-        return `
-          <div class="sub-box p-3.5 space-y-1.5">
-            <div class="flex justify-between text-xs"><span class="font-extrabold" style="color: var(--plum);">${escapeHtml(m.sender)}</span><span style="color: var(--muted);">${escapeHtml(toEnDigits(m.time))}</span></div>
-            <div class="text-sm">${escapeHtml(toEnDigits(m.text))}</div>
-            <div class="text-[11px] flex flex-wrap gap-2 pt-1 border-t" style="border-color: var(--border); color: var(--muted);">
-              <span style="color: var(--sage);">✓ ${t("seen_by")}: ${readers.length ? escapeHtml(readers.join(state.lang === "en" ? ", " : "، ")) : "—"}</span>
-              ${unread.length ? `<span>· ${t("not_seen_by")}: ${escapeHtml(unread.join(state.lang === "en" ? ", " : "، "))}</span>` : ""}
-            </div>
-          </div>`;
+        const unread = state.chatChannel === "group" ? activeUids.filter((u) => !readUids.includes(u)).map((u) => staffByUid.get(u)).filter(Boolean) : (m.recipientUid && !readUids.includes(m.recipientUid) ? [staffByUid.get(m.recipientUid) || "—"] : []);
+        return `<div class="sub-box p-3.5 space-y-1.5"><div class="flex justify-between text-xs"><span class="font-extrabold" style="color: var(--plum);">${escapeHtml(m.sender)}</span><span style="color: var(--muted);">${escapeHtml(toEnDigits(m.time))}</span></div><div class="text-sm">${escapeHtml(toEnDigits(m.text))}</div><div class="text-[11px] flex flex-wrap gap-2 pt-1 border-t" style="border-color: var(--border); color: var(--muted);"><span style="color: var(--sage);">✓ ${t("seen_by")}: ${readers.length ? escapeHtml(readers.join(state.lang === "en" ? ", " : "، ")) : "—"}</span>${unread.length ? `<span>· ${t("not_seen_by")}: ${escapeHtml(unread.join(state.lang === "en" ? ", " : "، "))}</span>` : ""}</div></div>`;
       }).join("") : `<div class="text-sm" style="color: var(--muted);">${t("no_msgs")}</div>`;
-
-      const box = document.getElementById("messagesList");
-      if (box) box.scrollTop = box.scrollHeight;
+      const box = document.getElementById("messagesList"); if (box) box.scrollTop = box.scrollHeight;
     }
     function renderActivity() {
+      const active = state.products.filter((p) => !p.deleted);
+      const totalCost = active.reduce((s, p) => s + Number(p.costPrice || 0) * Number(p.qty || 0), 0);
+      const totalRetail = active.reduce((s, p) => s + computeProductPricing(p).finalPrice * Number(p.qty || 0), 0);
+      const totalProfit = totalRetail - totalCost;
+      const outCount = active.filter((p) => Number(p.qty || 0) <= 0).length;
+      const audit = getNextAuditInfo();
+
+      document.getElementById("exportScheduleInfo").textContent = `الفترة الافتراضية للجرد: كل ${formatNum(audit.months)} أشهر · الجرد القادم: ${audit.nextDate}`;
+      document.getElementById("stocktakePreview").innerHTML = `
+        <div class="sub-box p-3"><div class="text-[11px]" style="color: var(--muted);">تكلفة المخزون</div><div class="text-base font-extrabold mt-1">${formatNum(totalCost, 2)}</div></div>
+        <div class="sub-box p-3"><div class="text-[11px]" style="color: var(--muted);">قيمة البيع</div><div class="text-base font-extrabold mt-1" style="color: var(--sage);">${formatNum(totalRetail, 2)}</div></div>
+        <div class="sub-box p-3"><div class="text-[11px]" style="color: var(--muted);">الربح المتوقع</div><div class="text-base font-extrabold mt-1" style="color: ${totalProfit >= 0 ? "var(--sage)" : "var(--danger)"};">${formatNum(totalProfit, 2)}</div></div>
+        <div class="sub-box p-3"><div class="text-[11px]" style="color: var(--muted);">أصناف نافدة</div><div class="text-base font-extrabold mt-1" style="color: var(--amber);">${formatNum(outCount)}</div></div>`;
+
       document.getElementById("activityCountBadge").textContent = formatNum(state.activity.length);
-      document.getElementById("activityList").innerHTML = state.activity.length ? state.activity.map((a) => `
-        <div class="sub-box p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-sm font-bold">${escapeHtml(a.action || "")} ${a.details ? `<span class="font-normal text-xs" style="color: var(--muted);">· ${escapeHtml(a.details)}</span>` : ""}</div>
-            <div class="text-[11px]" style="color: var(--muted);">${escapeHtml(a.actor || "—")} (${escapeHtml(a.role || "")})</div>
-          </div>
-          <span class="badge-plum shrink-0">${escapeHtml(toEnDigits(a.time || ""))}</span>
-        </div>`).join("") : `<div class="text-sm" style="color: var(--muted);">—</div>`;
+      document.getElementById("activityList").innerHTML = state.activity.length ? state.activity.map((a) => `<div class="sub-box p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold">${escapeHtml(a.action || "")} ${a.details ? `<span class="font-normal text-xs" style="color: var(--muted);">· ${escapeHtml(a.details)}</span>` : ""}</div><div class="text-[11px]" style="color: var(--muted);">${escapeHtml(a.actor || "—")} (${escapeHtml(a.role || "")})</div></div><span class="badge-plum shrink-0">${escapeHtml(toEnDigits(a.time || ""))}</span></div>`).join("") : `<div class="text-sm" style="color: var(--muted);">—</div>`;
     }
     function renderAiHistory() {
       document.getElementById("aiMessages").innerHTML = state.aiHistory.map((m) => `<div class="p-3 rounded-2xl text-xs whitespace-pre-line leading-relaxed ${m.sender === "user" ? "ms-6 font-semibold" : "me-6"}" style="background: ${m.sender === "user" ? "var(--plum-soft)" : "var(--sage-soft)"};">${escapeHtml(toEnDigits(m.text))}</div>`).join("");
-      const box = document.getElementById("aiMessages");
-      if (box) box.scrollTop = box.scrollHeight;
+      const box = document.getElementById("aiMessages"); if (box) box.scrollTop = box.scrollHeight;
     }
 
     loadSavedPrefs();
+    setExpenseType("packaging");
     applyI18n();
     syncAuthGate();
   </script>
