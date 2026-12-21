@@ -690,14 +690,18 @@
         <div>
           <label data-i18n="prod_img" class="block text-xs font-bold mb-1" style="color: var(--muted);">صورة المنتج (ملف أو رابط)</label>
           <div class="flex gap-2">
-            <input id="prodImageUrl" type="text" class="input-field flex-1" />
+            <input id="prodImageUrl" type="text" placeholder="اختر ملف صورة أو الصق رابطاً" oninput="updateProductImagePreview(this.value)" class="input-field flex-1" />
             <button type="button" data-i18n="file_btn" onclick="prodFileInput.click()" class="btn-soft px-3 text-xs shrink-0">ملف</button>
             <input id="prodFileInput" type="file" accept="image/*" class="hidden" onchange="handleProductImageFile(this.files[0])" />
+          </div>
+          <div id="prodImagePreviewWrap" class="hidden mt-2 flex items-center gap-3">
+            <img id="prodImagePreview" src="" alt="معاينة الصورة" class="w-16 h-16 object-cover rounded-xl border" style="border-color: var(--border);" />
+            <button type="button" onclick="clearProductImage()" class="btn-danger px-3 py-1 text-xs">إزالة الصورة</button>
           </div>
         </div>
         <div class="flex gap-2 pt-2">
           <button type="button" data-i18n="cancel" onclick="closeProductModal()" class="btn-soft flex-1 py-2.5 text-sm">إلغاء</button>
-          <button type="submit" data-i18n="save" class="btn-plum flex-1 py-2.5 text-sm">حفظ المنتج</button>
+          <button id="saveProductBtn" type="submit" data-i18n="save" class="btn-plum flex-1 py-2.5 text-sm">حفظ المنتج</button>
         </div>
       </form>
     </div>
@@ -802,8 +806,6 @@
 
     const STORAGE_KEY = "neris_cloud_os_v13";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-    const CLOUD_NAME = "tmt7liiv";
-    const UPLOAD_PRESET = "neris_products_upload";
 
     const EXPENSE_PRESETS = {
       packaging: ["بكجات مخمل", "أكياس هدايا", "ملصقات شعار نيريس", "شرائط وأختام", "بند مخصص"],
@@ -974,6 +976,7 @@
     let authSeq = 0, toastTimer = null, aiReturnTimer = null, cloudConnected = false, unsubs = [];
     let seenMsgIds = new Set(), messagesInitialized = false, showLoginCard = false;
     let homeChartInstance = null, welcomeTimer = null, welcomeTick = null;
+    let isUploadingProductImage = false;
 
     const t = (key) => I18N[state.lang]?.[key] ?? I18N.ar[key] ?? key;
     const toEnDigits = (v) => String(v ?? "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
@@ -1039,7 +1042,7 @@
       const finalPrice = Number((basePrice * (1 - Math.min(95, Math.max(0, discountPct)) / 100)).toFixed(2));
       const unitProfit = Number((finalPrice - cost).toFixed(2));
       const totalProfit = Number((unitProfit * Number(p?.qty || 0)).toFixed(2));
-      return { cost, markupPct, basePrice, discountPct, finalPrice, unitProfit, totalProfit };
+      return { cost, markupPct, basePrice, discountPct, finalPrice, unitProfit, totalProfit, hasCustomMarkup, hasCustomDiscount };
     }
 
     function renderHomeChart(expTotal, retailTotal, profitTotal) {
@@ -1289,10 +1292,53 @@
       syncAuthGate(); applyNavPermissions(); bindFirestoreListeners(); navigateTo("home");
     });
 
-    async function uploadToCloudinary(file, folder) {
-      try { const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET); fd.append("folder", folder); const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body: fd }); const d = await r.json(); if (r.ok && d.secure_url) return d.secure_url; } catch {}
-      return new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.readAsDataURL(file); });
+    // ضغط الصورة محلياً داخل الموقع نفسه لتُحفظ مباشرة في Firestore بدون أي موقع خارجي
+    function compressImageToDataUrl(file, maxSide = 720, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("تعذر قراءة ملف الصورة"));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("ملف الصورة غير صالح"));
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let { width, height } = img;
+            if (width > height && width > maxSide) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else if (height > maxSide) {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
     }
+
+    window.updateProductImagePreview = (url) => {
+      const wrap = document.getElementById("prodImagePreviewWrap");
+      const img = document.getElementById("prodImagePreview");
+      const clean = String(url || "").trim();
+      if (clean) {
+        img.src = clean;
+        wrap.classList.remove("hidden");
+      } else {
+        img.src = "";
+        wrap.classList.add("hidden");
+      }
+    };
+    window.clearProductImage = () => {
+      document.getElementById("prodImageUrl").value = "";
+      document.getElementById("prodFileInput").value = "";
+      updateProductImagePreview("");
+    };
 
     window.applyMarkupPreset = (pct) => { document.getElementById("setGlobalMarkup").value = toEnDigits(pct); updatePricingPreview(); };
     window.updatePricingPreview = () => {
@@ -1323,169 +1369,86 @@
     };
     window.markAuditCompletedNow = async () => { const today = new Date().toISOString().slice(0, 10); try { await setDoc(doc(db, "settings", "store_config"), { lastAuditDate: today }, { merge: true }); state.settings.lastAuditDate = today; renderAll(); await logActivity("اعتماد جرد دوري", today); showToast(`تم تسجيل الجرد بتاريخ ${toEnDigits(today)}`); } catch (err) { showToast(err.message || "فشل التسجيل"); } };
     window.switchTrashTab = (tab) => { state.trashTab = tab; document.getElementById("trashTabProducts").className = tab === "products" ? "btn-plum px-4 py-2 text-xs" : "btn-soft px-4 py-2 text-xs"; document.getElementById("trashTabOrders").className = tab === "orders" ? "btn-plum px-4 py-2 text-xs" : "btn-soft px-4 py-2 text-xs"; document.getElementById("trashProductsBox").classList.toggle("hidden", tab !== "products"); document.getElementById("trashOrdersBox").classList.toggle("hidden", tab !== "orders"); };
-    window.syncAiSuggestedPrice = () => { document.getElementById("prodAiPrice").value = `${formatNum(computeProductPricing({ costPrice: Number(toEnDigits(document.getElementById("prodCost").value || 0)) }).finalPrice, 2)} SAR`; };
-    window.openProductModal = (id = "") => { if (!hasPerm("stock")) return showToast(t("no_perm")); document.getElementById("editProductId").value = id; const p = state.products.find((x) => x.id === id); document.getElementById("productModalTitle").textContent = p ? (state.lang === "en" ? "Edit Product" : "تعديل منتج") : t("add_product_btn"); document.getElementById("prodName").value = p?.name || ""; document.getElementById("prodColor").value = p?.color || "Silver"; document.getElementById("prodSize").value = p?.size || "One Size"; document.getElementById("prodQty").value = p?.qty ?? 5; document.getElementById("prodMin").value = p?.minStock ?? 2; document.getElementById("prodCost").value = p?.costPrice ?? 25; document.getElementById("prodImageUrl").value = p?.image || ""; syncAiSuggestedPrice(); document.getElementById("productModal").classList.remove("hidden"); };
+    window.syncAiSuggestedPrice = () => {
+      const id = document.getElementById("editProductId").value;
+      const existing = state.products.find((x) => x.id === id) || {};
+      const costPrice = Number(toEnDigits(document.getElementById("prodCost").value || 0));
+      document.getElementById("prodAiPrice").value = `${formatNum(computeProductPricing({ ...existing, costPrice }).finalPrice, 2)} SAR`;
+    };
+    window.openProductModal = (id = "") => {
+      if (!hasPerm("stock")) return showToast(t("no_perm"));
+      document.getElementById("editProductId").value = id;
+      const p = state.products.find((x) => x.id === id);
+      document.getElementById("productModalTitle").textContent = p ? (state.lang === "en" ? "Edit Product" : "تعديل منتج") : t("add_product_btn");
+      document.getElementById("prodName").value = p?.name || "";
+      document.getElementById("prodColor").value = p?.color || "Silver";
+      document.getElementById("prodSize").value = p?.size || "One Size";
+      document.getElementById("prodQty").value = p?.qty ?? 5;
+      document.getElementById("prodMin").value = p?.minStock ?? 2;
+      document.getElementById("prodCost").value = p?.costPrice ?? 25;
+      document.getElementById("prodImageUrl").value = p?.image || "";
+      document.getElementById("prodFileInput").value = "";
+      updateProductImagePreview(p?.image || "");
+      syncAiSuggestedPrice();
+      document.getElementById("productModal").classList.remove("hidden");
+    };
     window.closeProductModal = () => document.getElementById("productModal").classList.add("hidden");
-    window.handleProductImageFile = async (file) => { if (file) { document.getElementById("prodImageUrl").value = await uploadToCloudinary(file, "neris/products"); showToast("تم رفع الصورة"); } };
-    window.saveProductModal = async (e) => { e.preventDefault(); if (!hasPerm("stock")) return showToast(t("no_perm")); const id = document.getElementById("editProductId").value, costPrice = Math.max(0, Number(toEnDigits(document.getElementById("prodCost").value || 0))); const calc = computeProductPricing({ ...(state.products.find((x) => x.id === id) || {}), costPrice }); const payload = { name: document.getElementById("prodName").value.trim(), color: document.getElementById("prodColor").value.trim(), size: document.getElementById("prodSize").value.trim(), qty: Math.max(0, Number(toEnDigits(document.getElementById("prodQty").value || 0))), minStock: Math.max(0, Number(toEnDigits(document.getElementById("prodMin").value || 0))), costPrice, price: calc.finalPrice, image: document.getElementById("prodImageUrl").value.trim(), deleted: false, deletedAt: null }; try { if (id) { await updateDoc(doc(db, "products", id), payload); await logActivity("تعديل منتج", payload.name); } else { await addDoc(collection(db, "products"), { ...payload, createdAt: serverTimestamp() }); await logActivity("إضافة منتج", payload.name); } closeProductModal(); showToast("تم الحفظ فوراً"); } catch (err) { showToast(err.message || "فشل حفظ المنتج"); } };
-    window.openCustomPricingModal = (id) => { if (!hasPerm("stock")) return showToast(t("no_perm")); const p = state.products.find((x) => x.id === id); if (!p) return; document.getElementById("customPricingProdId").value = id; document.getElementById("customPricingProdName").textContent = p.name; document.getElementById("customMarkupInput").value = p.customMarkupPct ?? ""; document.getElementById("customDiscountInput").value = p.customDiscountPct ?? ""; document.getElementById("customPricingModal").classList.remove("hidden"); };
-    window.closeCustomPricingModal = () => document.getElementById("customPricingModal").classList.add("hidden");
-    window.saveCustomPricing = async (e) => { e.preventDefault(); const id = document.getElementById("customPricingProdId").value, mVal = toEnDigits(document.getElementById("customMarkupInput").value.trim()), dVal = toEnDigits(document.getElementById("customDiscountInput").value.trim()); try { await updateDoc(doc(db, "products", id), { customMarkupPct: mVal === "" ? null : Math.max(0, Number(mVal)), customDiscountPct: dVal === "" ? null : Math.min(90, Math.max(0, Number(dVal))) }); closeCustomPricingModal(); showToast("تم حفظ التسعير الخاص"); } catch (err) { showToast(err.message || "فشل الحفظ"); } };
-    window.clearCustomPricing = async () => { const id = document.getElementById("customPricingProdId").value; try { await updateDoc(doc(db, "products", id), { customMarkupPct: null, customDiscountPct: null }); closeCustomPricingModal(); showToast("عاد للإعدادات العامة"); } catch (err) { showToast(err.message || "فشل التحديث"); } };
-    window.softDeleteProduct = async (id) => { try { await updateDoc(doc(db, "products", id), { deleted: true, deletedAt: Date.now() }); state.cart = state.cart.filter((c) => c.productId !== id); showToast("نُقل إلى سلة المحذوفات"); } catch (err) { showToast(err.message || "فشل الحذف"); } };
-    window.restoreProduct = async (id) => { try { await updateDoc(doc(db, "products", id), { deleted: false, deletedAt: null }); showToast("تم الاسترجاع"); } catch (err) { showToast(err.message || "فشل الاسترجاع"); } };
-    window.permanentDeleteProduct = async (id) => { try { await deleteDoc(doc(db, "products", id)); showToast("تم الحذف النهائي"); } catch (err) { showToast(err.message || "فشل الحذف النهائي"); } };
-    window.setOrderFilter = (f) => { state.orderFilter = f; const map = { all: "filterOrdAll", pending: "filterOrdPending", completed: "filterOrdDone", cancelled: "filterOrdCancelled" }; for (const [k, id] of Object.entries(map)) document.getElementById(id).className = k === f ? "btn-plum px-2.5 py-1 text-xs" : "btn-soft px-2.5 py-1 text-xs"; renderStore(); };
-    window.addToCart = (id) => { const p = state.products.find((x) => x.id === id && !x.deleted); if (!p || p.qty <= 0) return; const calc = computeProductPricing(p), ex = state.cart.find((c) => c.productId === id); if (ex && ex.qty >= p.qty) return showToast("وصلت للحد المتوفر"); if (ex) { ex.qty += 1; ex.price = calc.finalPrice; } else state.cart.push({ productId: p.id, name: p.name, qty: 1, price: calc.finalPrice }); renderStore(); };
-    window.checkoutCart = async () => { if (!state.cart.length) return; try { for (const item of state.cart) { const prod = state.products.find((p) => p.id === item.productId); if (!prod || prod.qty < item.qty) return showToast(`كمية غير كافية: ${item.name}`); } for (const item of state.cart) { const prod = state.products.find((p) => p.id === item.productId); await updateDoc(doc(db, "products", prod.id), { qty: prod.qty - item.qty }); } const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0), discountPct = Math.min(100, Math.max(0, Number(toEnDigits(document.getElementById("orderDiscount").value || 0)))), total = Number((subtotal * (1 - discountPct / 100)).toFixed(2)), ref = toEnDigits(document.getElementById("orderCustomer").value.trim()) || `ORD-${toEnDigits(Date.now()).slice(-3)}`; await addDoc(collection(db, "dispatch_orders"), { ref, customer: ref, assignee: document.getElementById("orderAssignee").value || "—", note: document.getElementById("orderNote").value.trim(), discountPct, total, status: "pending", items: structuredClone(state.cart), createdAt: serverTimestamp() }); state.cart = []; renderStore(); showToast("تم اعتماد الطلب وخصم المخزون"); } catch (err) { showToast(err.message || "فشل اعتماد الطلب"); } };
-    window.toggleOrderStatus = async (id) => { const ord = state.orders.find((o) => o.id === id); if (!ord || ord.status === "cancelled") return; try { await updateDoc(doc(db, "dispatch_orders", id), { status: ord.status === "completed" ? "pending" : "completed" }); } catch (err) { showToast(err.message || "فشل التحديث"); } };
-    window.cancelOrder = async (id) => { const ord = state.orders.find((o) => o.id === id); if (!ord || ord.status === "cancelled") return; try { if (Array.isArray(ord.items)) for (const item of ord.items) { const prod = state.products.find((p) => p.id === item.productId); if (prod) await updateDoc(doc(db, "products", prod.id), { qty: Number(prod.qty || 0) + Number(item.qty || 0) }); } await updateDoc(doc(db, "dispatch_orders", id), { status: "cancelled" }); showToast(t("order_cancelled_toast")); } catch (err) { showToast(err.message || "فشل الإلغاء"); } };
-    window.setExpenseType = (type) => { state.expenseType = type; document.getElementById("expTypePackaging").className = type === "packaging" ? "btn-plum py-3 text-sm" : "btn-soft py-3 text-sm"; document.getElementById("expTypeCash").className = type === "cash" ? "btn-plum py-3 text-sm" : "btn-soft py-3 text-sm"; document.getElementById("expPreset").innerHTML = (EXPENSE_PRESETS[type] || EXPENSE_PRESETS.packaging).map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(toEnDigits(item))}</option>`).join(""); syncExpensePreset(); };
-    window.syncExpensePreset = () => { const val = document.getElementById("expPreset").value, inp = document.getElementById("expTitle"); if (val === "بند مخصص") { inp.value = ""; inp.focus(); } else inp.value = val; };
-    window.addExpense = async (e) => { e.preventDefault(); try { await addDoc(collection(db, "expenses"), { category: state.expenseType === "cash" ? "cash" : "packaging", title: document.getElementById("expTitle").value.trim(), qty: Math.max(1, Number(toEnDigits(document.getElementById("expQty").value || 1))), amount: Math.max(0.01, Number(toEnDigits(document.getElementById("expAmount").value || 0))), date: formatTimeEn(), createdAt: serverTimestamp() }); showToast("تم تسجيل المصروف"); } catch (err) { showToast(err.message || "فشل التسجيل"); } };
-    window.deleteExpense = async (id) => { try { await deleteDoc(doc(db, "expenses", id)); showToast("تم حذف المصروف"); } catch (err) { showToast(err.message || "فشل الحذف"); } };
-    function downloadCsv(filename, headers, rows) { const escCsv = (v) => `"${String(toEnDigits(v ?? "")).replace(/"/g, '""')}"`; const blob = new Blob(["\uFEFF" + [headers.map(escCsv).join(","), ...rows.map((r) => r.map(escCsv).join(","))].join("\n")], { type: "text/csv;charset=utf-8;" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); }
-    window.exportStocktakeCsv = () => downloadCsv(`neris_stocktake_${toEnDigits(new Date().toISOString().slice(0, 10))}.csv`, ["Product", "Qty", "Cost", "Sell", "Profit"], state.products.filter((p) => !p.deleted).map((p) => { const c = computeProductPricing(p); return [p.name, p.qty, c.cost, c.finalPrice, c.totalProfit]; }));
-    window.exportProductsCsv = () => downloadCsv("neris_products.csv", ["Name", "Qty", "Sell"], state.products.filter((p) => !p.deleted).map((p) => [p.name, p.qty, computeProductPricing(p).finalPrice]));
-    window.exportOrdersCsv = () => downloadCsv("neris_orders.csv", ["Ref", "Assignee", "Status", "Total"], state.orders.map((o) => [o.ref, o.assignee || "", o.status, o.total || 0]));
-    window.exportExpensesCsv = () => downloadCsv("neris_expenses.csv", ["Type", "Item", "Qty", "Amount"], state.expenses.map((e) => [e.category || "packaging", e.title, e.qty, e.amount]));
-    window.addStaffMember = async (e) => { e.preventDefault(); const role = isOwnerRole() ? normalizeRole(document.getElementById("newStaffRole").value) : "Staff"; const id = `s_${Date.now()}`; try { await setDoc(doc(db, "employees", id), { id, uid: "", systemName: document.getElementById("newStaffName").value.trim(), email: document.getElementById("newStaffEmail").value.trim(), role, jobTitle: role, active: true, permissions: { ...ROLE_DEFAULT_PERMS[role] }, createdAt: serverTimestamp() }, { merge: true }); document.getElementById("newStaffName").value = ""; document.getElementById("newStaffEmail").value = ""; showToast("تمت إضافة الموظف"); } catch (err) { showToast(err.message || "فشل الإضافة"); } };
-    window.openStaffEditModal = (id) => { const s = state.staff.find((x) => x.id === id); if (!s || !canManageTargetStaff(s)) return; document.getElementById("editStaffId").value = s.id; document.getElementById("editStaffName").value = s.systemName || ""; document.getElementById("editStaffPhone").value = toEnDigits(s.phone || ""); document.getElementById("editStaffDob").value = s.dob || ""; const sel = document.getElementById("editStaffRole"); sel.value = normalizeRole(s.role || "Staff"); sel.disabled = !isOwnerRole(); document.getElementById("editStaffJobTitle").value = s.jobTitle || ""; document.getElementById("staffEditModal").classList.remove("hidden"); };
-    window.closeStaffEditModal = () => document.getElementById("staffEditModal").classList.add("hidden");
-    window.saveStaffEdit = async (e) => { e.preventDefault(); const id = document.getElementById("editStaffId").value, target = state.staff.find((s) => s.id === id); if (!target || !canManageTargetStaff(target)) return; try { await updateDoc(doc(db, "employees", id), { systemName: document.getElementById("editStaffName").value.trim(), phone: toEnDigits(document.getElementById("editStaffPhone").value.trim()), dob: document.getElementById("editStaffDob").value, role: isOwnerRole() ? normalizeRole(document.getElementById("editStaffRole").value) : normalizeRole(target.role), jobTitle: document.getElementById("editStaffJobTitle").value.trim() }); closeStaffEditModal(); showToast("تم الحفظ"); } catch (err) { showToast(err.message || "فشل التعديل"); } };
-    window.openStaffPermsModal = (id) => { const s = state.staff.find((x) => x.id === id); if (!s || !canManageTargetStaff(s)) return; const sRole = normalizeRole(s.role || "Staff"); document.getElementById("permsStaffId").value = s.id; document.getElementById("permsMemberName").textContent = `${s.systemName || s.id} (${sRole})`; const perms = s.permissions || ROLE_DEFAULT_PERMS[sRole] || {}; document.getElementById("permsCheckboxes").innerHTML = PERM_LIST.map(([k, l]) => `<label class="sub-box p-2.5 flex items-center gap-2 text-xs font-bold cursor-pointer"><input type="checkbox" data-perm="${k}" ${sRole === "Owner" ? "checked disabled" : (perms[k] ? "checked" : "")} /><span>${l}</span></label>`).join(""); document.getElementById("staffPermsModal").classList.remove("hidden"); };
-    window.closeStaffPermsModal = () => document.getElementById("staffPermsModal").classList.add("hidden");
-    window.saveStaffPerms = async () => { const id = document.getElementById("permsStaffId").value, target = state.staff.find((s) => s.id === id); if (!target || !canManageTargetStaff(target)) return; const permissions = {}; for (const cb of document.querySelectorAll("#permsCheckboxes input[type='checkbox']")) permissions[cb.dataset.perm] = cb.checked; try { await updateDoc(doc(db, "employees", id), { permissions }); closeStaffPermsModal(); showToast("تم حفظ الصلاحيات"); } catch (err) { showToast(err.message || "فشل الحفظ"); } };
-    window.sendStaffResetEmail = async (email) => { if (!email) return; try { await sendPasswordResetEmail(auth, email); showToast("تم إرسال رابط إعادة التعيين"); } catch (err) { showToast(err.message || "فشل الإرسال"); } };
-    window.toggleStaffActive = async (id) => { const m = state.staff.find((s) => s.id === id); if (!m || !canManageTargetStaff(m)) return; try { await updateDoc(doc(db, "employees", id), { active: m.active === false ? true : false }); } catch (err) { showToast(err.message || "فشل التحديث"); } };
-
-    function getDmThreadId(a, b) { return ["dm", ...[a, b].sort()].join("__"); }
-    function getUnreadMessagesList() {
-      if (!currentAuthUser) return [];
-      const uid = currentAuthUser.uid;
-      return state.messages.filter((m) => !m.deleted && m.senderUid !== uid && ((!m.channel || m.channel === "group") || (m.channel === "dm" && m.recipientUid === uid)) && !(Array.isArray(m.readBy) && m.readBy.includes(uid)));
-    }
-    function getUnreadCount() { return getUnreadMessagesList().length; }
-    function renderNotificationsMenu() {
-      const listEl = document.getElementById("notifList"), unread = getUnreadMessagesList();
-      if (!unread.length) { listEl.innerHTML = `<div class="py-3 text-center" style="color: var(--muted);">لا توجد إشعارات جديدة</div>`; return; }
-      listEl.innerHTML = unread.slice(-8).reverse().map((m) => `<button type="button" onclick="navigateTo('messages')" class="w-full text-start sub-box p-2.5 hover:opacity-85 transition"><div class="flex justify-between font-extrabold" style="color: var(--plum);"><span>${escapeHtml(m.sender || "User")}</span><span class="text-[10px]" style="color: var(--muted);">${escapeHtml(toEnDigits(m.time || ""))}</span></div><div class="truncate mt-0.5">${escapeHtml(toEnDigits(m.text || ""))}</div></button>`).join("");
-    }
-    function renderUnreadBadges() {
-      const unread = getUnreadCount(), txt = formatNum(unread);
-      document.getElementById("navUnreadBadge").classList.toggle("hidden", !unread); document.getElementById("navUnreadBadge").textContent = txt;
-      document.getElementById("bellUnreadBadge").classList.toggle("hidden", !unread); document.getElementById("bellUnreadBadge").textContent = txt;
-      document.getElementById("menuUnreadDot").classList.toggle("hidden", !unread);
-    }
-
-    window.switchChatChannel = async (ch) => { state.chatChannel = ch; document.getElementById("chatTabGroup").className = ch === "group" ? "btn-plum px-3.5 py-1.5 text-xs" : "btn-soft px-3.5 py-1.5 text-xs"; document.getElementById("chatTabDm").className = ch === "dm" ? "btn-plum px-3.5 py-1.5 text-xs" : "btn-soft px-3.5 py-1.5 text-xs"; document.getElementById("dmRecipientRow").classList.toggle("hidden", ch !== "dm"); renderMessages(); await markVisibleMessagesRead(); };
-    window.selectDmRecipient = async (val) => { state.dmTargetId = val; renderMessages(); await markVisibleMessagesRead(); };
-    function getFilteredMessages() {
-      if (!currentAuthUser) return [];
-      const visible = state.messages.filter((m) => !m.deleted);
-      return state.chatChannel === "group"
-        ? visible.filter((m) => !m.channel || m.channel === "group")
-        : visible.filter((m) => m.channel === "dm" && m.threadId === getDmThreadId(currentAuthUser.uid, state.dmTargetId || ""));
-    }
-    async function markVisibleMessagesRead() { if (!currentAuthUser || !cloudConnected) return; const uid = currentAuthUser.uid; for (const m of getFilteredMessages().filter((x) => !(Array.isArray(x.readBy) && x.readBy.includes(uid)))) { m.readBy = Array.from(new Set([...(m.readBy || []), uid])); try { await updateDoc(doc(db, "messages", m.id), { readBy: arrayUnion(uid) }); } catch {} } renderMessages(); renderUnreadBadges(); }
-    window.sendMessage = async (e) => { e.preventDefault(); const inp = document.getElementById("messageInput"), text = inp.value.trim(); if (!text) return; const isDm = state.chatChannel === "dm", rec = isDm ? (state.dmTargetId || document.getElementById("dmRecipientSelect").value) : ""; try { await addDoc(collection(db, "messages"), { channel: isDm ? "dm" : "group", threadId: isDm ? getDmThreadId(currentAuthUser.uid, rec) : "group_all", senderUid: currentAuthUser.uid, recipientUid: isDm ? rec : "", sender: state.profile.name || currentAuthUser.email || "User", role: currentRole, text, time: formatTimeEn(), readBy: [currentAuthUser.uid], deleted: false, createdAt: serverTimestamp() }); inp.value = ""; } catch (err) { showToast(err.message || "فشل الإرسال"); } };
-    window.deleteMessageSilent = async (id) => {
-      if (!id || !currentAuthUser) return;
-      const prevMessages = structuredClone(state.messages);
-      state.messages = state.messages.filter((m) => m.id !== id);
-      renderMessages();
-      renderUnreadBadges();
+    window.handleProductImageFile = async (file) => {
+      if (!file) return;
+      const saveBtn = document.getElementById("saveProductBtn");
+      isUploadingProductImage = true;
+      if (saveBtn) saveBtn.disabled = true;
+      showToast("جاري تجهيز الصورة...");
       try {
-        await deleteDoc(doc(db, "messages", id));
-        showToast("تم حذف الرسالة نهائياً");
+        const dataUrl = await compressImageToDataUrl(file, 720, 0.72);
+        document.getElementById("prodImageUrl").value = dataUrl;
+        updateProductImagePreview(dataUrl);
+        showToast("تم تجهيز الصورة داخل الموقع");
       } catch (err) {
-        try {
-          await updateDoc(doc(db, "messages", id), { deleted: true, deletedBy: currentAuthUser.uid, deletedAt: serverTimestamp() });
-          showToast("تم إخفاء الرسالة وحفظ الحالة");
-        } catch (updateErr) {
-          state.messages = prevMessages;
-          renderMessages();
-          renderUnreadBadges();
-          showToast(`تعذر حذف الرسالة: ${err?.code || updateErr?.code || "permission-denied"}`);
-        }
+        showToast(err.message || "تعذر تجهيز الصورة");
+      } finally {
+        isUploadingProductImage = false;
+        if (saveBtn) saveBtn.disabled = false;
       }
     };
-
-    window.handleAvatarUpload = async (file) => { if (file) { state.profile.avatar = await uploadToCloudinary(file, "neris/avatars"); renderProfile(); } };
-    window.updateAgeDisplay = () => { const age = calculateAge(document.getElementById("profDob").value), label = age === null ? "—" : `${formatNum(age)} ${state.lang === "en" ? "yrs" : "سنة"}`; document.getElementById("profAgeField").value = label; document.getElementById("profileAgeBadge").textContent = `${t("age_label")}: ${label}`; };
-    window.saveProfile = async (e) => { e.preventDefault(); try { await setDoc(doc(db, "employees", currentAuthUser.uid), { systemName: document.getElementById("profName").value.trim(), phone: toEnDigits(document.getElementById("profPhone").value.trim()), dob: document.getElementById("profDob").value, avatar: state.profile.avatar || "" }, { merge: true }); showToast("تم حفظ الملف الشخصي"); } catch (err) { showToast(err.message || "فشل الحفظ"); } };
-    async function executeAiCommand(rawCmd) {
-      const trimmed = String(rawCmd || "").trim(), cmd = toEnDigits(trimmed).toLowerCase(), active = state.products.filter((p) => !p.deleted);
-      const addMatch = trimmed.match(/^(?:أضف|اضف|add)\s+(?:منتج\s+)?(.+?)\s+(?:تكلفة|cost)\s*(\d+(?:\.\d+)?)\s+(?:كمية|qty)\s*(\d+)/i);
-      if (addMatch) { if (!hasPerm("stock")) return "لا تملك صلاحية."; const [, name, c, q] = addMatch, costPrice = Number(toEnDigits(c)), qty = Number(toEnDigits(q)), calc = computeProductPricing({ costPrice, qty }); await addDoc(collection(db, "products"), { name: name.trim(), color: "Silver", size: "One Size", qty, minStock: 2, costPrice, price: calc.finalPrice, image: "", deleted: false, deletedAt: null, createdAt: serverTimestamp() }); return `✓ تمت إضافة «${name.trim()}»`; }
-      if (cmd.includes("صدّر") || cmd.includes("export")) { exportStocktakeCsv(); return "✓ تم تصدير CSV."; }
-      if (cmd.includes("ربح") || cmd.includes("جرد")) return active.map((p) => `${p.name}: ${formatNum(p.qty)} | ربح ${formatNum(computeProductPricing(p).totalProfit, 2)}`).join("\n") || "—";
-      return `${t("kpi_stock")}: ${formatNum(active.length)} | ${t("kpi_expenses")}: ${formatNum(state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0), 2)}`;
-    }
-    window.runAiCommand = async (cmd) => { state.aiHistory.push({ sender: "user", text: cmd }); renderAiHistory(); state.aiHistory.push({ sender: "ai", text: await executeAiCommand(cmd) }); renderAiHistory(); };
-    window.submitAiForm = (e) => { e.preventDefault(); const i = document.getElementById("aiInput"); if (!i.value.trim()) return; const txt = i.value.trim(); i.value = ""; runAiCommand(txt); };
-    window.resetDemoData = () => { if (!currentAuthUser) return; const { lang, dark, aiHidden, aiPos, profile } = state; state = { ...structuredClone(DEFAULT_STATE), lang, dark, aiHidden, aiPos, profile: { ...profile } }; navigateTo("home"); };
-
-    function renderAll() {
-      renderUnreadBadges();
-      const globalMarkup = Number(state.settings?.globalMarkupPct ?? 35);
-      document.getElementById("setGlobalMarkup").value = toEnDigits(globalMarkup);
-      document.getElementById("setGlobalDiscount").value = toEnDigits(state.settings?.globalDiscountPct ?? 0);
-      document.getElementById("setDiscountEnabled").checked = Boolean(state.settings?.globalDiscountEnabled);
-      document.getElementById("setSoundEnabled").checked = state.settings?.soundEnabled !== false;
-      document.getElementById("setAuditMonths").value = String(state.settings?.auditIntervalMonths ?? 6);
-      document.getElementById("setLastAuditDate").value = state.settings?.lastAuditDate || "";
-      document.getElementById("homePricingBadge").textContent = state.lang === "en" ? `Global Markup: ${formatNum(globalMarkup)}%` : `هامش عام: ${formatNum(globalMarkup)}%`;
-      updatePricingPreview();
-
-      const initial = (state.profile.name || state.profile.email || "N").trim().charAt(0).toUpperCase(), av = state.profile.avatar ? `<img src="${escapeHtml(state.profile.avatar)}" class="w-full h-full object-cover" />` : `<span>${escapeHtml(initial)}</span>`;
-      document.getElementById("avatarContent").innerHTML = av; document.getElementById("profileAvatarPreview").innerHTML = av; document.getElementById("menuUserName").textContent = state.profile.name || state.profile.email || "NERIS";
-      document.getElementById("profName").value = state.profile.name || ""; document.getElementById("profEmail").value = state.profile.email || ""; document.getElementById("profPhone").value = toEnDigits(state.profile.phone || ""); document.getElementById("profDob").value = state.profile.dob || ""; updateAgeDisplay();
-
-      const active = state.products.filter((p) => !p.deleted), pending = state.orders.filter((o) => o.status === "pending").length, exp = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0), ret = active.reduce((s, p) => s + computeProductPricing(p).finalPrice * Number(p.qty || 0), 0), profitTotal = active.reduce((s, p) => s + computeProductPricing(p).totalProfit, 0);
-      document.getElementById("homeGreeting").textContent = `أهلاً بك${state.profile.name ? ` · ${state.profile.name}` : ""}`;
-      document.getElementById("kpiPending").textContent = formatNum(pending);
-      document.getElementById("kpiStock").textContent = formatNum(active.length);
-      document.getElementById("kpiExpenses").textContent = formatNum(exp, 2);
-      document.getElementById("kpiRetail").textContent = formatNum(ret, 2);
-      document.getElementById("kpiStaff").textContent = `${formatNum(state.staff.filter((s) => s.active !== false).length)}/${formatNum(state.staff.length)}`;
-      renderHomeChart(exp, ret, profitTotal);
-
-      const low = active.filter((p) => p.qty <= p.minStock); document.getElementById("lowStockCount").textContent = formatNum(low.length); document.getElementById("lowStockList").innerHTML = low.map((p) => `<div class="sub-box p-3 flex justify-between"><span class="text-sm font-bold">${escapeHtml(p.name)}</span><span class="badge-plum">${formatNum(p.qty)}</span></div>`).join("") || "—";
-      renderStore();
-      document.getElementById("inventoryList").innerHTML = active.map((p) => { const c = computeProductPricing(p); return `<div class="card-box p-4 flex justify-between items-center gap-3"><div class="font-extrabold">${escapeHtml(p.name)} (${formatNum(p.qty)}) · ${formatNum(c.finalPrice, 2)} SAR</div><div class="flex gap-2"><button type="button" onclick="openCustomPricingModal('${p.id}')" class="btn-sage px-3 py-1.5 text-xs">خاص</button><button type="button" onclick="openProductModal('${p.id}')" class="btn-soft px-3 py-1.5 text-xs">تعديل</button><button type="button" onclick="softDeleteProduct('${p.id}')" class="btn-danger px-3 py-1.5 text-xs">حذف</button></div></div>`; }).join("");
-      const trashed = state.products.filter((p) => p.deleted && (p.deletedAt || 0) >= Date.now() - THIRTY_DAYS_MS), cancelled = state.orders.filter((o) => o.status === "cancelled");
-      document.getElementById("drawerTrashCount").textContent = formatNum(trashed.length + cancelled.length); document.getElementById("trashList").innerHTML = trashed.map((p) => `<div class="sub-box p-3 flex justify-between"><span>${escapeHtml(p.name)} (${formatNum(daysLeft(p.deletedAt))}d)</span><button type="button" onclick="restoreProduct('${p.id}')" class="btn-sage px-3 py-1 text-xs">استرجاع</button></div>`).join(""); document.getElementById("cancelledOrdersList").innerHTML = cancelled.map((o) => `<div class="sub-box p-3 text-xs">${escapeHtml(toEnDigits(o.ref))} · ${formatNum(o.total || 0, 2)} SAR</div>`).join("");
-      document.getElementById("expTotalBadge").textContent = `${formatNum(exp, 2)} SAR`; document.getElementById("expensesList").innerHTML = state.expenses.map((e) => `<div class="sub-box p-3 flex justify-between"><span>${escapeHtml(toEnDigits(e.title))} × ${formatNum(e.qty)}</span><button type="button" onclick="deleteExpense('${e.id}')" class="btn-danger px-2.5 py-1 text-xs">حذف</button></div>`).join("");
-      document.getElementById("staffList").innerHTML = state.staff.map((s) => `<div class="card-box p-4 flex justify-between items-center"><div><div class="font-extrabold text-sm">${escapeHtml(s.systemName || s.email)}</div><div class="text-xs" style="color: var(--muted);">${escapeHtml(normalizeRole(s.role))}</div></div><button type="button" onclick="toggleStaffActive('${s.id}')" class="btn-soft px-3 py-1.5 text-xs">${s.active !== false ? "تعطيل" : "تفعيل"}</button></div>`).join("");
-      renderMessages();
-      document.getElementById("activityCountBadge").textContent = formatNum(state.activity.length); document.getElementById("activityList").innerHTML = state.activity.map((a) => `<div class="sub-box p-3 text-xs">${escapeHtml(toEnDigits(a.action))} · ${escapeHtml(toEnDigits(a.details || ""))}</div>`).join("");
-      renderAiHistory();
-    }
-    function renderStore() {
-      const q = (document.getElementById("storeSearch").value || "").trim().toLowerCase(), active = state.products.filter((p) => !p.deleted && p.name.toLowerCase().includes(q));
-      document.getElementById("storeGrid").innerHTML = active.map((p) => { const c = computeProductPricing(p); return `<div class="card-box p-4 space-y-2">${p.image ? `<img src="${escapeHtml(p.image)}" class="w-full h-36 object-cover rounded-xl" />` : ""}<div class="font-extrabold">${escapeHtml(p.name)} (${formatNum(p.qty)})</div><div class="text-sm font-bold" style="color: var(--plum);">${formatNum(c.finalPrice, 2)} SAR</div><button type="button" onclick="addToCart('${p.id}')" class="btn-plum w-full py-2 text-xs">+</button></div>`; }).join("");
-      document.getElementById("cartBadge").textContent = formatNum(state.cart.reduce((s, c) => s + c.qty, 0));
-      document.getElementById("cartItems").innerHTML = state.cart.map((c) => `<div class="sub-box px-3 py-2 flex justify-between"><span>${escapeHtml(c.name)} × ${formatNum(c.qty)}</span><span>${formatNum(c.price * c.qty, 2)} SAR</span></div>`).join("");
-      document.getElementById("orderAssignee").innerHTML = state.staff.filter((s) => s.active !== false).map((s) => `<option value="${escapeHtml(s.systemName || s.email || s.id)}">${escapeHtml(toEnDigits(s.systemName || s.email || s.id))}</option>`).join("") || `<option value="—">—</option>`;
-      document.getElementById("ordersList").innerHTML = state.orders.map((o) => `<div class="sub-box p-3 space-y-1.5"><div class="flex justify-between text-xs font-bold"><span>${escapeHtml(toEnDigits(o.ref))}</span><span>${escapeHtml(o.status)}</span></div>${o.status !== "cancelled" ? `<div class="flex gap-2"><button type="button" onclick="toggleOrderStatus('${o.id}')" class="btn-soft px-2 py-1 text-[11px]">✓</button><button type="button" onclick="cancelOrder('${o.id}')" class="btn-danger px-2 py-1 text-[11px]">✕</button></div>` : ""}</div>`).join("");
-    }
-    function renderMessages() {
-      const sel = document.getElementById("dmRecipientSelect"), others = state.staff.filter((s) => (s.uid || s.id) !== currentAuthUser?.uid);
-      if (!state.dmTargetId && others.length) state.dmTargetId = others[0].uid || others[0].id;
-      sel.innerHTML = others.map((s) => `<option value="${escapeHtml(s.uid || s.id)}">${escapeHtml(toEnDigits(s.systemName || s.email || s.id))}</option>`).join("");
-      document.getElementById("messagesList").innerHTML = getFilteredMessages().map((m) => {
-        const canDelete = m.senderUid === currentAuthUser?.uid || isOwnerRole() || normalizeRole(currentRole) === "Admin";
-        return `<div class="sub-box p-3 flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-2 text-xs"><span class="font-extrabold" style="color: var(--plum);">${escapeHtml(m.sender)}</span><span style="color: var(--muted);">${escapeHtml(toEnDigits(m.time || ""))}</span></div><div class="text-sm mt-1 break-words">${escapeHtml(toEnDigits(m.text))}</div></div>${canDelete ? `<button type="button" onclick="deleteMessageSilent('${m.id}')" class="btn-danger px-2.5 py-1 text-[11px] shrink-0">حذف</button>` : ""}</div>`;
-      }).join("") || `<div class="text-sm" style="color: var(--muted);">${t("no_msgs")}</div>`;
-    }
-    function renderAiHistory() { document.getElementById("aiMessages").innerHTML = state.aiHistory.map((m) => `<div class="p-3 rounded-2xl text-xs whitespace-pre-line" style="background: ${m.sender === "user" ? "var(--plum-soft)" : "var(--sage-soft)"};">${escapeHtml(toEnDigits(m.text))}</div>`).join(""); }
-
-    loadSavedPrefs();
-    setExpenseType("packaging");
-    applyI18n();
-    syncAuthGate();
-    if (!currentAuthUser && !showLoginCard) startWelcomeAutoSkip();
-  </script>
-</body>
-</html>
+    window.saveProductModal = async (e) => {
+      e.preventDefault();
+      if (!hasPerm("stock")) return showToast(t("no_perm"));
+      if (isUploadingProductImage) return showToast("انتظر لحظة حتى يكتمل تجهيز الصورة");
+      const id = document.getElementById("editProductId").value;
+      const costPrice = Math.max(0, Number(toEnDigits(document.getElementById("prodCost").value || 0)));
+      const existing = state.products.find((x) => x.id === id) || {};
+      const calc = computeProductPricing({ ...existing, costPrice });
+      const payload = {
+        name: document.getElementById("prodName").value.trim(),
+        color: document.getElementById("prodColor").value.trim(),
+        size: document.getElementById("prodSize").value.trim(),
+        qty: Math.max(0, Number(toEnDigits(document.getElementById("prodQty").value || 0))),
+        minStock: Math.max(0, Number(toEnDigits(document.getElementById("prodMin").value || 0))),
+        costPrice,
+        price: calc.finalPrice,
+        image: document.getElementById("prodImageUrl").value.trim(),
+        deleted: false,
+        deletedAt: null
+      };
+      try {
+        if (id) {
+          await updateDoc(doc(db, "products", id), payload);
+          const idx = state.products.findIndex((x) => x.id === id);
+          if (idx !== -1) state.products[idx] = { ...state.products[idx], ...payload };
+          await logActivity("تعديل منتج", payload.name);
+        } else {
+          const ref = await addDoc(collection(db, "products"), { ...payload, createdAt: serverTimestamp() });
+          state.products.unshift({ id: ref.id, ...payload });
+          await logActivity("إضافة منتج", payload.name);
+        }
+        renderAll();
+        closeProductModal();
+        showToast("تم الحفظ فوراً");
+      } catch (err) {
+        showToast(err.message || "فشل حفظ المنتج");
+      }
+    };
+    window.openCustomPricingModal = (id) => {
+      if (!hasPerm("stock")) return showToast(t("no_perm"));
+      const p =
